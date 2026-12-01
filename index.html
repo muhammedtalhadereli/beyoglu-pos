@@ -385,22 +385,17 @@
                         <h2 class="text-xl font-bold text-white">Gün Sonu, Ay Sonu Ciro & Z-Raporu Yönetimi</h2>
                         <p class="text-sm text-slate-400">Gün sonu kayıtlarını düzenleyebilir, silebilir ve aylık toplam cironuzu anlık takip edebilirsiniz.</p>
                     </div>
-                    <button onclick="archiveAndCloseDay()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-emerald-600/20 transition flex items-center gap-2">
-                        <i class="fa-solid fa-box-archive"></i> Gün Sonu Al & Kaydet
-                    </button>
-                </div>
-
-                <!-- AY SONU TOPLAM CİRO ÖZET BANNER -->
-                <div class="bg-gradient-to-r from-emerald-950/80 via-slate-900 to-indigo-950/60 border border-emerald-500/40 p-5 rounded-2xl flex flex-wrap items-center justify-between gap-4 shadow-lg">
-                    <div>
-                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-                            <i class="fa-solid fa-calendar-check"></i> <span id="monthly-period-label">Bu Ayki Toplam Ciro (Gün Sonları + Aktif Gün)</span>
-                        </span>
-                        <p id="stat-monthly-revenue" class="text-3xl font-extrabold text-white mt-1">0.00 ₺</p>
-                        <p id="stat-monthly-breakdown" class="text-xs text-slate-400 mt-1">Nakit: 0.00 ₺ • Kart / Online: 0.00 ₺ • Toplam İskonto: 0.00 ₺</p>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <input type="month" id="report-month-filter" onchange="renderReports()" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="exportFullBackup()" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-lg shadow-blue-600/20 transition flex items-center gap-2" title="MacBook'tan Windows'a geçiş için tüm verileri indir">
+                            <i class="fa-solid fa-download"></i> Tüm Verileri PC'ye Yedekle
+                        </button>
+                        <button onclick="triggerBackupImport()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2" title="İndirdiğiniz yedek dosyasını yükleyin">
+                            <i class="fa-solid fa-upload"></i> Yedekten Geri Yükle
+                        </button>
+                        <input type="file" id="backup-file-input" accept=".json" onchange="importFullBackup(event)" class="hidden">
+                        <button onclick="archiveAndCloseDay()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-lg shadow-emerald-600/20 transition flex items-center gap-2">
+                            <i class="fa-solid fa-box-archive"></i> Gün Sonu Al & Kaydet
+                        </button>
                     </div>
                 </div>
 
@@ -424,6 +419,19 @@
                     <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800">
                         <span class="text-xs text-slate-400 font-medium">TAMAMLANAN İŞLEM</span>
                         <p id="stat-order-count" class="text-2xl font-bold text-amber-400 mt-1">0 Adet</p>
+                    </div>
+                </div>
+
+                <!-- AY SONU TOPLAM CİRO KARTI -->
+                <div class="bg-gradient-to-r from-emerald-950/50 to-slate-900 p-5 rounded-2xl border border-emerald-500/30 flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <span id="monthly-period-label" class="text-xs font-bold uppercase tracking-wider text-emerald-400">Ay Sonu Toplam Cirosu</span>
+                        <p id="stat-monthly-revenue" class="text-3xl font-extrabold text-white mt-1">0.00 ₺</p>
+                        <p id="stat-monthly-breakdown" class="text-xs text-slate-400 mt-1">Nakit: 0.00 ₺ • Kart / Online: 0.00 ₺ • Toplam İskonto: 0.00 ₺</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label for="report-month-filter" class="text-xs text-slate-400 font-medium">Dönem Seç:</label>
+                        <input type="month" id="report-month-filter" onchange="renderReports()" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
                     </div>
                 </div>
 
@@ -588,13 +596,20 @@
                             <input type="text" id="backend-server-url" placeholder="Örn: http://localhost:3000 veya https://pos.sizinrestoraniniz.com" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
                         </div>
                         <div>
-                            <label class="text-xs text-slate-400 block mb-1">Dükkan Güvenlik Anahtarı (POS PIN)</label>
-                            <input type="password" id="backend-pos-token" placeholder="Sunucu .env içindeki PIN" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
+                            <label class="text-xs text-slate-400 block mb-1">POS Güvenlik PIN (Token)</label>
+                            <input type="password" id="backend-pos-token" placeholder="Örn: dukkan1234" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
                         </div>
                     </div>
                 </div>
-
-                <div class="flex justify-end">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="exportFullBackup()" class="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-4 py-3 rounded-xl shadow transition flex items-center gap-2 text-sm">
+                            <i class="fa-solid fa-download"></i> Tam Yedek İndir (Mac → Windows)
+                        </button>
+                        <button onclick="triggerBackupImport()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold px-4 py-3 rounded-xl transition flex items-center gap-2 text-sm">
+                            <i class="fa-solid fa-upload"></i> Yedek Dosyası Yükle
+                        </button>
+                    </div>
                     <button onclick="saveIntegrationSettings()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-6 py-3 rounded-xl shadow-lg transition flex items-center gap-2">
                         <i class="fa-solid fa-floppy-disk"></i> Tüm Ayarları Kaydet
                     </button>
@@ -2208,6 +2223,91 @@
             showToast('Gün sonu kaydı silindi.', 'info');
         }
 
+        // ==========================================
+        // CİHAZLAR ARASI TAM YEDEKLEME (MAC -> WINDOWS AKTARIM)
+        // ==========================================
+        function exportFullBackup() {
+            const backupPayload = {
+                app: 'BEYOGLU_SANDVIC_POS',
+                exportedAt: new Date().toISOString(),
+                menuVersion: MENU_VERSION,
+                menuItems: menuItems,
+                tables: tables,
+                deliveryOrders: deliveryOrders,
+                salesHistory: salesHistory,
+                permanentZArchive: permanentZArchive,
+                serverConfig: serverConfig
+            };
+
+            const jsonStr = JSON.stringify(backupPayload, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+
+            const now = new Date();
+            const dateTag = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}-${String(now.getMinutes()).padStart(2, '0')}`;
+            const fileName = `Beyoglu_Sandvic_POS_Yedek_${dateTag}.json`;
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast(`Tüm sistem verileri (${fileName}) indirildi!`, 'success');
+        }
+
+        function triggerBackupImport() {
+            const input = document.getElementById('backup-file-input');
+            if (input) {
+                input.value = '';
+                input.click();
+            }
+        }
+
+        function importFullBackup(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.app !== 'BEYOGLU_SANDVIC_POS') {
+                        showToast('Geçersiz yedek dosyası! Lütfen Beyoğlu Sandviç POS yedek dosyasını seçin.', 'info');
+                        return;
+                    }
+
+                    if (Array.isArray(data.menuItems)) menuItems = data.menuItems;
+                    if (Array.isArray(data.tables)) tables = data.tables;
+                    if (Array.isArray(data.deliveryOrders)) deliveryOrders = data.deliveryOrders;
+                    if (Array.isArray(data.salesHistory)) salesHistory = data.salesHistory;
+                    if (Array.isArray(data.permanentZArchive)) permanentZArchive = data.permanentZArchive;
+                    if (data.serverConfig) {
+                        serverConfig = data.serverConfig;
+                        localStorage.setItem('pos_server_config', JSON.stringify(serverConfig));
+                    }
+
+                    localStorage.setItem('pos_menu_version', MENU_VERSION);
+                    saveData();
+
+                    renderTables();
+                    updateDeliveryBadge();
+                    renderDeliveries();
+                    renderMenuManagement();
+                    renderReports();
+                    if (selectedTableId) renderActiveTablePanel();
+
+                    playNotificationSound();
+                    showToast('Tüm veriler (masalar, gün sonu kayıtları, menü) başarıyla geri yüklendi!', 'success');
+                } catch (err) {
+                    showToast('Yedek dosyası okunamadı. Dosyanın bozuk olmadığından emin olun.', 'info');
+                }
+            };
+            reader.readAsText(file);
+        }
+
         function saveIntegrationSettings() {
             const url = document.getElementById('backend-server-url')?.value.trim() || '';
             const token = document.getElementById('backend-pos-token')?.value.trim() || '';
@@ -2224,10 +2324,10 @@
 
         // Başlangıç Yüklemeleri
         window.onload = () => {
-            if (document.getElementById('backend-server-url')) {
-                document.getElementById('backend-server-url').value = serverConfig.url || '';
-                document.getElementById('backend-pos-token').value = serverConfig.token || '';
-            }
+            const urlInput = document.getElementById('backend-server-url');
+            const tokenInput = document.getElementById('backend-pos-token');
+            if (urlInput) urlInput.value = serverConfig.url || '';
+            if (tokenInput) tokenInput.value = serverConfig.token || '';
             checkInternetConnection(false);
             renderTables();
             updateDeliveryBadge();
