@@ -2374,6 +2374,30 @@
             document.getElementById('z-detail-modal').classList.add('hidden');
         }
 
+        function exportFullBackup() {
+            const backupPayload = {
+                app: 'BEYOGLU_SANDVIC_POS',
+                exportedAt: new Date().toISOString(),
+                menuItems,
+                tables,
+                deliveryOrders,
+                salesHistory,
+                permanentZArchive,
+                serverConfig
+            };
+            const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateStr = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `Beyoglu_Sandvic_POS_Yedek_${dateStr}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Tüm veriler yedek dosyası olarak indirildi!', 'success');
+        }
+
         function triggerBackupImport() {
             const input = document.getElementById('backup-file-input');
             if (input) {
