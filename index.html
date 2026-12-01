@@ -58,6 +58,9 @@
             <button onclick="switchTab('tables')" id="tab-tables" class="nav-btn active px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-emerald-600 text-white shadow">
                 <i class="fa-solid fa-chair"></i> <span>Masalar</span>
             </button>
+            <button onclick="switchTab('counter')" id="tab-counter" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition-all flex items-center gap-1.5">
+                <i class="fa-solid fa-bag-shopping text-amber-400"></i> <span>Gel-Al / Tezgah</span>
+            </button>
             <button onclick="switchTab('delivery')" id="tab-delivery" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition-all flex items-center gap-1.5 relative">
                 <i class="fa-solid fa-motorcycle"></i> <span>Paket</span>
                 <span id="delivery-badge" class="hidden bg-rose-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full animate-pulse">0</span>
@@ -195,6 +198,59 @@
                                 <i class="fa-solid fa-credit-card"></i> Kart
                             </button>
                         </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 1.5 SEKME: HIZLI GEL-AL / TEZGAH SATIŞI -->
+        <section id="view-counter" class="hidden h-full flex flex-col lg:flex-row">
+            <div class="flex-1 p-4 md:p-6 overflow-y-auto">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-bag-shopping text-amber-400"></i> Hızlı Gel-Al / Tezgah Satışı
+                        </h2>
+                        <p class="text-sm text-slate-400">Masa açmadan kapıdan hızlı satış yapın; doğrudan kasaya ve ürün dökümüne işlenir.</p>
+                    </div>
+                </div>
+
+                <!-- Kategori Filtreleri -->
+                <div id="counter-category-tabs" class="flex gap-2 overflow-x-auto pb-3 mb-4 border-b border-slate-800"></div>
+
+                <!-- Hızlı Ürün Kartları -->
+                <div id="counter-products-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+            </div>
+
+            <!-- Sağ Taraf: Gel-Al Sepeti -->
+            <div class="w-full lg:w-[440px] xl:w-[480px] bg-slate-900 border-t lg:border-t-0 lg:border-l border-slate-800 flex flex-col h-[55vh] lg:h-full">
+                <div class="p-4 bg-slate-800/60 border-b border-slate-800 flex items-center justify-between shrink-0">
+                    <div>
+                        <h3 class="font-bold text-lg text-amber-400">Tezgah / Gel-Al Sepeti</h3>
+                        <span class="text-xs text-slate-400">Hızlı Kasa Tahsilatı</span>
+                    </div>
+                    <button onclick="clearCounterCart()" class="bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30 px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+                        <i class="fa-solid fa-trash-can mr-1"></i> Temizle
+                    </button>
+                </div>
+
+                <div id="counter-cart-list" class="flex-1 overflow-y-auto p-4 space-y-2"></div>
+
+                <div class="p-4 bg-slate-950 border-t border-slate-800 shrink-0 space-y-3">
+                    <div class="flex justify-between items-center text-xl font-bold text-white">
+                        <span>TOPLAM TUTAR</span>
+                        <span id="counter-cart-total" class="text-amber-400">0.00 ₺</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="printCounterReceipt()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 py-3 rounded-xl font-semibold text-xs flex items-center justify-center gap-1.5 border border-slate-700 transition">
+                            <i class="fa-solid fa-print"></i> Fiş
+                        </button>
+                        <button onclick="checkoutCounterSale('Nakit')" class="bg-emerald-600 hover:bg-emerald-500 text-white py-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-600/20 transition">
+                            <i class="fa-solid fa-money-bill-wave"></i> Nakit Al
+                        </button>
+                        <button onclick="checkoutCounterSale('Kredi Kartı')" class="bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-blue-600/20 transition">
+                            <i class="fa-solid fa-credit-card"></i> Kartla Al
+                        </button>
                     </div>
                 </div>
             </div>
@@ -405,20 +461,61 @@
                         <p id="stat-total-revenue" class="text-2xl font-bold text-emerald-400 mt-1">0.00 ₺</p>
                     </div>
                     <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800">
-                        <span class="text-xs text-slate-400 font-medium">NAKİT TAHSİLAT</span>
+                        <span class="text-xs text-slate-400 font-medium">NAKİT GİRİŞ / NET KASA</span>
                         <p id="stat-cash-revenue" class="text-2xl font-bold text-white mt-1">0.00 ₺</p>
+                        <p id="stat-net-cash-sub" class="text-[11px] text-emerald-400 mt-1">Gider Sonrası Net: 0.00 ₺</p>
                     </div>
                     <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800">
                         <span class="text-xs text-slate-400 font-medium">KREDİ KARTI / ONLINE</span>
                         <p id="stat-card-revenue" class="text-2xl font-bold text-blue-400 mt-1">0.00 ₺</p>
                     </div>
                     <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800">
-                        <span class="text-xs text-slate-400 font-medium">TOPLAM İSKONTO</span>
-                        <p id="stat-discount-total" class="text-2xl font-bold text-purple-400 mt-1">0.00 ₺</p>
+                        <span class="text-xs text-slate-400 font-medium">KASA GİDERLERİ</span>
+                        <p id="stat-expense-total" class="text-2xl font-bold text-rose-400 mt-1">0.00 ₺</p>
+                        <p id="stat-discount-sub" class="text-[11px] text-purple-400 mt-1">İskonto: 0.00 ₺</p>
                     </div>
                     <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800">
                         <span class="text-xs text-slate-400 font-medium">TAMAMLANAN İŞLEM</span>
                         <p id="stat-order-count" class="text-2xl font-bold text-amber-400 mt-1">0 Adet</p>
+                    </div>
+                </div>
+
+                <!-- KASA GİDER / NAKİT ÇIKIŞI TAKİBİ -->
+                <div class="bg-slate-900 rounded-2xl border border-rose-500/30 overflow-hidden">
+                    <div class="p-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-rose-950/20">
+                        <h3 class="font-bold text-rose-400 text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-money-bill-transfer"></i> Gün İçi Kasa Gideri / Nakit Çıkışı Ekle
+                        </h3>
+                        <span class="text-xs text-slate-400">Fırın, toptancı, malzeme veya fatura ödemelerini kaydedin</span>
+                    </div>
+                    <div class="p-4 space-y-4">
+                        <form onsubmit="addDailyExpense(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                            <select id="expense-category" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-rose-500">
+                                <option value="Fırın / Ekmek">Fırın / Ekmek</option>
+                                <option value="Toptancı / Şarküteri">Toptancı / Şarküteri</option>
+                                <option value="İçecek / Su / Tüp">İçecek / Su / Tüp</option>
+                                <option value="Personel / Fatura / Diğer">Personel / Fatura / Diğer</option>
+                            </select>
+                            <input type="text" id="expense-desc" placeholder="Açıklama (Örn: Günlük sandviç ekmeği)" required class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-rose-500">
+                            <input type="number" id="expense-amount" placeholder="Tutar (₺)" step="0.5" min="1" required class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-rose-500">
+                            <button type="submit" class="bg-rose-600 hover:bg-rose-500 text-white font-semibold rounded-xl px-4 py-2.5 text-sm transition flex items-center justify-center gap-2 shadow">
+                                <i class="fa-solid fa-minus-circle"></i> Gider Kaydet
+                            </button>
+                        </form>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-slate-800/80 text-slate-400">
+                                    <tr>
+                                        <th class="p-3">Saat</th>
+                                        <th class="p-3">Kategori</th>
+                                        <th class="p-3">Açıklama</th>
+                                        <th class="p-3 text-right">Tutar</th>
+                                        <th class="p-3 text-right">İşlem</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="daily-expenses-list" class="divide-y divide-slate-800"></tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
 
@@ -914,11 +1011,14 @@
 
         let deliveryOrders = JSON.parse(localStorage.getItem('pos_delivery_orders')) || [];
         let salesHistory = JSON.parse(localStorage.getItem('pos_sales_history')) || [];
+        let dailyExpenses = JSON.parse(localStorage.getItem('pos_daily_expenses')) || [];
         let permanentZArchive = JSON.parse(localStorage.getItem('pos_permanent_z_archive')) || [];
         let serverConfig = JSON.parse(localStorage.getItem('pos_server_config')) || { url: '', token: '' };
 
         let selectedTableId = null;
         let activeModalCategory = 'Tümü';
+        let activeCounterCategory = 'Tümü';
+        let counterCart = [];
         let currentDiscountType = 'percent';
 
         function toggleFullScreen() {
@@ -939,6 +1039,7 @@
             localStorage.setItem('pos_tables', JSON.stringify(tables));
             localStorage.setItem('pos_delivery_orders', JSON.stringify(deliveryOrders));
             localStorage.setItem('pos_sales_history', JSON.stringify(salesHistory));
+            localStorage.setItem('pos_daily_expenses', JSON.stringify(dailyExpenses));
             localStorage.setItem('pos_permanent_z_archive', JSON.stringify(permanentZArchive));
             syncToLiveServer();
         }
@@ -1070,9 +1171,145 @@
             }
 
             if (tabName === 'tables') renderTables();
+            if (tabName === 'counter') renderCounterView();
             if (tabName === 'delivery') renderDeliveries();
             if (tabName === 'menu') renderMenuManagement();
             if (tabName === 'reports') renderReports();
+        }
+
+        // ==========================================
+        // HIZLI GEL-AL / TEZGAH SATIŞI FONKSİYONLARI
+        // ==========================================
+        function renderCounterView() {
+            const categories = ['Tümü', ...new Set(menuItems.map(m => m.category))];
+            const catContainer = document.getElementById('counter-category-tabs');
+            if (catContainer) {
+                catContainer.innerHTML = categories.map(cat => `
+                    <button onclick="setCounterCategory('${cat}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
+                        activeCounterCategory === cat ? 'bg-amber-500 text-slate-950 shadow' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                    }">${cat}</button>
+                `).join('');
+            }
+
+            const filtered = activeCounterCategory === 'Tümü'
+                ? menuItems
+                : menuItems.filter(m => m.category === activeCounterCategory);
+
+            const grid = document.getElementById('counter-products-grid');
+            if (grid) {
+                grid.innerHTML = filtered.map(item => `
+                    <button onclick="addToCounterCart(${item.id})" class="bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-amber-500 p-4 rounded-2xl text-left transition flex flex-col justify-between min-h-[110px] shadow">
+                        <div>
+                            <span class="text-[10px] text-slate-400 uppercase tracking-wider">${item.category}</span>
+                            <p class="font-bold text-sm text-white mt-0.5">${item.name}</p>
+                        </div>
+                        <p class="text-amber-400 font-extrabold text-base mt-3">${item.price.toFixed(2)} ₺</p>
+                    </button>
+                `).join('');
+            }
+
+            renderCounterCart();
+        }
+
+        function setCounterCategory(cat) {
+            activeCounterCategory = cat;
+            renderCounterView();
+        }
+
+        function addToCounterCart(menuItemId) {
+            const product = menuItems.find(m => m.id === menuItemId);
+            if (!product) return;
+
+            const existing = counterCart.find(c => c.name === product.name);
+            if (existing) existing.qty += 1;
+            else counterCart.push({ name: product.name, price: product.price, qty: 1 });
+
+            renderCounterCart();
+        }
+
+        function updateCounterQty(idx, delta) {
+            if (!counterCart[idx]) return;
+            counterCart[idx].qty += delta;
+            if (counterCart[idx].qty <= 0) counterCart.splice(idx, 1);
+            renderCounterCart();
+        }
+
+        function clearCounterCart() {
+            counterCart = [];
+            renderCounterCart();
+        }
+
+        function renderCounterCart() {
+            const list = document.getElementById('counter-cart-list');
+            const totalEl = document.getElementById('counter-cart-total');
+            if (!list || !totalEl) return;
+
+            if (counterCart.length === 0) {
+                list.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-slate-500 py-8 text-center">
+                        <i class="fa-solid fa-bag-shopping text-3xl mb-2 text-slate-700"></i>
+                        <p class="text-sm">Tezgah sepeti boş.</p>
+                        <p class="text-xs mt-1">Soldan ürünlere dokunarak hızlı satış başlatın.</p>
+                    </div>
+                `;
+                totalEl.innerText = '0.00 ₺';
+                return;
+            }
+
+            list.innerHTML = counterCart.map((item, idx) => `
+                <div class="bg-slate-800/70 border border-slate-700/60 p-3 rounded-xl flex items-center justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                        <p class="font-semibold text-sm text-white truncate">${item.name}</p>
+                        <p class="text-xs text-slate-400">${item.price.toFixed(2)} ₺ / adet</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="updateCounterQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-slate-700 hover:bg-rose-600 text-white font-bold text-xs flex items-center justify-center transition">-</button>
+                        <span class="w-6 text-center font-bold text-sm text-white">${item.qty}</span>
+                        <button onclick="updateCounterQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-slate-700 hover:bg-emerald-600 text-white font-bold text-xs flex items-center justify-center transition">+</button>
+                        <span class="w-20 text-right font-bold text-sm text-amber-400">${(item.price * item.qty).toFixed(2)} ₺</span>
+                    </div>
+                </div>
+            `).join('');
+
+            const total = counterCart.reduce((s, i) => s + (i.price * i.qty), 0);
+            totalEl.innerText = `${total.toFixed(2)} ₺`;
+        }
+
+        function printCounterReceipt() {
+            if (counterCart.length === 0) {
+                showToast('Fiş yazdırmak için tezgah sepetine ürün ekleyin.', 'info');
+                return;
+            }
+            const total = counterCart.reduce((s, i) => s + (i.price * i.qty), 0);
+            printReceipt({
+                platform: 'Gel-Al / Tezgah',
+                orderNo: Math.floor(1000 + Math.random() * 9000),
+                items: counterCart,
+                total: total
+            });
+        }
+
+        function checkoutCounterSale(method) {
+            if (counterCart.length === 0) {
+                showToast('Tezgah sepetinde ürün bulunmuyor.', 'info');
+                return;
+            }
+            const total = counterCart.reduce((s, i) => s + (i.price * i.qty), 0);
+            salesHistory.unshift({
+                id: Date.now(),
+                time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
+                source: 'Gel-Al / Tezgah',
+                method: method,
+                discountAmount: 0,
+                items: counterCart.map(i => ({ ...i })),
+                total: total
+            });
+
+            counterCart = [];
+            saveData();
+            renderCounterCart();
+            playNotificationSound();
+            showToast(`Gel-Al Satışı (${total.toFixed(2)} ₺ - ${method}) kasaya işlendi!`, 'success');
         }
 
         function showToast(message, type = 'info') {
@@ -2127,12 +2364,20 @@
             const cashRev = salesHistory.filter(i => i.method === 'Nakit').reduce((s, i) => s + i.total, 0);
             const cardRev = salesHistory.filter(i => i.method !== 'Nakit').reduce((s, i) => s + i.total, 0);
             const totalDisc = salesHistory.reduce((s, i) => s + (i.discountAmount || 0), 0);
+            const totalExp = dailyExpenses.reduce((s, e) => s + e.amount, 0);
+            const netCash = cashRev - totalExp;
 
             document.getElementById('stat-total-revenue').innerText = `${totalRev.toFixed(2)} ₺`;
             document.getElementById('stat-cash-revenue').innerText = `${cashRev.toFixed(2)} ₺`;
+            const netCashSub = document.getElementById('stat-net-cash-sub');
+            if (netCashSub) netCashSub.innerText = `Gider Sonrası Net Kasa: ${netCash.toFixed(2)} ₺`;
             document.getElementById('stat-card-revenue').innerText = `${cardRev.toFixed(2)} ₺`;
-            document.getElementById('stat-discount-total').innerText = `${totalDisc.toFixed(2)} ₺`;
+            document.getElementById('stat-expense-total').innerText = `${totalExp.toFixed(2)} ₺`;
+            const discSub = document.getElementById('stat-discount-sub');
+            if (discSub) discSub.innerText = `İskonto: ${totalDisc.toFixed(2)} ₺`;
             document.getElementById('stat-order-count').innerText = `${salesHistory.length} Adet`;
+
+            renderDailyExpensesList();
 
             const monthInput = document.getElementById('report-month-filter');
             const now = new Date();
@@ -2251,8 +2496,8 @@
         }
 
         function archiveAndCloseDay() {
-            if (salesHistory.length === 0) {
-                showToast('Gün sonu arşive kaydedilecek tamamlanmış satış bulunmuyor.', 'info');
+            if (salesHistory.length === 0 && dailyExpenses.length === 0) {
+                showToast('Gün sonu arşive kaydedilecek satış veya gider bulunmuyor.', 'info');
                 return;
             }
 
@@ -2260,6 +2505,7 @@
             const cashRev = salesHistory.filter(i => i.method === 'Nakit').reduce((s, i) => s + i.total, 0);
             const cardRev = salesHistory.filter(i => i.method !== 'Nakit').reduce((s, i) => s + i.total, 0);
             const totalDisc = salesHistory.reduce((s, i) => s + (i.discountAmount || 0), 0);
+            const totalExp = dailyExpenses.reduce((s, e) => s + e.amount, 0);
             const now = new Date();
             const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 
@@ -2271,15 +2517,68 @@
                 cashRevenue: cashRev,
                 cardRevenue: cardRev,
                 discountTotal: totalDisc,
+                expenseTotal: totalExp,
                 totalRevenue: totalRev,
-                transactions: [...salesHistory]
+                transactions: [...salesHistory],
+                expenses: [...dailyExpenses]
             });
 
             salesHistory = [];
+            dailyExpenses = [];
             saveData();
             renderReports();
             playNotificationSound();
             showToast(`Gün sonu (${totalRev.toFixed(2)} ₺) Z-Raporu kayıtlarına eklendi!`, 'success');
+        }
+
+        function addDailyExpense(e) {
+            e.preventDefault();
+            const category = document.getElementById('expense-category').value;
+            const desc = document.getElementById('expense-desc').value.trim();
+            const amount = parseFloat(document.getElementById('expense-amount').value);
+            if (!desc || isNaN(amount) || amount <= 0) return;
+
+            dailyExpenses.unshift({
+                id: Date.now(),
+                time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
+                category,
+                desc,
+                amount
+            });
+
+            saveData();
+            e.target.reset();
+            renderReports();
+            showToast(`${amount.toFixed(2)} ₺ kasa gideri kaydedildi.`, 'info');
+        }
+
+        function deleteDailyExpense(id) {
+            dailyExpenses = dailyExpenses.filter(exp => exp.id !== id);
+            saveData();
+            renderReports();
+            showToast('Gider kaydı silindi.', 'info');
+        }
+
+        function renderDailyExpensesList() {
+            const tbody = document.getElementById('daily-expenses-list');
+            if (!tbody) return;
+            if (dailyExpenses.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-500">Aktif günde kaydedilmiş kasa gideri bulunmuyor.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = dailyExpenses.map(exp => `
+                <tr class="hover:bg-slate-800/40">
+                    <td class="p-3 text-slate-400 font-mono">${exp.time}</td>
+                    <td class="p-3"><span class="bg-rose-500/10 text-rose-300 px-2 py-0.5 rounded">${exp.category}</span></td>
+                    <td class="p-3 text-white font-medium">${exp.desc}</td>
+                    <td class="p-3 text-right font-bold text-rose-400">-${exp.amount.toFixed(2)} ₺</td>
+                    <td class="p-3 text-right">
+                        <button onclick="deleteDailyExpense(${exp.id})" class="text-rose-400 hover:text-rose-300 p-1 rounded hover:bg-rose-500/10" title="Sil">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
         }
 
         function openEditZModal(zId) {
@@ -2382,6 +2681,7 @@
                 tables,
                 deliveryOrders,
                 salesHistory,
+                dailyExpenses,
                 permanentZArchive,
                 serverConfig
             };
@@ -2423,6 +2723,7 @@
                     if (Array.isArray(data.tables)) tables = data.tables;
                     if (Array.isArray(data.deliveryOrders)) deliveryOrders = data.deliveryOrders;
                     if (Array.isArray(data.salesHistory)) salesHistory = data.salesHistory;
+                    if (Array.isArray(data.dailyExpenses)) dailyExpenses = data.dailyExpenses;
                     if (Array.isArray(data.permanentZArchive)) permanentZArchive = data.permanentZArchive;
                     if (data.serverConfig) {
                         serverConfig = data.serverConfig;
