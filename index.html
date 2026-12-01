@@ -453,10 +453,32 @@
                                     <th class="p-4">Kart / Online</th>
                                     <th class="p-4">İskonto</th>
                                     <th class="p-4">Net Gün Sonu Cirosu</th>
-                                    <th class="p-4 text-right">Düzenle / Sil</th>
+                                    <th class="p-4 text-right">Detay / Düzenle / Sil</th>
                                 </tr>
                             </thead>
                             <tbody id="z-report-archive-list" class="divide-y divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- AKTİF GÜN ÜRÜN BAZLI SATIŞ DÖKÜMÜ (KALEM KALEM) -->
+                <div class="bg-slate-900 rounded-2xl border border-indigo-500/30 overflow-hidden">
+                    <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-indigo-950/20">
+                        <h3 class="font-bold text-indigo-400 text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-list-ol"></i> Aktif Gün Ürün Bazlı Satış Özeti (Kalem Kalem)
+                        </h3>
+                        <span id="daily-item-total-qty" class="text-xs bg-indigo-500/20 text-indigo-300 px-2.5 py-1 rounded-full font-semibold">0 Adet Ürün</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-800/80 text-slate-400">
+                                <tr>
+                                    <th class="p-4">Ürün Adı</th>
+                                    <th class="p-4">Satılan Adet</th>
+                                    <th class="p-4 text-right">Toplam Tutar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="daily-itemized-sales-list" class="divide-y divide-slate-800"></tbody>
                         </table>
                     </div>
                 </div>
@@ -756,6 +778,53 @@
                     <button onclick="closeEditZModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 py-2.5 rounded-xl text-xs font-semibold">Vazgeç</button>
                     <button onclick="saveEditedZReport()" class="bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl text-xs font-bold shadow">Değişiklikleri Kaydet</button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GÜN SONU KALEM BAZLI ÜRÜN DÖKÜMÜ DETAY MODALI -->
+    <div id="z-detail-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col max-h-[85vh]">
+            <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-list-check text-emerald-400"></i> Gün Sonu Ürün Satış Dökümü
+                    </h3>
+                    <p id="z-detail-subtitle" class="text-xs text-slate-400 mt-0.5"></p>
+                </div>
+                <button onclick="closeZDetailModal()" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-4 overflow-y-auto flex-1 space-y-4">
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="bg-slate-800/70 p-2.5 rounded-xl border border-slate-700/60">
+                        <span class="text-[10px] text-slate-400 block">NAKİT</span>
+                        <span id="z-detail-cash" class="text-xs font-bold text-white">0.00 ₺</span>
+                    </div>
+                    <div class="bg-slate-800/70 p-2.5 rounded-xl border border-slate-700/60">
+                        <span class="text-[10px] text-slate-400 block">KART / ONLINE</span>
+                        <span id="z-detail-card" class="text-xs font-bold text-blue-400">0.00 ₺</span>
+                    </div>
+                    <div class="bg-slate-800/70 p-2.5 rounded-xl border border-slate-700/60">
+                        <span class="text-[10px] text-slate-400 block">NET TOPLAM</span>
+                        <span id="z-detail-total" class="text-xs font-extrabold text-emerald-400">0.00 ₺</span>
+                    </div>
+                </div>
+
+                <div class="bg-slate-950 rounded-xl border border-slate-800 overflow-hidden">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-800/80 text-slate-400">
+                            <tr>
+                                <th class="p-3">Ürün Adı</th>
+                                <th class="p-3">Adet</th>
+                                <th class="p-3 text-right">Tutar</th>
+                            </tr>
+                        </thead>
+                        <tbody id="z-detail-items-list" class="divide-y divide-slate-800"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="p-4 bg-slate-950 border-t border-slate-800 flex justify-end">
+                <button onclick="closeZDetailModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-5 py-2 rounded-xl text-xs font-semibold">Kapat</button>
             </div>
         </div>
     </div>
@@ -1753,10 +1822,12 @@
             if (!table) return;
 
             let paidTotal = 0;
+            const paidItems = [];
             for (let i = table.orders.length - 1; i >= 0; i--) {
                 const payQty = splitSelection[i] || 0;
                 if (payQty > 0) {
                     paidTotal += payQty * table.orders[i].price;
+                    paidItems.push({ name: table.orders[i].name, price: table.orders[i].price, qty: payQty });
                     table.orders[i].qty -= payQty;
                     if (table.orders[i].qty <= 0) {
                         table.orders.splice(i, 1);
@@ -1776,6 +1847,7 @@
                 time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
                 source: `${table.name} (Parçalı)`,
                 method: method,
+                items: paidItems,
                 total: paidTotal
             });
 
@@ -2002,6 +2074,7 @@
                 time: order.time,
                 source: `${platformLabels[order.platform] || 'Online Sipariş'} (#${order.orderNo})`,
                 method: 'Online / Kredi Kartı',
+                items: (order.items || []).map(i => ({ ...i })),
                 total: order.total
             });
 
@@ -2112,6 +2185,9 @@
                             <td class="p-4 text-purple-400">-${(z.discountTotal || 0).toFixed(2)} ₺</td>
                             <td class="p-4 font-extrabold text-emerald-400">${(z.totalRevenue || 0).toFixed(2)} ₺</td>
                             <td class="p-4 text-right space-x-1">
+                                <button onclick="openZDetailModal(${z.id})" class="text-indigo-400 hover:text-indigo-300 p-1.5 rounded-lg hover:bg-indigo-500/10 transition" title="Ürün Satış Dökümü">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
                                 <button onclick="openEditZModal(${z.id})" class="text-amber-400 hover:text-amber-300 p-1.5 rounded-lg hover:bg-amber-500/10 transition" title="Düzenle">
                                     <i class="fa-solid fa-pen"></i>
                                 </button>
@@ -2119,6 +2195,39 @@
                                     <i class="fa-solid fa-trash"></i>
                                 </button>
                             </td>
+                        </tr>
+                    `).join('');
+                }
+            }
+
+            // Aktif gün kalem kalem ürün satış özeti
+            const dailyItemMap = {};
+            let dailyTotalItemQty = 0;
+            salesHistory.forEach(sale => {
+                (sale.items || []).forEach(it => {
+                    if (!dailyItemMap[it.name]) {
+                        dailyItemMap[it.name] = { name: it.name, qty: 0, total: 0 };
+                    }
+                    dailyItemMap[it.name].qty += it.qty;
+                    dailyItemMap[it.name].total += (it.price * it.qty);
+                    dailyTotalItemQty += it.qty;
+                });
+            });
+
+            const dailySortedItems = Object.values(dailyItemMap).sort((a, b) => b.qty - a.qty);
+            const dailyQtyBadge = document.getElementById('daily-item-total-qty');
+            if (dailyQtyBadge) dailyQtyBadge.innerText = `${dailyTotalItemQty} Adet Ürün`;
+
+            const dailyItemBody = document.getElementById('daily-itemized-sales-list');
+            if (dailyItemBody) {
+                if (dailySortedItems.length === 0) {
+                    dailyItemBody.innerHTML = `<tr><td colspan="3" class="p-6 text-center text-slate-500">Aktif günde henüz satılan ürün kaydı bulunmuyor.</td></tr>`;
+                } else {
+                    dailyItemBody.innerHTML = dailySortedItems.map(item => `
+                        <tr class="hover:bg-slate-800/40">
+                            <td class="p-4 font-semibold text-white">${item.name}</td>
+                            <td class="p-4 text-indigo-300 font-bold">${item.qty} Adet</td>
+                            <td class="p-4 text-right font-bold text-emerald-400">${item.total.toFixed(2)} ₺</td>
                         </tr>
                     `).join('');
                 }
@@ -2223,39 +2332,46 @@
             showToast('Gün sonu kaydı silindi.', 'info');
         }
 
-        // ==========================================
-        // CİHAZLAR ARASI TAM YEDEKLEME (MAC -> WINDOWS AKTARIM)
-        // ==========================================
-        function exportFullBackup() {
-            const backupPayload = {
-                app: 'BEYOGLU_SANDVIC_POS',
-                exportedAt: new Date().toISOString(),
-                menuVersion: MENU_VERSION,
-                menuItems: menuItems,
-                tables: tables,
-                deliveryOrders: deliveryOrders,
-                salesHistory: salesHistory,
-                permanentZArchive: permanentZArchive,
-                serverConfig: serverConfig
-            };
+        function openZDetailModal(zId) {
+            const record = permanentZArchive.find(z => z.id === zId);
+            if (!record) return;
 
-            const jsonStr = JSON.stringify(backupPayload, null, 2);
-            const blob = new Blob([jsonStr], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
+            document.getElementById('z-detail-subtitle').innerText = `${record.closedAt} • Toplam ${record.orderCount} İşlem`;
+            document.getElementById('z-detail-cash').innerText = `${(record.cashRevenue || 0).toFixed(2)} ₺`;
+            document.getElementById('z-detail-card').innerText = `${(record.cardRevenue || 0).toFixed(2)} ₺`;
+            document.getElementById('z-detail-total').innerText = `${(record.totalRevenue || 0).toFixed(2)} ₺`;
 
-            const now = new Date();
-            const dateTag = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}-${String(now.getMinutes()).padStart(2, '0')}`;
-            const fileName = `Beyoglu_Sandvic_POS_Yedek_${dateTag}.json`;
+            const itemMap = {};
+            (record.transactions || []).forEach(tx => {
+                (tx.items || []).forEach(it => {
+                    if (!itemMap[it.name]) {
+                        itemMap[it.name] = { name: it.name, qty: 0, total: 0 };
+                    }
+                    itemMap[it.name].qty += it.qty;
+                    itemMap[it.name].total += (it.price * it.qty);
+                });
+            });
 
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = fileName;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
+            const sortedItems = Object.values(itemMap).sort((a, b) => b.qty - a.qty);
+            const listEl = document.getElementById('z-detail-items-list');
 
-            showToast(`Tüm sistem verileri (${fileName}) indirildi!`, 'success');
+            if (sortedItems.length === 0) {
+                listEl.innerHTML = `<tr><td colspan="3" class="p-4 text-center text-slate-500">Bu gün sonu kaydı için ürün detayı bulunamadı.</td></tr>`;
+            } else {
+                listEl.innerHTML = sortedItems.map(it => `
+                    <tr class="hover:bg-slate-800/40">
+                        <td class="p-3 font-medium text-white">${it.name}</td>
+                        <td class="p-3 text-indigo-300 font-bold">${it.qty} Adet</td>
+                        <td class="p-3 text-right font-bold text-emerald-400">${it.total.toFixed(2)} ₺</td>
+                    </tr>
+                `).join('');
+            }
+
+            document.getElementById('z-detail-modal').classList.remove('hidden');
+        }
+
+        function closeZDetailModal() {
+            document.getElementById('z-detail-modal').classList.add('hidden');
         }
 
         function triggerBackupImport() {
