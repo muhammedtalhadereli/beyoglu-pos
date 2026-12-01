@@ -902,6 +902,10 @@
                         <span id="z-detail-card" class="text-xs font-bold text-blue-400">0.00 ₺</span>
                     </div>
                     <div class="bg-slate-800/70 p-2.5 rounded-xl border border-slate-700/60">
+                        <span class="text-[10px] text-slate-400 block">KASA GİDERİ</span>
+                        <span id="z-detail-expense" class="text-xs font-bold text-rose-400">0.00 ₺</span>
+                    </div>
+                    <div class="bg-slate-800/70 p-2.5 rounded-xl border border-slate-700/60">
                         <span class="text-[10px] text-slate-400 block">NET TOPLAM</span>
                         <span id="z-detail-total" class="text-xs font-extrabold text-emerald-400">0.00 ₺</span>
                     </div>
@@ -1619,471 +1623,13 @@
                 table.openedAt = null;
                 table.discount = { type: 'percent', value: 0 };
             }
-            saveData();
-            renderTables();
-            renderActiveTablePanel();
-        }
-
-        function openProductSelectorModal() {
-            if (!selectedTableId) {
-                showToast('Lütfen önce sol taraftan bir masa seçin.', 'info');
-                return;
-            }
-            document.getElementById('product-modal').classList.remove('hidden');
-            renderProductModalCategories();
-            renderProductModalGrid();
-        }
-
-        function closeProductSelectorModal() {
-            document.getElementById('product-modal').classList.add('hidden');
-        }
-
-        function renderProductModalCategories() {
-            const categories = ['Tümü', ...new Set(menuItems.map(m => m.category))];
-            const container = document.getElementById('modal-category-tabs');
-            container.innerHTML = categories.map(cat => `
-                <button onclick="setModalCategory('${cat}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${
-                    activeModalCategory === cat ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                }">${cat}</button>
-            `).join('');
-        }
-
-        function setModalCategory(cat) {
-            activeModalCategory = cat;
-            renderProductModalCategories();
-            renderProductModalGrid();
-        }
-
-        function renderProductModalGrid() {
-            const filtered = activeModalCategory === 'Tümü'
-                ? menuItems
-                : menuItems.filter(m => m.category === activeModalCategory);
-
-            const grid = document.getElementById('modal-products-grid');
-            grid.innerHTML = filtered.map(item => `
-                <button onclick="addProductToSelectedTable(${item.id})" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-emerald-500 p-3.5 rounded-xl text-left transition flex flex-col justify-between">
-                    <div>
-                        <span class="text-[10px] text-slate-400 uppercase tracking-wider">${item.category}</span>
-                        <p class="font-bold text-sm text-white mt-0.5">${item.name}</p>
-                    </div>
-                    <p class="text-emerald-400 font-extrabold text-sm mt-3">${item.price.toFixed(2)} ₺</p>
-                </button>
-            `).join('');
-        }
-
-        function addProductToSelectedTable(menuItemId) {
-            const table = tables.find(t => t.id === selectedTableId);
-            const product = menuItems.find(m => m.id === menuItemId);
-            if (!table || !product) return;
-
-            if (!table.openedAt) {
-                table.openedAt = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-            }
-
-            const existing = table.orders.find(o => o.name === product.name);
-            if (existing) {
-                existing.qty += 1;
-            } else {
-                table.orders.push({ name: product.name, price: product.price, qty: 1 });
-            }
-
-            saveData();
-            renderTables();
-            renderActiveTablePanel();
-            showToast(`${product.name} → ${table.name} adisyonuna eklendi.`, 'success');
-        }
-
-        function checkoutTable(method) {
-            const table = tables.find(t => t.id === selectedTableId);
-            if (!table || table.orders.length === 0) {
-                showToast('Kapatılacak açık ürün bulunmuyor.', 'info');
-                return;
-            }
-
-            const { discountAmount, finalTotal } = getTableFinancials(table);
-            salesHistory.unshift({
-                id: Date.now(),
-                time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
-                source: table.name,
-                method: method,
-                discountAmount: discountAmount,
-                items: table.orders.map(o => ({ ...o })),
-                total: finalTotal
-            });
-
-            table.orders = [];
-            table.openedAt = null;
-            table.discount = { type: 'percent', value: 0 };
-            saveData();
-            renderTables();
-            renderActiveTablePanel();
-            showToast(`${table.name} hesabı (${finalTotal.toFixed(2)} ₺ - ${method}) kapatıldı!`, 'success');
-        }
-
-        // ==========================================
-        // İSKONTO (İNDİRİM) MODALI FONKSİYONLARI
-        // ==========================================
-        function openDiscountModal() {
-            const table = tables.find(t => t.id === selectedTableId);
-            if (!table || table.orders.length === 0) {
-                showToast('İskonto uygulamak için masada ürün olmalıdır.', 'info');
-                return;
-            }
-            setDiscountType(table.discount?.type || 'percent');
-            document.getElementById('discount-value-input').value = table.discount?.value || '';
-            document.getElementById('discount-modal').classList.remove('hidden');
-        }
-
-        function closeDiscountModal() {
-            document.getElementById('discount-modal').classList.add('hidden');
-        }
-
-        function setDiscountType(type) {
-            currentDiscountType = type;
-            const btnP = document.getElementById('btn-disc-percent');
-            const btnA = document.getElementById('btn-disc-amount');
-            const lbl = document.getElementById('discount-input-label');
-            if (type === 'percent') {
-                btnP.className = 'py-2 rounded-xl text-xs font-bold bg-purple-600 text-white border border-purple-400';
-                btnA.className = 'py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700';
-                lbl.innerText = 'İskonto Oranı (%)';
-            } else {
-                btnA.className = 'py-2 rounded-xl text-xs font-bold bg-purple-600 text-white border border-purple-400';
-                btnP.className = 'py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700';
-                lbl.innerText = 'İskonto Tutarı (₺)';
-            }
-        }
-
-        function quickApplyDiscount(type, val) {
-            setDiscountType(type);
-            document.getElementById('discount-value-input').value = val;
-            applyTableDiscount();
-        }
-
-        function applyTableDiscount() {
-            const table = tables.find(t => t.id === selectedTableId);
-            if (!table) return;
-            const val = parseFloat(document.getElementById('discount-value-input').value);
-            if (isNaN(val) || val < 0) {
-                showToast('Geçerli bir iskonto değeri girin.', 'info');
-                return;
-            }
-            if (currentDiscountType === 'percent' && val > 100) {
-                showToast('Yüzde iskonto 100’den büyük olamaz.', 'info');
-                return;
-            }
-            table.discount = { type: currentDiscountType, value: val };
-            saveData();
-            closeDiscountModal();
-            renderTables();
-            renderActiveTablePanel();
-            showToast(`İskonto uygulandı (${currentDiscountType === 'percent' ? '%' + val : val + ' ₺'})`, 'success');
-        }
-
-        function clearTableDiscount() {
-            const table = tables.find(t => t.id === selectedTableId);
-            if (!table) return;
-            table.discount = { type: 'percent', value: 0 };
-            saveData();
-            closeDiscountModal();
-            renderTables();
-            renderActiveTablePanel();
-            showToast('İskonto kaldırıldı.', 'info');
-        }
-
-        // ==========================================
-        // SESLİ KOMUT İLE MASAYA SİPARİŞ EKLEME
-        // ==========================================
-        let speechRecognition = null;
-
-        function startVoiceOrder() {
-            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (!SpeechRec) {
-                showToast('Tarayıcınız doğrudan sesli komutu desteklemiyor.', 'info');
-                return;
-            }
-
-            if (speechRecognition) {
-                try { speechRecognition.abort(); } catch (e) {}
-            }
-
-            document.getElementById('voice-order-modal').classList.remove('hidden');
-            document.getElementById('voice-modal-title').innerText = 'Sesli Sipariş Dinleniyor...';
-            document.getElementById('voice-transcript-box').innerText = 'Konuşmaya başlayın...';
-
-            speechRecognition = new SpeechRec();
-            speechRecognition.lang = 'tr-TR';
-            speechRecognition.continuous = false;
-            speechRecognition.interimResults = true;
-
-            speechRecognition.onresult = (event) => {
-                const transcript = Array.from(event.results).map(r => r[0].transcript).join(' ').trim();
-                document.getElementById('voice-transcript-box').innerText = `"${transcript}"`;
-
-                if (event.results[event.results.length - 1].isFinal) {
-                    parseAndExecuteVoiceOrder(transcript);
-                    setTimeout(() => stopVoiceOrder(), 800);
-                }
-            };
-
-            speechRecognition.onerror = () => {
-                stopVoiceOrder();
-                showToast('Mikrofona erişilemedi. Lütfen tarayıcı izinlerini kontrol edin.', 'info');
-            };
-
-            speechRecognition.onend = () => {
-                setTimeout(() => {
-                    if (!document.getElementById('voice-order-modal').classList.contains('hidden')) {
-                        stopVoiceOrder();
-                    }
-                }, 1200);
-            };
-
-            try {
-                speechRecognition.start();
-            } catch (err) {
-                stopVoiceOrder();
-            }
-        }
-
-        function stopVoiceOrder() {
-            if (speechRecognition) {
-                try { speechRecognition.stop(); } catch (e) {}
-            }
-            document.getElementById('voice-order-modal').classList.add('hidden');
-        }
-
-        function normalizeTr(str) {
-            return str.toLocaleLowerCase('tr-TR')
-                .replace(/ı/g, 'i')
-                .replace(/ğ/g, 'g')
-                .replace(/ü/g, 'u')
-                .replace(/ş/g, 's')
-                .replace(/ö/g, 'o')
-                .replace(/ç/g, 'c');
-        }
-
-        function parseAndExecuteVoiceOrder(rawText) {
-            const text = normalizeTr(rawText);
-            const numWords = {
-                'bir': 1, 'iki': 2, 'uc': 3, 'dort': 4, 'bes': 5,
-                'alti': 6, 'yedi': 7, 'sekiz': 8, 'dokuz': 9, 'on': 10,
-                'on bir': 11, 'on iki': 12, 'on uc': 13, 'on dort': 14, 'on bes': 15
-            };
-
-            let targetTableId = selectedTableId;
-            const tableDigitMatch = text.match(/masa\s*(\d+)/);
-            if (tableDigitMatch) {
-                targetTableId = parseInt(tableDigitMatch[1], 10);
-            } else {
-                for (const [word, num] of Object.entries(numWords)) {
-                    if (text.includes(`masa ${word}`)) {
-                        targetTableId = num;
-                        break;
-                    }
-                }
-            }
-
-            const targetTable = tables.find(t => t.id === targetTableId);
-            if (!targetTable) {
-                showToast('Hangi masaya ekleneceği anlaşılamadı. Örn: "Masa 3\'e..." deyin veya önce masayı seçin.', 'info');
-                return false;
-            }
-
-            const sortedMenu = [...menuItems].sort((a, b) => b.name.length - a.name.length);
-            let remainingText = text;
-            const addedItems = [];
-
-            sortedMenu.forEach(item => {
-                const itemNorm = normalizeTr(item.name);
-                if (remainingText.includes(itemNorm)) {
-                    let qty = 1;
-                    const idx = remainingText.indexOf(itemNorm);
-                    const beforeSlice = remainingText.slice(Math.max(0, idx - 18), idx).trim();
-                    const digitBefore = beforeSlice.match(/(\d+)\s*(tane|adet|porsiyon)?$/);
-                    if (digitBefore) {
-                        qty = parseInt(digitBefore[1], 10);
-                    } else {
-                        for (const [w, n] of Object.entries(numWords)) {
-                            if (beforeSlice.endsWith(w) || beforeSlice.endsWith(`${w} tane`) || beforeSlice.endsWith(`${w} adet`)) {
-                                qty = n;
-                                break;
-                            }
-                        }
-                    }
-
-                    if (!targetTable.openedAt) {
-                        targetTable.openedAt = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-                    }
-                    const existing = targetTable.orders.find(o => o.name === item.name);
-                    if (existing) existing.qty += qty;
-                    else targetTable.orders.push({ name: item.name, price: item.price, qty });
-
-                    addedItems.push({ name: item.name, qty });
-                    remainingText = remainingText.replace(itemNorm, ' ');
-                }
-            });
-
-            if (addedItems.length === 0) {
-                showToast(`"${rawText}" içinde menü ürünü bulunamadı.`, 'info');
-                return false;
-            }
-
-            selectedTableId = targetTable.id;
-            saveData();
-            renderTables();
-            renderActiveTablePanel();
-            playNotificationSound();
-            showToast(`${targetTable.name}: ${addedItems.map(i => `${i.qty}x ${i.name}`).join(', ')} eklendi!`, 'success');
-            return true;
-        }
-
-        // ==========================================
-        // MASA TAŞIMA & BİRLEŞTİRME
-        // ==========================================
-        function openTransferMergeModal() {
-            const sourceTable = tables.find(t => t.id === selectedTableId);
-            if (!sourceTable || sourceTable.orders.length === 0) {
-                showToast('Taşınacak açık sipariş bulunmuyor.', 'info');
-                return;
-            }
-
-            document.getElementById('transfer-source-title').innerText = `${sourceTable.name} Taşı / Birleştir`;
-            const grid = document.getElementById('transfer-target-grid');
-            grid.innerHTML = tables
-                .filter(t => t.id !== sourceTable.id)
-                .map(t => {
-                    const hasOrders = t.orders.length > 0;
-                    return `
-                        <button onclick="executeTransferOrMerge(${t.id})" class="p-3 rounded-xl border text-center transition ${
-                            hasOrders
-                                ? 'bg-amber-950/40 border-amber-500/40 hover:border-amber-400 text-amber-200'
-                                : 'bg-slate-800 border-slate-700 hover:border-emerald-500 text-white'
-                        }">
-                            <p class="font-bold text-xs">${t.name}</p>
-                            <p class="text-[10px] mt-1 ${hasOrders ? 'text-amber-400' : 'text-emerald-400'}">${hasOrders ? 'Birleştir' : 'Boş (Taşı)'}</p>
-                        </button>
-                    `;
-                }).join('');
-
-            document.getElementById('transfer-merge-modal').classList.remove('hidden');
-        }
-
-        function closeTransferMergeModal() {
-            document.getElementById('transfer-merge-modal').classList.add('hidden');
-        }
-
-        function executeTransferOrMerge(targetTableId) {
-            const source = tables.find(t => t.id === selectedTableId);
-            const target = tables.find(t => t.id === targetTableId);
-            if (!source || !target) return;
-
-            source.orders.forEach(sItem => {
-                const existing = target.orders.find(tItem => tItem.name === sItem.name);
-                if (existing) existing.qty += sItem.qty;
-                else target.orders.push({ ...sItem });
-            });
-
-            if (!target.openedAt) target.openedAt = source.openedAt;
-            source.orders = [];
-            source.openedAt = null;
-            selectedTableId = target.id;
-
-            saveData();
-            closeTransferMergeModal();
-            renderTables();
-            renderActiveTablePanel();
-            showToast(`Adisyon ${target.name} masasına aktarıldı.`, 'success');
-        }
-
-        // ==========================================
-        // ALMAN USULÜ PARÇALI ÖDEME
-        // ==========================================
-        let splitSelection = {};
-
-        function openSplitPaymentModal() {
-            const table = tables.find(t => t.id === selectedTableId);
-            if (!table || table.orders.length === 0) {
-                showToast('Masada bölünecek ürün bulunmuyor.', 'info');
-                return;
-            }
-            splitSelection = {};
-            renderSplitItemsList();
-            document.getElementById('split-payment-modal').classList.remove('hidden');
-        }
-
-        function closeSplitPaymentModal() {
-            document.getElementById('split-payment-modal').classList.add('hidden');
-        }
-
-        function renderSplitItemsList() {
-            const table = tables.find(t => t.id === selectedTableId);
-            if (!table) return;
-
-            const container = document.getElementById('split-items-list');
-            container.innerHTML = table.orders.map((item, idx) => {
-                const selectedQty = splitSelection[idx] || 0;
-                return `
-                    <div class="bg-slate-800 border border-slate-700 p-3 rounded-xl flex items-center justify-between">
-                        <div>
-                            <p class="text-sm font-semibold text-white">${item.name}</p>
-                            <p class="text-xs text-slate-400">Kalan: ${item.qty} adet • ${item.price.toFixed(2)} ₺</p>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button onclick="changeSplitQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-slate-700 text-white font-bold text-xs">-</button>
-                            <span class="w-6 text-center font-bold text-amber-400 text-sm">${selectedQty}</span>
-                            <button onclick="changeSplitQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-slate-700 text-white font-bold text-xs">+</button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            let total = 0;
-            table.orders.forEach((item, idx) => {
-                total += (splitSelection[idx] || 0) * item.price;
-            });
-            document.getElementById('split-selected-total').innerText = `${total.toFixed(2)} ₺`;
-        }
-
-        function changeSplitQty(idx, delta) {
-            const table = tables.find(t => t.id === selectedTableId);
-            if (!table || !table.orders[idx]) return;
-            const current = splitSelection[idx] || 0;
-            const next = Math.max(0, Math.min(table.orders[idx].qty, current + delta));
-            splitSelection[idx] = next;
-            renderSplitItemsList();
-        }
-
-        function processSplitPayment(method) {
-            const table = tables.find(t => t.id === selectedTableId);
-            if (!table) return;
-
-            let paidTotal = 0;
-            const paidItems = [];
-            for (let i = table.orders.length - 1; i >= 0; i--) {
-                const payQty = splitSelection[i] || 0;
-                if (payQty > 0) {
-                    paidTotal += payQty * table.orders[i].price;
-                    paidItems.push({ name: table.orders[i].name, price: table.orders[i].price, qty: payQty });
-                    table.orders[i].qty -= payQty;
-                    if (table.orders[i].qty <= 0) {
-                        table.orders.splice(i, 1);
-                    }
-                }
-            }
-
-            if (paidTotal <= 0) {
-                showToast('Lütfen tahsil edilecek en az 1 ürün seçin.', 'info');
-                return;
-            }
-
-            if (table.orders.length === 0) table.openedAt = null;
 
             salesHistory.unshift({
                 id: Date.now(),
                 time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
                 source: `${table.name} (Parçalı)`,
                 method: method,
+                discountAmount: 0,
                 items: paidItems,
                 total: paidTotal
             });
@@ -2397,12 +1943,14 @@
             let monthlyCash = filteredArchive.reduce((s, z) => s + (z.cashRevenue || 0), 0);
             let monthlyCard = filteredArchive.reduce((s, z) => s + (z.cardRevenue || 0), 0);
             let monthlyDisc = filteredArchive.reduce((s, z) => s + (z.discountTotal || 0), 0);
+            let monthlyExp = filteredArchive.reduce((s, z) => s + (z.expenseTotal || 0), 0);
             let monthlyTotal = filteredArchive.reduce((s, z) => s + (z.totalRevenue || 0), 0);
 
             if (selectedMonth === currentMonthKey) {
                 monthlyCash += cashRev;
                 monthlyCard += cardRev;
                 monthlyDisc += totalDisc;
+                monthlyExp += totalExp;
                 monthlyTotal += totalRev;
             }
 
@@ -2410,7 +1958,7 @@
             const monthlyBreakEl = document.getElementById('stat-monthly-breakdown');
             const monthlyLabelEl = document.getElementById('monthly-period-label');
             if (monthlyTotalEl) monthlyTotalEl.innerText = `${monthlyTotal.toFixed(2)} ₺`;
-            if (monthlyBreakEl) monthlyBreakEl.innerText = `Nakit: ${monthlyCash.toFixed(2)} ₺ • Kart / Online: ${monthlyCard.toFixed(2)} ₺ • Toplam İskonto: ${monthlyDisc.toFixed(2)} ₺`;
+            if (monthlyBreakEl) monthlyBreakEl.innerText = `Nakit: ${monthlyCash.toFixed(2)} ₺ • Kart / Online: ${monthlyCard.toFixed(2)} ₺ • İskonto: ${monthlyDisc.toFixed(2)} ₺ • Gider: ${monthlyExp.toFixed(2)} ₺`;
             if (monthlyLabelEl) monthlyLabelEl.innerText = `${selectedMonth} Dönemi Ay Sonu Toplam Cirosu`;
 
             const archiveBadge = document.getElementById('archive-count-badge');
@@ -2638,6 +2186,8 @@
             document.getElementById('z-detail-subtitle').innerText = `${record.closedAt} • Toplam ${record.orderCount} İşlem`;
             document.getElementById('z-detail-cash').innerText = `${(record.cashRevenue || 0).toFixed(2)} ₺`;
             document.getElementById('z-detail-card').innerText = `${(record.cardRevenue || 0).toFixed(2)} ₺`;
+            const expEl = document.getElementById('z-detail-expense');
+            if (expEl) expEl.innerText = `${(record.expenseTotal || 0).toFixed(2)} ₺`;
             document.getElementById('z-detail-total').innerText = `${(record.totalRevenue || 0).toFixed(2)} ₺`;
 
             const itemMap = {};
