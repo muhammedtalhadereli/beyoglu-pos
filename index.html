@@ -172,7 +172,7 @@
                             <span id="order-subtotal">0.00 ₺</span>
                         </div>
                         <div class="flex justify-between items-center text-xs text-amber-400">
-                            <button onclick="openDiscountModal()" class="hover:underline flex items-center gap-1 font-semibold">
+                            <button onclick="openDiscountModal('table')" class="hover:underline flex items-center gap-1 font-semibold">
                                 <i class="fa-solid fa-tag"></i> <span id="discount-label">İskonto Ekle / Düzenle</span>
                             </button>
                             <span id="order-discount">-0.00 ₺</span>
@@ -182,7 +182,7 @@
                             <span id="order-total" class="text-emerald-400">0.00 ₺</span>
                         </div>
                         <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 pt-1">
-                            <button onclick="openDiscountModal()" class="bg-purple-600/20 hover:bg-purple-600 text-purple-300 hover:text-white border border-purple-500/40 py-2.5 rounded-xl font-semibold text-xs flex items-center justify-center gap-1 transition">
+                            <button onclick="openDiscountModal('table')" class="bg-purple-600/20 hover:bg-purple-600 text-purple-300 hover:text-white border border-purple-500/40 py-2.5 rounded-xl font-semibold text-xs flex items-center justify-center gap-1 transition">
                                 <i class="fa-solid fa-percent"></i> İskonto
                             </button>
                             <button onclick="printReceipt()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 py-2.5 rounded-xl font-medium text-xs flex items-center justify-center gap-1 border border-slate-700 transition">
@@ -236,20 +236,33 @@
 
                 <div id="counter-cart-list" class="flex-1 overflow-y-auto p-4 space-y-2"></div>
 
-                <div class="p-4 bg-slate-950 border-t border-slate-800 shrink-0 space-y-3">
-                    <div class="flex justify-between items-center text-xl font-bold text-white">
+                <div class="p-4 bg-slate-950 border-t border-slate-800 shrink-0 space-y-2.5">
+                    <div class="flex justify-between items-center text-xs text-slate-400">
+                        <span>Ara Toplam</span>
+                        <span id="counter-subtotal">0.00 ₺</span>
+                    </div>
+                    <div class="flex justify-between items-center text-xs text-amber-400">
+                        <button onclick="openDiscountModal('counter')" class="hover:underline flex items-center gap-1 font-semibold">
+                            <i class="fa-solid fa-tag"></i> <span id="counter-discount-label">İskonto Ekle / Düzenle</span>
+                        </button>
+                        <span id="counter-discount">-0.00 ₺</span>
+                    </div>
+                    <div class="flex justify-between items-center text-xl font-bold text-white pt-1 border-t border-slate-800/80">
                         <span>TOPLAM TUTAR</span>
                         <span id="counter-cart-total" class="text-amber-400">0.00 ₺</span>
                     </div>
-                    <div class="grid grid-cols-3 gap-2">
-                        <button onclick="printCounterReceipt()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 py-3 rounded-xl font-semibold text-xs flex items-center justify-center gap-1.5 border border-slate-700 transition">
+                    <div class="grid grid-cols-4 gap-1.5 pt-1">
+                        <button onclick="openDiscountModal('counter')" class="bg-purple-600/20 hover:bg-purple-600 text-purple-300 hover:text-white border border-purple-500/40 py-2.5 rounded-xl font-semibold text-xs flex items-center justify-center gap-1 transition">
+                            <i class="fa-solid fa-percent"></i> İskonto
+                        </button>
+                        <button onclick="printCounterReceipt()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 py-2.5 rounded-xl font-semibold text-xs flex items-center justify-center gap-1 border border-slate-700 transition">
                             <i class="fa-solid fa-print"></i> Fiş
                         </button>
-                        <button onclick="checkoutCounterSale('Nakit')" class="bg-emerald-600 hover:bg-emerald-500 text-white py-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-600/20 transition">
-                            <i class="fa-solid fa-money-bill-wave"></i> Nakit Al
+                        <button onclick="checkoutCounterSale('Nakit')" class="bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-1 shadow-lg shadow-emerald-600/20 transition">
+                            <i class="fa-solid fa-money-bill-wave"></i> Nakit
                         </button>
-                        <button onclick="checkoutCounterSale('Kredi Kartı')" class="bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-blue-600/20 transition">
-                            <i class="fa-solid fa-credit-card"></i> Kartla Al
+                        <button onclick="checkoutCounterSale('Kredi Kartı')" class="bg-blue-600 hover:bg-blue-500 text-white py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-1 shadow-lg shadow-blue-600/20 transition">
+                            <i class="fa-solid fa-credit-card"></i> Kart
                         </button>
                     </div>
                 </div>
@@ -826,7 +839,7 @@
                 <i class="fa-solid fa-microphone-lines"></i>
             </div>
             <h3 id="voice-modal-title" class="font-bold text-lg text-white">Sesli Sipariş Dinleniyor...</h3>
-            <p class="text-xs text-slate-400">Örnek: <span class="text-emerald-400 font-semibold">"Masa 4'e iki karışık sandviç, bir sucuk kaşar tost, iki Beyoğlu gazozu ekle"</span></p>
+            <p class="text-xs text-slate-400">Örnek: <span class="text-emerald-400 font-semibold">"Masa 4'e iki karışık sandviç, bir sucuk kaşar tost, iki gazoz ekle"</span></p>
             <div id="voice-transcript-box" class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-sm text-amber-300 min-h-[60px] flex items-center justify-center italic">
                 Konuşmaya başlayın...
             </div>
@@ -913,7 +926,7 @@
                 <button onclick="closeZDetailModal()" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
             <div class="p-4 overflow-y-auto flex-1 space-y-4">
-                <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="grid grid-cols-4 gap-2 text-center">
                     <div class="bg-slate-800/70 p-2.5 rounded-xl border border-slate-700/60">
                         <span class="text-[10px] text-slate-400 block">NAKİT</span>
                         <span id="z-detail-cash" class="text-xs font-bold text-white">0.00 ₺</span>
@@ -994,9 +1007,8 @@
 
     <script>
         // ==========================================
-        // BEYOĞLU SANDVİÇ RESMİ MENÜSÜ VE VERİ MODELLERİ
+        // BEYOĞLU SANDVİÇ RESMİ MENÜSÜ VE KALICI YEDEK VERİLERİ
         // ==========================================
-        const MENU_VERSION = 'beyoglu_sandvic_v3';
         const DEFAULT_MENU = [
             { id: 1, name: 'Karışık Sandviç', category: 'Sandviçler', price: 230 },
             { id: 2, name: 'Etli Karışık Sandviç', category: 'Sandviçler', price: 340 },
@@ -1012,23 +1024,101 @@
             { id: 12, name: 'Sucuklu Yumurta', category: 'Yumurta Çeşitleri', price: 200 },
             { id: 13, name: 'Sade Omlet', category: 'Yumurta Çeşitleri', price: 150 },
             { id: 14, name: 'Kavurmalı Yumurta', category: 'Yumurta Çeşitleri', price: 220 },
+            { id: 1796203782126, name: 'Haşlanmış Yumurta', category: 'Yumurta Çeşitleri', price: 20 },
             { id: 15, name: 'Gazoz', category: 'İçecekler', price: 60 },
-            { id: 19, name: 'Çay', category: 'İçecekler', price: 25 },
             { id: 20, name: 'Coca Cola', category: 'İçecekler', price: 80 },
             { id: 21, name: 'Teneke İçecekler', category: 'İçecekler', price: 80 },
             { id: 22, name: 'Kutu İçecekler', category: 'İçecekler', price: 30 },
             { id: 23, name: 'Türk Kahvesi', category: 'İçecekler', price: 70 },
             { id: 24, name: 'Soda', category: 'İçecekler', price: 30 },
             { id: 25, name: 'Büyük Çay', category: 'İçecekler', price: 30 },
-            { id: 26, name: 'Küçük Çay', category: 'İçecekler', price: 20 }
+            { id: 26, name: 'Küçük Çay', category: 'İçecekler', price: 20 },
+            { id: 1796198210156, name: 'su', category: 'İçecekler', price: 20 }
         ];
 
-        if (localStorage.getItem('pos_menu_version') !== MENU_VERSION) {
-            localStorage.setItem('pos_menu_items', JSON.stringify(DEFAULT_MENU));
-            localStorage.setItem('pos_menu_version', MENU_VERSION);
+        // 02.12.2026 Tarihli Kalıcı Gün Sonu Yedeği (Kod güncellense bile asla silinmez)
+        const EMBEDDED_Z_ARCHIVE = [
+            {
+                id: 1796213033065,
+                monthKey: '2026-12',
+                closedAt: '2.12.2026 15:03:53',
+                orderCount: 25,
+                cashRevenue: 3940,
+                cardRevenue: 4860,
+                discountTotal: 110,
+                expenseTotal: 420,
+                totalRevenue: 8800,
+                transactions: [
+                    { id: 1796209148143, time: '13:59', source: 'Gel-Al / Tezgah', method: 'Nakit', discountAmount: 0, items: [{ name: 'Karışık Sandviç', price: 230, qty: 1 }], total: 230 },
+                    { id: 1796204087040, time: '12:34', source: 'Masa 3', method: 'Kredi Kartı', discountAmount: 80, items: [{ name: 'Kavurma Kaşar Tost', price: 250, qty: 1 }, { name: 'Küçük Çay', price: 20, qty: 2 }, { name: 'Büyük Çay', price: 30, qty: 2 }, { name: 'Gazoz', price: 60, qty: 1 }, { name: 'Sucuk Kaşar Tost', price: 220, qty: 1 }], total: 550 },
+                    { id: 1796203803923, time: '12:30', source: 'Gel-Al / Tezgah', method: 'Nakit', discountAmount: 0, items: [{ name: 'Haşlanmış Yumurta', price: 20, qty: 2 }], total: 40 },
+                    { id: 1796203118493, time: '12:18', source: 'Gel-Al / Tezgah', method: 'Kredi Kartı', discountAmount: 0, items: [{ name: 'Gazoz', price: 60, qty: 1 }, { name: 'Etli Karışık Sandviç', price: 340, qty: 1 }], total: 400 },
+                    { id: 1796202354808, time: '12:05', source: 'Gel-Al / Tezgah', method: 'Nakit', discountAmount: 0, items: [{ name: 'Karışık Sandviç', price: 230, qty: 1 }], total: 230 },
+                    { id: 1796202300875, time: '12:05', source: 'Gel-Al / Tezgah', method: 'Kredi Kartı', discountAmount: 0, items: [{ name: 'Karışık Sandviç', price: 230, qty: 1 }, { name: 'Kavurmalı Sandviç', price: 290, qty: 1 }], total: 520 },
+                    { id: 1796198673153, time: '11:04', source: 'Masa 3', method: 'Nakit', discountAmount: 30, items: [{ name: 'Karışık Sandviç', price: 230, qty: 1 }], total: 200 },
+                    { id: 1796198648162, time: '11:04', source: 'Masa 1', method: 'Kredi Kartı', discountAmount: 0, items: [{ name: 'Karışık Sandviç', price: 230, qty: 1 }, { name: 'Teneke İçecekler', price: 80, qty: 1 }], total: 310 },
+                    { id: 1796198222056, time: '10:57', source: 'Gel-Al / Tezgah', method: 'Nakit', discountAmount: 0, items: [{ name: 'Kavurmalı Sandviç', price: 290, qty: 2 }, { name: 'Coca Cola', price: 80, qty: 1 }, { name: 'su', price: 20, qty: 1 }], total: 680 },
+                    { id: 1796197868846, time: '10:51', source: 'Gel-Al / Tezgah', method: 'Nakit', discountAmount: 0, items: [{ name: 'Karışık Sandviç', price: 230, qty: 1 }, { name: 'Küçük Çay', price: 20, qty: 1 }], total: 250 },
+                    { id: 1796197357527, time: '10:42', source: 'Gel-Al / Tezgah', method: 'Kredi Kartı', discountAmount: 0, items: [{ name: 'Karışık Sandviç', price: 230, qty: 3 }], total: 690 },
+                    { id: 1796192163984, time: '09:16', source: 'Gel-Al / Tezgah', method: 'Nakit', discountAmount: 0, items: [{ name: 'Kavurmalı Sandviç', price: 290, qty: 1 }], total: 290 },
+                    { id: 1796191379463, time: '09:02', source: 'Masa 3', method: 'Nakit', discountAmount: 0, items: [{ name: 'Büyük Çay', price: 30, qty: 2 }, { name: 'Sade Omlet', price: 150, qty: 1 }], total: 210 },
+                    { id: 1796191374611, time: '09:02', source: 'Masa 3 (Parçalı)', method: 'Kredi Kartı', discountAmount: 0, items: [{ name: 'Sucuklu Yumurta', price: 200, qty: 1 }, { name: 'Büyük Çay', price: 30, qty: 1 }], total: 230 },
+                    { id: 1796191285446, time: '09:01', source: 'Masa 1', method: 'Kredi Kartı', discountAmount: 0, items: [{ name: 'Büyük Çay', price: 30, qty: 1 }, { name: 'Karışık Sandviç', price: 230, qty: 1 }], total: 260 },
+                    { id: 1796188890704, time: '08:21', source: 'Masa 1', method: 'Kredi Kartı', discountAmount: 0, items: [{ name: 'Karışık Sandviç', price: 230, qty: 1 }, { name: 'Büyük Çay', price: 30, qty: 3 }, { name: 'Gazoz', price: 60, qty: 1 }], total: 380 },
+                    { id: 1796188756634, time: '08:19', source: 'Masa 2', method: 'Kredi Kartı', discountAmount: 0, items: [{ name: 'Kavurmalı Sandviç', price: 290, qty: 1 }, { name: 'Büyük Çay', price: 30, qty: 1 }], total: 320 },
+                    { id: 1796188394045, time: '08:13', source: 'Masa 3', method: 'Nakit', discountAmount: 0, items: [{ name: 'Karışık Sandviç', price: 230, qty: 1 }, { name: 'Küçük Çay', price: 20, qty: 1 }], total: 250 },
+                    { id: 1796188087256, time: '08:08', source: 'Masa 2', method: 'Kredi Kartı', discountAmount: 0, items: [{ name: 'Karışık Sandviç', price: 230, qty: 1 }, { name: 'Büyük Çay', price: 30, qty: 1 }, { name: 'Küçük Çay', price: 20, qty: 1 }], total: 280 },
+                    { id: 1796185841122, time: '07:30', source: 'Gel-Al / Tezgah', method: 'Nakit', discountAmount: 0, items: [{ name: 'Sucuklu Yumurta', price: 200, qty: 1 }], total: 200 },
+                    { id: 1796184945540, time: '07:15', source: 'Masa 2', method: 'Nakit', discountAmount: 0, items: [{ name: 'Kavurma Kaşar Tost', price: 250, qty: 1 }], total: 250 },
+                    { id: 1796183689105, time: '06:54', source: 'Masa 1', method: 'Nakit', discountAmount: 0, items: [{ name: 'Kavurma Kaşar Tost', price: 250, qty: 2 }], total: 500 },
+                    { id: 1796183676219, time: '06:54', source: 'Gel-Al / Tezgah', method: 'Nakit', discountAmount: 0, items: [{ name: 'Karışık Sandviç', price: 230, qty: 1 }, { name: 'Kutu İçecekler', price: 30, qty: 1 }, { name: 'Küçük Çay', price: 20, qty: 2 }], total: 300 },
+                    { id: 1796183191029, time: '06:46', source: 'Gel-Al / Tezgah', method: 'Kredi Kartı', discountAmount: 0, items: [{ name: 'Karışık Sandviç', price: 230, qty: 4 }], total: 920 },
+                    { id: 1796182298184, time: '06:31', source: 'Gel-Al / Tezgah', method: 'Nakit', discountAmount: 0, items: [{ name: 'Ton Balıklı Sandviç', price: 290, qty: 1 }, { name: 'Küçük Çay', price: 20, qty: 1 }], total: 310 }
+                ],
+                expenses: [
+                    { id: 1796191747299, time: '09:09', category: 'Fırın / Ekmek', desc: 'ekmek', amount: 420 }
+                ]
+            }
+        ];
+
+        // Güncelleme Korumalı Akıllı Veri Yükleme (Kod değişse bile mevcut kayıtlarınız asla silinmez)
+        function loadProtectedMenu() {
+            const saved = JSON.parse(localStorage.getItem('pos_menu_items'));
+            if (!Array.isArray(saved) || saved.length === 0) {
+                localStorage.setItem('pos_menu_items', JSON.stringify(DEFAULT_MENU));
+                return [...DEFAULT_MENU];
+            }
+            // Kullanıcının sonradan eklediği veya fiyatını değiştirdiği ürünleri koru, eksik varsayılanları ekle
+            const existingNames = new Set(saved.map(m => m.name.toLocaleLowerCase('tr-TR')));
+            let updated = false;
+            DEFAULT_MENU.forEach(defItem => {
+                if (!existingNames.has(defItem.name.toLocaleLowerCase('tr-TR'))) {
+                    saved.push({ ...defItem });
+                    updated = true;
+                }
+            });
+            if (updated) localStorage.setItem('pos_menu_items', JSON.stringify(saved));
+            return saved;
         }
 
-        let menuItems = JSON.parse(localStorage.getItem('pos_menu_items')) || DEFAULT_MENU;
+        function loadProtectedZArchive() {
+            const saved = JSON.parse(localStorage.getItem('pos_permanent_z_archive')) || [];
+            const deletedIds = new Set(JSON.parse(localStorage.getItem('pos_deleted_z_ids')) || []);
+            const existingIds = new Set(saved.map(z => z.id));
+            let merged = [...saved];
+
+            EMBEDDED_Z_ARCHIVE.forEach(emb => {
+                if (!existingIds.has(emb.id) && !deletedIds.has(emb.id)) {
+                    merged.push(JSON.parse(JSON.stringify(emb)));
+                }
+            });
+
+            merged.sort((a, b) => b.id - a.id);
+            localStorage.setItem('pos_permanent_z_archive', JSON.stringify(merged));
+            return merged;
+        }
+
+        let menuItems = loadProtectedMenu();
         let tables = JSON.parse(localStorage.getItem('pos_tables')) || Array.from({ length: 15 }, (_, i) => ({
             id: i + 1,
             name: `Masa ${i + 1}`,
@@ -1041,13 +1131,15 @@
         let deliveryOrders = JSON.parse(localStorage.getItem('pos_delivery_orders')) || [];
         let salesHistory = JSON.parse(localStorage.getItem('pos_sales_history')) || [];
         let dailyExpenses = JSON.parse(localStorage.getItem('pos_daily_expenses')) || [];
-        let permanentZArchive = JSON.parse(localStorage.getItem('pos_permanent_z_archive')) || [];
+        let permanentZArchive = loadProtectedZArchive();
         let serverConfig = JSON.parse(localStorage.getItem('pos_server_config')) || { url: '', token: '' };
 
         let selectedTableId = null;
         let activeModalCategory = 'Tümü';
         let activeCounterCategory = 'Tümü';
         let counterCart = [];
+        let counterDiscount = { type: 'percent', value: 0 };
+        let discountTarget = 'table';
         let currentDiscountType = 'percent';
 
         function toggleFullScreen() {
@@ -1082,7 +1174,7 @@
                         'Content-Type': 'application/json',
                         'x-pos-token': serverConfig.token
                     },
-                    body: JSON.stringify({ menuItems, tables, deliveryOrders, salesHistory })
+                    body: JSON.stringify({ menuItems, tables, deliveryOrders, salesHistory, dailyExpenses, permanentZArchive })
                 });
             } catch (e) {}
         }
@@ -1107,6 +1199,8 @@
                 if (remote.tables) tables = remote.tables;
                 if (remote.menuItems && remote.menuItems.length > 0) menuItems = remote.menuItems;
                 if (remote.salesHistory) salesHistory = remote.salesHistory;
+                if (remote.dailyExpenses) dailyExpenses = remote.dailyExpenses;
+                if (remote.permanentZArchive) permanentZArchive = remote.permanentZArchive;
                 if (remote.deliveryOrders) {
                     if (remote.deliveryOrders.length > deliveryOrders.length) {
                         playNotificationSound();
@@ -1118,6 +1212,8 @@
                 localStorage.setItem('pos_tables', JSON.stringify(tables));
                 localStorage.setItem('pos_delivery_orders', JSON.stringify(deliveryOrders));
                 localStorage.setItem('pos_sales_history', JSON.stringify(salesHistory));
+                localStorage.setItem('pos_daily_expenses', JSON.stringify(dailyExpenses));
+                localStorage.setItem('pos_permanent_z_archive', JSON.stringify(permanentZArchive));
 
                 renderTables();
                 updateDeliveryBadge();
@@ -1171,18 +1267,18 @@
                 : 'Karışık Sandviç, Sucuk Kaşar Tost, Kavurmalı Sandviç';
 
             if (qLower.includes('kombo') || qLower.includes('menü')) {
-                return `🥪 BEYOĞLU Sandviç Özel Kombo Menü Önerileri:\n\n1. **Beyoğlu Klasik Menü (265 ₺):** Karışık Sandviç (230 ₺) + Beyoğlu Gazozu (45 ₺) — Tekli alıma göre 10 ₺ avantajlı, içecek satışını %40 artırır.\n2. **Efsane Kavurmalı İkili (320 ₺):** Kavurmalı Sandviç (290 ₺) + Ayran veya Niğde Gazozu (45 ₺) — Yüksek kâr marjlı yıldız ürün.\n3. **Sabah Kahvaltı Tabağı / Tost İkilisi (235 ₺):** Menemen (210 ₺) veya Sucuk Kaşar Tost (220 ₺) + 2 Çay (50 ₺) — Sabah 08:00-11:30 arası hızlı sirkülasyon sağlar.`;
+                return `🥪 BEYOĞLU Sandviç Özel Kombo Menü Önerileri:\n\n1. **Beyoğlu Klasik Menü (280 ₺):** Karışık Sandviç (230 ₺) + Gazoz (60 ₺) — Tekli alıma göre 10 ₺ avantajlı, içecek satışını %40 artırır.\n2. **Efsane Kavurmalı İkili (335 ₺):** Kavurmalı Sandviç (290 ₺) + Gazoz (60 ₺) — Yüksek kâr marjlı yıldız ürün.\n3. **Sabah Kahvaltı Tabağı / Tost İkilisi (240 ₺):** Menemen (210 ₺) veya Sucuk Kaşar Tost (220 ₺) + 2 Küçük Çay (40 ₺) — Sabah 08:00-11:30 arası hızlı sirkülasyon sağlar.`;
             }
 
             if (qLower.includes('stok') || qLower.includes('malzeme')) {
-                return `📦 Yarın İçin Akıllı Malzeme & Hazırlık Tahmini:\n\n• **Sandviç Ekmeği & Tost Ekmeği:** Aktif gün ve ${permanentZArchive.length} arşivlenmiş gün ortalamasına göre en az 65-80 adet taze ekmek planlanmalı.\n• **Şarküteri (Kavurma, Sucuk, Kaşar):** En yüksek talep *Etli Karışık Sandviç (340 ₺)* ve *Kavurmalı Sandviç (290 ₺)* grubunda yoğunlaşıyor; kavurma porsiyonlarını önceden gramajlayıp hazırlamak mutfak hızını %30 artırır.\n• **İçecek Dolabı:** Beyoğlu Gazozu, Niğde Gazozu ve Frutti stoklarını akşam kapanışta soğutucuya dizmeyi unutmayın.`;
+                return `📦 Yarın İçin Akıllı Malzeme & Hazırlık Tahmini:\n\n• **Sandviç Ekmeği & Tost Ekmeği:** Aktif gün ve ${permanentZArchive.length} arşivlenmiş gün ortalamasına göre en az 65-80 adet taze ekmek planlanmalı.\n• **Şarküteri (Kavurma, Sucuk, Kaşar):** En yüksek talep *Etli Karışık Sandviç (340 ₺)* ve *Kavurmalı Sandviç (290 ₺)* grubunda yoğunlaşıyor; kavurma porsiyonlarını önceden gramajlayıp hazırlamak mutfak hızını %30 artırır.\n• **İçecek Dolabı:** Coca Cola, Teneke İçecekler, Gazoz ve Soda stoklarını akşam kapanışta soğutucuya dizmeyi unutmayın.`;
             }
 
             return `📊 BEYOĞLU Sandviç İşletme & Finans Analizi:\n\n• **Aktif Gün Cirosu:** ${totalRev.toFixed(2)} ₺ (${salesHistory.length} işlem)\n• **Uygulanan İskonto:** ${totalDisc.toFixed(2)} ₺\n• **Gün Sonu Z-Raporu Toplamı (${permanentZArchive.length} Gün):** ${archiveTotal.toFixed(2)} ₺\n• **Anlık Salon Durumu:** ${activeTablesCount} / 15 masa dolu | ${deliveryOrders.length} paket bekliyor\n• **Öne Çıkan Ürünler:** ${topStr}\n\n💡 **Yapay Zeka Strateji Önerisi:**\n1. Yüksek tutarlı *Etli Karışık Sandviç (340 ₺)* ve *Mega Karışık Tost (320 ₺)* siparişlerinde yanına içecek önerisi yapmak masa başı adisyon ortalamasını yukarı çeker.\n2. İskonto oranını toplam cironun %5'inin altında tutarak net kârlılığınızı koruyabilirsiniz.`;
         }
 
         // ==========================================
-        // NAVİGASYON, TOAST VE BİLDİRİM SESİ
+        // NAVİGASYON, TOAST, FİŞ VE BİLDİRİM SESİ
         // ==========================================
         function switchTab(tabName) {
             document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
@@ -1204,6 +1300,105 @@
             if (tabName === 'delivery') renderDeliveries();
             if (tabName === 'menu') renderMenuManagement();
             if (tabName === 'reports') renderReports();
+        }
+
+        function updateDeliveryBadge() {
+            const badge = document.getElementById('delivery-badge');
+            if (!badge) return;
+            if (deliveryOrders.length > 0) {
+                badge.innerText = deliveryOrders.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function printReceipt(customOrder = null) {
+            let title = '';
+            let items = [];
+            let discountAmount = 0;
+            let total = 0;
+
+            if (customOrder) {
+                title = `${(customOrder.platform || 'Sipariş').toUpperCase()} ${customOrder.orderNo ? '#' + customOrder.orderNo : ''}`;
+                items = customOrder.items || [];
+                discountAmount = customOrder.discountAmount || 0;
+                total = customOrder.total !== undefined
+                    ? customOrder.total
+                    : items.reduce((s, i) => s + (i.price * i.qty), 0);
+            } else {
+                const table = tables.find(t => t.id === selectedTableId);
+                if (!table || table.orders.length === 0) {
+                    showToast('Fiş yazdırmak için açık sipariş bulunmuyor.', 'info');
+                    return;
+                }
+                const fin = getTableFinancials(table);
+                title = table.name;
+                items = table.orders;
+                discountAmount = fin.discountAmount;
+                total = fin.finalTotal;
+            }
+
+            const dateStr = new Date().toLocaleString('tr-TR');
+            const itemsHtml = items.map(i => `
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                    <span>${i.qty}x ${i.name}</span>
+                    <span>${(i.price * i.qty).toFixed(2)} ₺</span>
+                </div>
+            `).join('');
+
+            const discountHtml = discountAmount > 0
+                ? `<div style="display:flex; justify-content:space-between; color:#b91c1c; margin-top:4px;"><span>İskonto:</span><span>-${discountAmount.toFixed(2)} ₺</span></div>`
+                : '';
+
+            const visualPaper = document.getElementById('visual-receipt-paper');
+            if (visualPaper) {
+                visualPaper.innerHTML = `
+                    <div style="text-align:center; border-bottom:1px dashed #334155; padding-bottom:8px; margin-bottom:8px;">
+                        <div style="font-weight:bold; font-size:15px;">BEYOĞLU SANDVİÇ</div>
+                        <div style="font-size:11px; color:#475569;">Adisyon / Bilgi Fişi</div>
+                        <div style="font-size:10px; color:#64748b; margin-top:2px;">${dateStr}</div>
+                        <div style="font-weight:bold; font-size:13px; margin-top:4px;">${title}</div>
+                    </div>
+                    <div style="border-bottom:1px dashed #334155; padding-bottom:8px; margin-bottom:8px;">
+                        ${itemsHtml}
+                        ${discountHtml}
+                    </div>
+                    <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:14px;">
+                        <span>TOPLAM:</span>
+                        <span>${total.toFixed(2)} ₺</span>
+                    </div>
+                    <div style="text-align:center; margin-top:12px; font-size:10px; color:#475569;">
+                        Afiyet Olsun! Yine Bekleriz.
+                    </div>
+                `;
+            }
+
+            document.getElementById('print-date').innerText = dateStr;
+            document.getElementById('print-table').innerText = title;
+            document.getElementById('print-items').innerHTML = itemsHtml;
+            document.getElementById('print-discount-row').innerText = discountAmount > 0 ? `İskonto: -${discountAmount.toFixed(2)} ₺` : '';
+            document.getElementById('print-total').innerText = `${total.toFixed(2)} ₺`;
+
+            document.getElementById('receipt-preview-modal').classList.remove('hidden');
+        }
+
+        function closeReceiptModal() {
+            document.getElementById('receipt-preview-modal').classList.add('hidden');
+        }
+
+        function copyReceiptText() {
+            const paper = document.getElementById('visual-receipt-paper');
+            if (!paper) return;
+            navigator.clipboard.writeText(paper.innerText).then(() => {
+                showToast('Fiş metni panoya kopyalandı!', 'success');
+            }).catch(() => {
+                showToast('Metin kopyalanamadı.', 'info');
+            });
+        }
+
+        function triggerBrowserPrint() {
+            window.print();
         }
 
         // ==========================================
@@ -1265,15 +1460,34 @@
 
         function clearCounterCart() {
             counterCart = [];
+            counterDiscount = { type: 'percent', value: 0 };
             renderCounterCart();
+        }
+
+        function getCounterFinancials() {
+            const subtotal = counterCart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+            let discountAmount = 0;
+            if (counterDiscount && counterDiscount.value > 0 && subtotal > 0) {
+                if (counterDiscount.type === 'percent') {
+                    discountAmount = Math.min(subtotal, (subtotal * counterDiscount.value) / 100);
+                } else {
+                    discountAmount = Math.min(subtotal, counterDiscount.value);
+                }
+            }
+            const finalTotal = Math.max(0, subtotal - discountAmount);
+            return { subtotal, discountAmount, finalTotal };
         }
 
         function renderCounterCart() {
             const list = document.getElementById('counter-cart-list');
             const totalEl = document.getElementById('counter-cart-total');
+            const subEl = document.getElementById('counter-subtotal');
+            const discEl = document.getElementById('counter-discount');
+            const discLabelEl = document.getElementById('counter-discount-label');
             if (!list || !totalEl) return;
 
             if (counterCart.length === 0) {
+                counterDiscount = { type: 'percent', value: 0 };
                 list.innerHTML = `
                     <div class="h-full flex flex-col items-center justify-center text-slate-500 py-8 text-center">
                         <i class="fa-solid fa-bag-shopping text-3xl mb-2 text-slate-700"></i>
@@ -1281,6 +1495,9 @@
                         <p class="text-xs mt-1">Soldan ürünlere dokunarak hızlı satış başlatın.</p>
                     </div>
                 `;
+                if (subEl) subEl.innerText = '0.00 ₺';
+                if (discEl) discEl.innerText = '-0.00 ₺';
+                if (discLabelEl) discLabelEl.innerText = 'İskonto Ekle / Düzenle';
                 totalEl.innerText = '0.00 ₺';
                 return;
             }
@@ -1300,8 +1517,15 @@
                 </div>
             `).join('');
 
-            const total = counterCart.reduce((s, i) => s + (i.price * i.qty), 0);
-            totalEl.innerText = `${total.toFixed(2)} ₺`;
+            const { subtotal, discountAmount, finalTotal } = getCounterFinancials();
+            if (subEl) subEl.innerText = `${subtotal.toFixed(2)} ₺`;
+            if (discEl) discEl.innerText = `-${discountAmount.toFixed(2)} ₺`;
+            if (discLabelEl) {
+                discLabelEl.innerText = discountAmount > 0
+                    ? (counterDiscount.type === 'percent' ? `İskonto (%${counterDiscount.value})` : `İskonto (${counterDiscount.value} ₺)`)
+                    : 'İskonto Ekle / Düzenle';
+            }
+            totalEl.innerText = `${finalTotal.toFixed(2)} ₺`;
         }
 
         function printCounterReceipt() {
@@ -1309,12 +1533,13 @@
                 showToast('Fiş yazdırmak için tezgah sepetine ürün ekleyin.', 'info');
                 return;
             }
-            const total = counterCart.reduce((s, i) => s + (i.price * i.qty), 0);
+            const { discountAmount, finalTotal } = getCounterFinancials();
             printReceipt({
                 platform: 'Gel-Al / Tezgah',
                 orderNo: Math.floor(1000 + Math.random() * 9000),
                 items: counterCart,
-                total: total
+                discountAmount: discountAmount,
+                total: finalTotal
             });
         }
 
@@ -1323,22 +1548,23 @@
                 showToast('Tezgah sepetinde ürün bulunmuyor.', 'info');
                 return;
             }
-            const total = counterCart.reduce((s, i) => s + (i.price * i.qty), 0);
+            const { discountAmount, finalTotal } = getCounterFinancials();
             salesHistory.unshift({
                 id: Date.now(),
                 time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
                 source: 'Gel-Al / Tezgah',
                 method: method,
-                discountAmount: 0,
+                discountAmount: discountAmount,
                 items: counterCart.map(i => ({ ...i })),
-                total: total
+                total: finalTotal
             });
 
             counterCart = [];
+            counterDiscount = { type: 'percent', value: 0 };
             saveData();
             renderCounterCart();
             playNotificationSound();
-            showToast(`Gel-Al Satışı (${total.toFixed(2)} ₺ - ${method}) kasaya işlendi!`, 'success');
+            showToast(`Gel-Al Satışı (${finalTotal.toFixed(2)} ₺ - ${method}) kasaya işlendi!`, 'success');
         }
 
         function showToast(message, type = 'info') {
@@ -1749,7 +1975,20 @@
         // ==========================================
         // İSKONTO (İNDİRİM) İŞLEMLERİ
         // ==========================================
-        function openDiscountModal() {
+        function openDiscountModal(target = 'table') {
+            discountTarget = target;
+            if (discountTarget === 'counter') {
+                if (counterCart.length === 0) {
+                    showToast('İskonto uygulamak için önce tezgah sepetine ürün ekleyin.', 'info');
+                    return;
+                }
+                currentDiscountType = counterDiscount?.type || 'percent';
+                setDiscountType(currentDiscountType);
+                document.getElementById('discount-value-input').value = counterDiscount?.value || '';
+                document.getElementById('discount-modal').classList.remove('hidden');
+                return;
+            }
+
             const table = tables.find(t => t.id === selectedTableId);
             if (!table || table.orders.length === 0) {
                 showToast('İskonto uygulamak için önce masaya ürün ekleyin.', 'info');
@@ -1782,6 +2021,13 @@
         }
 
         function quickApplyDiscount(type, val) {
+            if (discountTarget === 'counter') {
+                counterDiscount = { type, value: val };
+                closeDiscountModal();
+                renderCounterCart();
+                showToast(`Gel-Al sepetine %${val} iskonto uygulandı.`, 'success');
+                return;
+            }
             const table = tables.find(t => t.id === selectedTableId);
             if (!table) return;
             table.discount = { type, value: val };
@@ -1793,9 +2039,16 @@
         }
 
         function applyTableDiscount() {
+            const val = parseFloat(document.getElementById('discount-value-input').value) || 0;
+            if (discountTarget === 'counter') {
+                counterDiscount = { type: currentDiscountType, value: Math.max(0, val) };
+                closeDiscountModal();
+                renderCounterCart();
+                showToast('Gel-Al sepetine iskonto işlendi.', 'success');
+                return;
+            }
             const table = tables.find(t => t.id === selectedTableId);
             if (!table) return;
-            const val = parseFloat(document.getElementById('discount-value-input').value) || 0;
             table.discount = { type: currentDiscountType, value: Math.max(0, val) };
             saveData();
             closeDiscountModal();
@@ -1805,6 +2058,13 @@
         }
 
         function clearTableDiscount() {
+            if (discountTarget === 'counter') {
+                counterDiscount = { type: 'percent', value: 0 };
+                closeDiscountModal();
+                renderCounterCart();
+                showToast('Gel-Al iskontosu kaldırıldı.', 'info');
+                return;
+            }
             const table = tables.find(t => t.id === selectedTableId);
             if (!table) return;
             table.discount = { type: 'percent', value: 0 };
@@ -2074,7 +2334,7 @@
             const sampleNotes = ['Zile basmayın, bebek uyuyor.', 'Bol turşulu olsun lütfen.', 'Kapıda temassız teslimat.', ''];
 
             const p1 = menuItems[Math.floor(Math.random() * Math.min(5, menuItems.length))] || { name: 'Karışık Sandviç', price: 230 };
-            const p2 = menuItems[Math.floor(Math.random() * menuItems.length)] || { name: 'Beyoğlu Gazozu', price: 45 };
+            const p2 = menuItems[Math.floor(Math.random() * menuItems.length)] || { name: 'Gazoz', price: 60 };
 
             const items = [
                 { name: p1.name, price: p1.price, qty: 1 + Math.floor(Math.random() * 2) },
@@ -2180,6 +2440,7 @@
                 time: order.time,
                 source: `${platformLabels[order.platform] || 'Online Sipariş'} (#${order.orderNo})`,
                 method: 'Online / Kredi Kartı',
+                discountAmount: 0,
                 items: (order.items || []).map(i => ({ ...i })),
                 total: order.total
             });
@@ -2513,6 +2774,11 @@
         function confirmDeleteZReport() {
             const zId = parseInt(document.getElementById('delete-z-target-id').value, 10);
             permanentZArchive = permanentZArchive.filter(z => z.id !== zId);
+            const deletedIds = JSON.parse(localStorage.getItem('pos_deleted_z_ids')) || [];
+            if (!deletedIds.includes(zId)) {
+                deletedIds.push(zId);
+                localStorage.setItem('pos_deleted_z_ids', JSON.stringify(deletedIds));
+            }
             saveData();
             closeDeleteZConfirmModal();
             renderReports();
@@ -2614,13 +2880,15 @@
                     if (Array.isArray(data.deliveryOrders)) deliveryOrders = data.deliveryOrders;
                     if (Array.isArray(data.salesHistory)) salesHistory = data.salesHistory;
                     if (Array.isArray(data.dailyExpenses)) dailyExpenses = data.dailyExpenses;
-                    if (Array.isArray(data.permanentZArchive)) permanentZArchive = data.permanentZArchive;
+                    if (Array.isArray(data.permanentZArchive)) {
+                        permanentZArchive = data.permanentZArchive;
+                        localStorage.removeItem('pos_deleted_z_ids');
+                    }
                     if (data.serverConfig) {
                         serverConfig = data.serverConfig;
                         localStorage.setItem('pos_server_config', JSON.stringify(serverConfig));
                     }
 
-                    localStorage.setItem('pos_menu_version', MENU_VERSION);
                     saveData();
 
                     renderTables();
