@@ -21,7 +21,18 @@
         ::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
         ::-webkit-scrollbar-thumb:hover { background: #64748b; }
         
+        /* Zjiang ZJ-5890K 58mm Termal Yazıcı Özel Baskı Ayarları */
+        @page {
+            size: 58mm auto;
+            margin: 0mm;
+        }
         @media print {
+            html, body {
+                width: 58mm !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #fff !important;
+            }
             body * { visibility: hidden !important; }
             #receipt-print-area, #receipt-print-area * { visibility: visible !important; }
             #receipt-print-area {
@@ -29,12 +40,19 @@
                 position: fixed !important;
                 left: 0 !important;
                 top: 0 !important;
-                width: 80mm !important;
-                background: white !important;
-                color: black !important;
-                padding: 10px !important;
-                font-family: monospace !important;
+                width: 48mm !important;
+                max-width: 48mm !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+                padding: 2mm 1.5mm !important;
+                margin: 0 !important;
+                font-family: 'Courier New', Courier, monospace !important;
+                font-size: 11px !important;
+                line-height: 1.3 !important;
+                font-weight: 600 !important;
                 z-index: 99999 !important;
+                box-sizing: border-box !important;
+                word-wrap: break-word !important;
             }
         }
     </style>
@@ -44,12 +62,14 @@
     <!-- ÜST BİLGİ ÇUBUĞU (HEADER) -->
     <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-3">
-            <div class="bg-emerald-500 text-slate-950 p-2 rounded-xl font-bold text-xl flex items-center justify-center shadow-lg shadow-emerald-500/20">
-                <i class="fa-solid fa-burger"></i>
+            <div class="bg-emerald-500 text-slate-950 p-2 rounded-xl font-bold text-xl flex items-center justify-center shadow-lg shadow-emerald-500/20" title="Beyoğlu Sandviç">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M21.4 9.2L12.9 3.6c-.6-.4-1.3-.4-1.9 0L2.6 9.2c-.8.5-.6 1.8.4 1.8h18c1 0 1.2-1.3.4-1.8zM3 13c-.6 0-1 .4-1 1s.4 1 1 1h2.5l2 1.5c.3.2.7.2 1 0l2-1.5h3l2 1.5c.3.2.7.2 1 0l2-1.5H21c.6 0 1-.4 1-1s-.4-1-1-1H3zm0 4.5c-.6 0-1 .4-1 1v.5c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-.5c0-.6-.4-1-1-1H3z"/>
+                </svg>
             </div>
             <div>
                 <h1 class="font-bold text-lg tracking-tight text-white leading-none">BEYOĞLU <span class="text-emerald-400">Sandviç</span> <span class="text-[10px] bg-indigo-600 text-white px-1.5 py-0.5 rounded ml-1">POS</span></h1>
-                <span class="text-xs text-slate-400">Adisyon, Sesli Sipariş & Paket Servis</span>
+                <span class="text-xs text-slate-400">Adisyon, Gel-Al & Gemini AI Asistan</span>
             </div>
         </div>
 
@@ -60,10 +80,6 @@
             </button>
             <button onclick="switchTab('counter')" id="tab-counter" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition-all flex items-center gap-1.5">
                 <i class="fa-solid fa-bag-shopping text-amber-400"></i> <span>Gel-Al / Tezgah</span>
-            </button>
-            <button onclick="switchTab('delivery')" id="tab-delivery" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition-all flex items-center gap-1.5 relative">
-                <i class="fa-solid fa-motorcycle"></i> <span>Paket</span>
-                <span id="delivery-badge" class="hidden bg-rose-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full animate-pulse">0</span>
             </button>
             <button onclick="switchTab('ai-assistant')" id="tab-ai-assistant" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition-all flex items-center gap-1.5">
                 <i class="fa-solid fa-wand-magic-sparkles text-indigo-400"></i> <span>AI Asistan</span>
@@ -77,12 +93,9 @@
             <button onclick="switchTab('reports')" id="tab-reports" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition-all flex items-center gap-1.5">
                 <i class="fa-solid fa-chart-line"></i> <span>Kasa</span>
             </button>
-            <button onclick="switchTab('integrations')" id="tab-integrations" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition-all flex items-center gap-1.5">
-                <i class="fa-solid fa-plug"></i> <span>API</span>
-            </button>
         </nav>
 
-        <!-- Canlı Durum & Simülasyon Butonları -->
+        <!-- Canlı Durum & Hızlı İşlem Butonları -->
         <div class="flex items-center gap-2">
             <!-- Tam Ekran Butonu -->
             <button onclick="toggleFullScreen()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 transition" title="Tam Ekran Moduna Geç">
@@ -99,18 +112,6 @@
                 <span id="net-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
                 <span id="net-status-text" class="text-slate-200">İnternet Kontrol Ediliyor...</span>
             </button>
-
-            <div class="hidden 2xl:flex items-center gap-2">
-                <button onclick="simulateIncomingOrder('trendyol')" class="bg-orange-600 hover:bg-orange-500 text-white text-xs font-semibold px-2.5 py-2 rounded-lg transition shadow flex items-center gap-1">
-                    <i class="fa-solid fa-bolt"></i> +Trendyol
-                </button>
-                <button onclick="simulateIncomingOrder('getir')" class="bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold px-2.5 py-2 rounded-lg transition shadow flex items-center gap-1">
-                    <i class="fa-solid fa-bolt"></i> +Getir
-                </button>
-                <button onclick="simulateIncomingOrder('yemeksepeti')" class="bg-red-600 hover:bg-red-500 text-white text-xs font-semibold px-2.5 py-2 rounded-lg transition shadow flex items-center gap-1">
-                    <i class="fa-solid fa-bolt"></i> +Yemeksepeti
-                </button>
-            </div>
         </div>
     </header>
 
@@ -269,39 +270,15 @@
             </div>
         </section>
 
-        <!-- 2. SEKME: PAKET SERVİS -->
-        <section id="view-delivery" class="hidden h-full p-4 md:p-6 overflow-y-auto">
-            <div class="max-w-6xl mx-auto">
-                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-                    <div>
-                        <h2 class="text-xl font-bold text-white">Online Paket Siparişleri</h2>
-                        <p class="text-sm text-slate-400">Trendyol Yemek, Getir Yemek ve Yemeksepeti üzerinden gelen anlık siparişler.</p>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <button onclick="simulateIncomingOrder('trendyol')" class="bg-orange-600 hover:bg-orange-500 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl transition shadow flex items-center gap-1.5">
-                            <i class="fa-solid fa-plus"></i> Trendyol Test
-                        </button>
-                        <button onclick="simulateIncomingOrder('getir')" class="bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl transition shadow flex items-center gap-1.5">
-                            <i class="fa-solid fa-plus"></i> Getir Test
-                        </button>
-                        <button onclick="simulateIncomingOrder('yemeksepeti')" class="bg-red-600 hover:bg-red-500 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl transition shadow flex items-center gap-1.5">
-                            <i class="fa-solid fa-plus"></i> Yemeksepeti Test
-                        </button>
-                    </div>
-                </div>
-                <div id="delivery-orders-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
-            </div>
-        </section>
-
-        <!-- 3. SEKME: YAPAY ZEKA İŞLETME ASİSTANI -->
+        <!-- 3. SEKME: GEMINI YAPAY ZEKA İŞLETME ASİSTANI -->
         <section id="view-ai-assistant" class="hidden h-full p-4 md:p-6 overflow-y-auto">
             <div class="max-w-4xl mx-auto space-y-6">
                 <div class="bg-gradient-to-r from-indigo-900/60 to-slate-900 border border-indigo-500/30 p-6 rounded-2xl flex flex-wrap items-center justify-between gap-4">
                     <div>
                         <h2 class="text-xl font-bold text-white flex items-center gap-2">
-                            <i class="fa-solid fa-robot text-indigo-400"></i> BEYOĞLU Sandviç Yapay Zeka Danışmanı
+                            <i class="fa-solid fa-robot text-indigo-400"></i> BEYOĞLU Sandviç Gemini AI Danışmanı
                         </h2>
-                        <p class="text-sm text-slate-300 mt-1">Satış verilerinizi analiz eder, yoğunluk tahmini yapar ve işletmenize özel tavsiyeler verir.</p>
+                        <p class="text-sm text-slate-300 mt-1">Google Gemini altyapısıyla satış verilerinizi, cironuzu ve ürün performansınızı anlık analiz eder.</p>
                     </div>
                     <button onclick="analyzeBusinessWithAI()" id="btn-ai-analyze" class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-5 py-2.5 rounded-xl shadow-lg transition flex items-center gap-2 text-sm">
                         <i class="fa-solid fa-sparkles"></i> Bugünün Satışlarını Analiz Et
@@ -310,8 +287,8 @@
 
                 <div class="flex flex-wrap gap-2">
                     <button onclick="askAIQuick('Bugünkü ve geçmiş gün sonu arşivlerime göre en kârlı saatlerim ve en çok satan sandviç/tost ürünlerimiz hangileri?')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-3.5 py-2 rounded-xl border border-slate-700 transition">📊 Detaylı Ciro & Ürün Analizi</button>
-                    <button onclick="askAIQuick('Beyoğlu Sandviç menümüzdeki Sandviç, Tost ve Yumurta çeşitlerine göre ortalama sepet tutarını artıracak kombo menü önerileri oluştur.')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-3.5 py-2 rounded-xl border border-slate-700 transition">🥪 Beyoğlu Kombo Menü Önerisi</button>
-                    <button onclick="askAIQuick('İskonto oranlarımı ve paket servis siparişlerimi inceleyip kâr marjımı koruyacak stratejiler ver.')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-3.5 py-2 rounded-xl border border-slate-700 transition">💰 Kârlılık & İskonto Stratejisi</button>
+                    <button onclick="askAIQuick('Beyoğlu Sandviç menümüzdeki Sandviç, Tost, Tabak ve Yumurta çeşitlerine göre ortalama sepet tutarını artıracak kombo menü önerileri oluştur.')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-3.5 py-2 rounded-xl border border-slate-700 transition">🥪 Beyoğlu Kombo Menü Önerisi</button>
+                    <button onclick="askAIQuick('İskonto oranlarımı ve kasa giderlerimi inceleyip net kâr marjımı koruyacak stratejiler ver.')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-3.5 py-2 rounded-xl border border-slate-700 transition">💰 Kârlılık & Gider Stratejisi</button>
                     <button onclick="askAIQuick('Yarınki malzeme hazırlığı için (sucuk, kavurma, kaşar, sandviç ekmeği, yumurta) tahmini stok listesi çıkar.')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-3.5 py-2 rounded-xl border border-slate-700 transition">📦 Akıllı Malzeme & Stok Tahmini</button>
                 </div>
 
@@ -319,7 +296,7 @@
                     <div class="flex items-start gap-3">
                         <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center shrink-0 text-white text-sm"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
                         <div class="bg-slate-800/80 border border-slate-700 rounded-2xl rounded-tl-none p-4 text-sm text-slate-200 leading-relaxed">
-                            Merhaba! Ben BEYOĞLU Sandviç yapay zeka asistanıyım. Masalardaki siparişleri, günlük/aylık cironuzu, iskontolarınızı ve en çok satan sandviç/tost ürünlerinizi analiz edebilirim.
+                            Merhaba! Ben BEYOĞLU Sandviç Gemini yapay zeka asistanıyım. Hiçbir API anahtarına ihtiyaç duymadan masalarınızdaki siparişleri, günlük/aylık cironuzu, kasa giderlerinizi ve en çok satan sandviç/tost ürünlerinizi analiz edebilirim.
                         </div>
                     </div>
                 </div>
@@ -597,14 +574,14 @@
 
                 <div class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden">
                     <div class="p-4 border-b border-slate-800">
-                        <h3 class="font-bold text-white text-sm">Aktif Günün Kapanan Hesapları & Paket Siparişleri</h3>
+                        <h3 class="font-bold text-white text-sm">Aktif Günün Kapanan Hesapları & Tezgah Satışları</h3>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-sm">
                             <thead class="bg-slate-800/80 text-slate-400">
                                 <tr>
                                     <th class="p-4">Saat</th>
-                                    <th class="p-4">Masa / Platform</th>
+                                    <th class="p-4">Masa / Kaynak</th>
                                     <th class="p-4">Ödeme Yöntemi</th>
                                     <th class="p-4">İskonto</th>
                                     <th class="p-4 text-right">Tahsil Edilen</th>
@@ -613,140 +590,6 @@
                             <tbody id="sales-history-list" class="divide-y divide-slate-800"></tbody>
                         </table>
                     </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 7. SEKME: API ENTEGRASYON AYARLARI -->
-        <section id="view-integrations" class="hidden h-full p-4 md:p-6 overflow-y-auto">
-            <div class="max-w-6xl mx-auto space-y-6">
-                <div>
-                    <h2 class="text-xl font-bold text-white">Pazaryeri Entegrasyon & Sunucu Ayarları</h2>
-                    <p class="text-sm text-slate-400">Trendyol Yemek, Getir Yemek ve Yemeksepeti entegrasyon bilgilerinizi tanımlayın.</p>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <!-- Trendyol Yemek Kartı -->
-                    <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800 space-y-4">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-xl bg-orange-600 flex items-center justify-center font-bold text-white text-lg">T</div>
-                                <div>
-                                    <h3 class="font-bold text-white">Trendyol Yemek</h3>
-                                    <span class="text-xs text-emerald-400">Webhook Hazır</span>
-                                </div>
-                            </div>
-                            <input type="checkbox" id="ty-active" checked class="w-5 h-5 accent-orange-500 rounded">
-                        </div>
-                        <div class="space-y-3">
-                            <div>
-                                <label class="text-xs text-slate-400 block mb-1">Restoran ID (Supplier ID)</label>
-                                <input type="text" id="ty-supplier-id" placeholder="Örn: 123456" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-                            </div>
-                            <div>
-                                <label class="text-xs text-slate-400 block mb-1">API Key</label>
-                                <input type="password" id="ty-api-key" placeholder="••••••••••••••••" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-                            </div>
-                            <div>
-                                <label class="text-xs text-slate-400 block mb-1">API Secret</label>
-                                <input type="password" id="ty-api-secret" placeholder="••••••••••••••••" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Getir Yemek Kartı -->
-                    <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800 space-y-4">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-xl bg-purple-600 flex items-center justify-center font-bold text-white text-lg">G</div>
-                                <div>
-                                    <h3 class="font-bold text-white">Getir Yemek</h3>
-                                    <span class="text-xs text-emerald-400">Webhook Hazır</span>
-                                </div>
-                            </div>
-                            <input type="checkbox" id="getir-active" checked class="w-5 h-5 accent-purple-500 rounded">
-                        </div>
-                        <div class="space-y-3">
-                            <div>
-                                <label class="text-xs text-slate-400 block mb-1">App Secret Key</label>
-                                <input type="password" id="getir-app-secret" placeholder="••••••••••••••••" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-                            </div>
-                            <div>
-                                <label class="text-xs text-slate-400 block mb-1">Restaurant Secret Key</label>
-                                <input type="password" id="getir-rest-secret" placeholder="••••••••••••••••" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-                            </div>
-                            <div class="pt-2">
-                                <label class="text-xs text-slate-400 block mb-1">Otomatik Sipariş Onayı</label>
-                                <select id="auto-accept-orders" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-                                    <option value="manual">Manuel Onay (Ekrana Düşünce Onayla)</option>
-                                    <option value="auto">Otomatik Onayla & Mutfak Fişi Yazdır</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Yemeksepeti Kartı -->
-                    <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800 space-y-4">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-xl bg-red-600 flex items-center justify-center font-bold text-white text-lg">Y</div>
-                                <div>
-                                    <h3 class="font-bold text-white">Yemeksepeti</h3>
-                                    <span class="text-xs text-emerald-400">Webhook Hazır</span>
-                                </div>
-                            </div>
-                            <input type="checkbox" id="ys-active" checked class="w-5 h-5 accent-red-500 rounded">
-                        </div>
-                        <div class="space-y-3">
-                            <div>
-                                <label class="text-xs text-slate-400 block mb-1">Restoran Kodu (Vendor / Chain Code)</label>
-                                <input type="text" id="ys-vendor-code" placeholder="Örn: tr_ist_98765" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-                            </div>
-                            <div>
-                                <label class="text-xs text-slate-400 block mb-1">API Kullanıcı Adı (Client ID)</label>
-                                <input type="text" id="ys-client-id" placeholder="••••••••••••••••" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-                            </div>
-                            <div>
-                                <label class="text-xs text-slate-400 block mb-1">API Şifresi / Token (Client Secret)</label>
-                                <input type="password" id="ys-client-secret" placeholder="••••••••••••••••" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-slate-900 p-6 rounded-2xl border border-emerald-500/30 space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <h3 class="font-bold text-white flex items-center gap-2">
-                                <i class="fa-solid fa-server text-emerald-400"></i> Güvenli Arka Plan Sunucusu & Çoklu Cihaz Senkronizasyonu
-                            </h3>
-                            <p class="text-xs text-slate-400 mt-1">Windows ve MacBook'un aynı veritabanını kullanması ve gerçek siparişlerin güvenle akması için sunucu adresinizi girin.</p>
-                        </div>
-                        <span id="server-sync-status" class="text-xs bg-slate-800 text-slate-300 px-3 py-1.5 rounded-full border border-slate-700">Yerel Mod (Çevrimdışı)</span>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div class="md:col-span-2">
-                            <label class="text-xs text-slate-400 block mb-1">Backend Sunucu Adresi (URL)</label>
-                            <input type="text" id="backend-server-url" placeholder="Örn: http://localhost:3000 veya https://pos.sizinrestoraniniz.com" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
-                        </div>
-                        <div>
-                            <label class="text-xs text-slate-400 block mb-1">POS Güvenlik PIN (Token)</label>
-                            <input type="password" id="backend-pos-token" placeholder="Örn: dukkan1234" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
-                        </div>
-                    </div>
-                </div>
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="exportFullBackup()" class="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-4 py-3 rounded-xl shadow transition flex items-center gap-2 text-sm">
-                            <i class="fa-solid fa-download"></i> Tam Yedek İndir (Mac → Windows)
-                        </button>
-                        <button onclick="triggerBackupImport()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold px-4 py-3 rounded-xl transition flex items-center gap-2 text-sm">
-                            <i class="fa-solid fa-upload"></i> Yedek Dosyası Yükle
-                        </button>
-                    </div>
-                    <button onclick="saveIntegrationSettings()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-6 py-3 rounded-xl shadow-lg transition flex items-center gap-2">
-                        <i class="fa-solid fa-floppy-disk"></i> Tüm Ayarları Kaydet
-                    </button>
                 </div>
             </div>
         </section>
@@ -966,45 +809,55 @@
         </div>
     </div>
 
-    <!-- FİŞ ÖNİZLEME VE YAZDIRMA MODALI -->
+    <!-- FİŞ ÖNİZLEME VE YAZDIRMA MODALI (ZJIANG ZJ-5890K 58MM UYUMLU) -->
     <div id="receipt-preview-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl flex flex-col">
             <div class="p-4 border-b border-slate-800 flex items-center justify-between">
-                <h3 class="font-bold text-white flex items-center gap-2"><i class="fa-solid fa-receipt text-emerald-400"></i> Adisyon Fişi Önizleme</h3>
+                <div>
+                    <h3 class="font-bold text-white flex items-center gap-2"><i class="fa-solid fa-receipt text-emerald-400"></i> 58mm Termal Fiş Önizleme</h3>
+                    <span class="text-[10px] text-slate-400">Zjiang ZJ-5890K (58mm Rulo) Uyumlu</span>
+                </div>
                 <button onclick="closeReceiptModal()" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
             
             <div class="p-5 bg-slate-950 flex justify-center overflow-y-auto max-h-[60vh]">
-                <div id="visual-receipt-paper" class="bg-white text-slate-900 w-[280px] p-4 rounded shadow-lg font-mono text-xs leading-relaxed"></div>
+                <div id="visual-receipt-paper" class="bg-white text-slate-900 w-[215px] p-3 rounded shadow-lg font-mono text-[11px] leading-snug"></div>
             </div>
 
-            <div class="p-4 bg-slate-900 border-t border-slate-800 grid grid-cols-2 gap-2">
-                <button onclick="copyReceiptText()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border border-slate-700">
-                    <i class="fa-regular fa-copy"></i> Metni Kopyala
-                </button>
-                <button onclick="triggerBrowserPrint()" class="bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 shadow">
-                    <i class="fa-solid fa-print"></i> Yazıcıya Gönder
+            <div class="p-4 bg-slate-900 border-t border-slate-800 space-y-2">
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="copyReceiptText()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border border-slate-700">
+                        <i class="fa-regular fa-copy"></i> Metni Kopyala
+                    </button>
+                    <button onclick="printDirectUSB58mm()" class="bg-blue-600 hover:bg-blue-500 text-white py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 shadow" title="Zjiang ZJ-5890K USB kablosuyla doğrudan yazdır">
+                        <i class="fa-brands fa-usb"></i> USB Direkt Baskı
+                    </button>
+                </div>
+                <button onclick="triggerBrowserPrint()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow">
+                    <i class="fa-solid fa-print"></i> Yazıcıya Gönder (Zjiang ZJ-5890K - 58mm)
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- TERMAL FİŞ YAZDIRMA ŞABLONU -->
+    <!-- ZJIANG ZJ-5890K 58MM TERMAL FİŞ YAZDIRMA ŞABLONU -->
     <div id="receipt-print-area" class="hidden">
-        <div style="text-align: center; border-bottom: 1px dashed #000; padding-bottom: 8px; margin-bottom: 8px;">
-            <h2 style="margin:0; font-size: 18px;">BEYOĞLU SANDVİÇ</h2>
-            <p style="margin:2px 0; font-size: 12px;">Adisyon / Bilgi Fişi</p>
-            <p id="print-date" style="margin:2px 0; font-size: 11px;"></p>
-            <p id="print-table" style="margin:4px 0; font-weight: bold; font-size: 14px;"></p>
+        <div style="text-align: center; border-bottom: 1px dashed #000; padding-bottom: 4px; margin-bottom: 4px;">
+            <div style="margin:0; font-size: 14px; font-weight: bold;">BEYOGLU SANDVIC</div>
+            <div style="margin:1px 0; font-size: 10px;">Adisyon / Bilgi Fisi</div>
+            <div id="print-date" style="margin:1px 0; font-size: 9px;"></div>
+            <div id="print-table" style="margin:3px 0; font-weight: bold; font-size: 12px;"></div>
         </div>
-        <div id="print-items" style="font-size: 12px; border-bottom: 1px dashed #000; padding-bottom: 8px; margin-bottom: 8px;"></div>
-        <div id="print-discount-row" style="text-align: right; font-size: 12px; margin-bottom: 4px;"></div>
-        <div style="text-align: right; font-weight: bold; font-size: 15px;">
-            TOPLAM: <span id="print-total"></span>
+        <div id="print-items" style="font-size: 10px; border-bottom: 1px dashed #000; padding-bottom: 4px; margin-bottom: 4px;"></div>
+        <div id="print-discount-row" style="text-align: right; font-size: 10px; margin-bottom: 2px;"></div>
+        <div style="display:flex; justify-content:space-between; font-weight: bold; font-size: 13px; border-top: 1px solid #000; padding-top: 3px;">
+            <span>TOPLAM:</span>
+            <span id="print-total"></span>
         </div>
-        <div style="text-align: center; margin-top: 12px; font-size: 11px;">
-            Afiyet Olsun! Yine Bekleriz.
+        <div style="text-align: center; margin-top: 8px; font-size: 10px;">
+            Afiyet Olsun!<br>Yine Bekleriz.
         </div>
+        <div style="height: 12mm;"></div>
     </div>
 
     <script>
@@ -1090,7 +943,6 @@
                 localStorage.setItem('pos_menu_items', JSON.stringify(DEFAULT_MENU));
                 return [...DEFAULT_MENU];
             }
-            // Kullanıcının sonradan eklediği veya fiyatını değiştirdiği ürünleri koru, eksik varsayılanları ekle
             const existingNames = new Set(saved.map(m => m.name.toLocaleLowerCase('tr-TR')));
             let updated = false;
             DEFAULT_MENU.forEach(defItem => {
@@ -1130,11 +982,9 @@
         }));
         tables.forEach(t => { if (!t.discount) t.discount = { type: 'percent', value: 0 }; });
 
-        let deliveryOrders = JSON.parse(localStorage.getItem('pos_delivery_orders')) || [];
         let salesHistory = JSON.parse(localStorage.getItem('pos_sales_history')) || [];
         let dailyExpenses = JSON.parse(localStorage.getItem('pos_daily_expenses')) || [];
         let permanentZArchive = loadProtectedZArchive();
-        let serverConfig = JSON.parse(localStorage.getItem('pos_server_config')) || { url: '', token: '' };
 
         let selectedTableId = null;
         let activeModalCategory = 'Tümü';
@@ -1143,6 +993,7 @@
         let counterDiscount = { type: 'percent', value: 0 };
         let discountTarget = 'table';
         let currentDiscountType = 'percent';
+        let lastPrintedReceiptData = null;
 
         function toggleFullScreen() {
             const icon = document.getElementById('fullscreen-icon');
@@ -1160,105 +1011,116 @@
         function saveData() {
             localStorage.setItem('pos_menu_items', JSON.stringify(menuItems));
             localStorage.setItem('pos_tables', JSON.stringify(tables));
-            localStorage.setItem('pos_delivery_orders', JSON.stringify(deliveryOrders));
             localStorage.setItem('pos_sales_history', JSON.stringify(salesHistory));
             localStorage.setItem('pos_daily_expenses', JSON.stringify(dailyExpenses));
             localStorage.setItem('pos_permanent_z_archive', JSON.stringify(permanentZArchive));
-            syncToLiveServer();
         }
 
-        async function syncToLiveServer() {
-            if (!serverConfig.url || !serverConfig.token) return;
-            try {
-                await fetch(`${serverConfig.url.replace(/\/$/, '')}/api/sync`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'x-pos-token': serverConfig.token
-                    },
-                    body: JSON.stringify({ menuItems, tables, deliveryOrders, salesHistory, dailyExpenses, permanentZArchive })
+        // ==========================================
+        // GEMINI YAPAY ZEKA ALTYAPISI (API ANAHTARI İSTEMEZ)
+        // ==========================================
+        function buildBusinessContextSummary() {
+            const totalRev = salesHistory.reduce((s, i) => s + i.total, 0);
+            const cashRev = salesHistory.filter(i => i.method === 'Nakit').reduce((s, i) => s + i.total, 0);
+            const cardRev = salesHistory.filter(i => i.method !== 'Nakit').reduce((s, i) => s + i.total, 0);
+            const totalDisc = salesHistory.reduce((s, i) => s + (i.discountAmount || 0), 0);
+            const totalExp = dailyExpenses.reduce((s, e) => s + e.amount, 0);
+            const activeTables = tables.filter(t => t.orders.length > 0).map(t => `${t.name} (${t.orders.length} kalem)`);
+
+            const productCounts = {};
+            [...salesHistory, ...permanentZArchive.flatMap(z => z.transactions || [])].forEach(s => {
+                (s.items || []).forEach(it => {
+                    productCounts[it.name] = (productCounts[it.name] || 0) + it.qty;
                 });
-            } catch (e) {}
+            });
+
+            return `
+İşletme Adı: BEYOĞLU Sandviç
+Menü Ürünleri: ${menuItems.map(m => `${m.name} (${m.category}: ${m.price} TL)`).join(', ')}
+Aktif Gün Satışları: Toplam ${totalRev.toFixed(2)} TL (Nakit: ${cashRev.toFixed(2)} TL, Kart: ${cardRev.toFixed(2)} TL, İşlem Sayısı: ${salesHistory.length})
+Aktif Gün İskonto: ${totalDisc.toFixed(2)} TL | Kasa Giderleri: ${totalExp.toFixed(2)} TL
+Dolu Masalar: ${activeTables.length > 0 ? activeTables.join(', ') : 'Yok'}
+Kayıtlı Gün Sonu Z-Raporu Sayısı: ${permanentZArchive.length} gün (Toplam Arşiv Cirosu: ${permanentZArchive.reduce((s, z) => s + (z.totalRevenue || 0), 0).toFixed(2)} TL)
+Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, v]) => `${k}: ${v} adet`).join(', ') || 'Henüz satış yok'}
+            `.trim();
         }
 
-        async function pullLiveServerData() {
-            const statusEl = document.getElementById('server-sync-status');
-            if (!serverConfig.url || !serverConfig.token) {
-                if (statusEl) {
-                    statusEl.innerText = 'Yerel Mod (Cihaz Hafızası)';
-                    statusEl.className = 'text-xs bg-slate-800 text-slate-300 px-3 py-1.5 rounded-full border border-slate-700';
+        async function fetchGeminiWithRetry(payload, retries = 3) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            for (let attempt = 0; attempt < retries; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const result = await response.json();
+                    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!text) throw new Error('Boş Gemini yanıtı');
+                    return text;
+                } catch (err) {
+                    if (attempt === retries - 1) throw err;
+                    await new Promise(res => setTimeout(res, Math.pow(2, attempt) * 1000));
                 }
-                return;
             }
+        }
 
-            try {
-                const res = await fetch(`${serverConfig.url.replace(/\/$/, '')}/api/state`, {
-                    headers: { 'x-pos-token': serverConfig.token }
-                });
-                if (!res.ok) throw new Error('Sunucu yanıt vermedi');
-                const remote = await res.json();
+        async function callGeminiAPI(userPrompt, imageBase64 = null) {
+            const businessContext = buildBusinessContextSummary();
 
-                if (remote.tables) tables = remote.tables;
-                if (remote.menuItems && remote.menuItems.length > 0) menuItems = remote.menuItems;
-                if (remote.salesHistory) salesHistory = remote.salesHistory;
-                if (remote.dailyExpenses) dailyExpenses = remote.dailyExpenses;
-                if (remote.permanentZArchive) permanentZArchive = remote.permanentZArchive;
-                if (remote.deliveryOrders) {
-                    if (remote.deliveryOrders.length > deliveryOrders.length) {
-                        playNotificationSound();
-                        showToast('Yeni canlı online sipariş düştü!', 'success');
+            if (imageBase64) {
+                const payload = {
+                    contents: [{
+                        role: 'user',
+                        parts: [
+                            { text: 'Bu fotoğraftaki kişinin yüz ifadesini analiz et ve Türkçe olarak tam olarak şu JSON formatında yanıt ver: {"mood": "kısa duygu durumu", "musicType": "relax veya energetic", "supportMessage": "Beyoğlu Sandviç çalışanına/işletmecisine moral veren 2 cümlelik samimi mesaj"}' },
+                            { inlineData: { mimeType: 'image/jpeg', data: imageBase64 } }
+                        ]
+                    }],
+                    generationConfig: {
+                        responseMimeType: 'application/json',
+                        responseSchema: {
+                            type: 'OBJECT',
+                            properties: {
+                                mood: { type: 'STRING' },
+                                musicType: { type: 'STRING' },
+                                supportMessage: { type: 'STRING' }
+                            },
+                            required: ['mood', 'musicType', 'supportMessage']
+                        }
                     }
-                    deliveryOrders = remote.deliveryOrders;
-                }
-
-                localStorage.setItem('pos_tables', JSON.stringify(tables));
-                localStorage.setItem('pos_delivery_orders', JSON.stringify(deliveryOrders));
-                localStorage.setItem('pos_sales_history', JSON.stringify(salesHistory));
-                localStorage.setItem('pos_daily_expenses', JSON.stringify(dailyExpenses));
-                localStorage.setItem('pos_permanent_z_archive', JSON.stringify(permanentZArchive));
-
-                renderTables();
-                updateDeliveryBadge();
-                renderDeliveries();
-                if (selectedTableId) renderActiveTablePanel();
-
-                if (statusEl) {
-                    statusEl.innerText = 'Canlı Sunucu Bağlı';
-                    statusEl.className = 'text-xs bg-emerald-500/20 text-emerald-300 px-3 py-1.5 rounded-full border border-emerald-500/40';
-                }
-            } catch (e) {
-                if (statusEl) {
-                    statusEl.innerText = 'Sunucuya Erişilemiyor';
-                    statusEl.className = 'text-xs bg-rose-500/20 text-rose-300 px-3 py-1.5 rounded-full border border-rose-500/40';
-                }
+                };
+                return await fetchGeminiWithRetry(payload);
             }
-        }
 
-        // ==========================================
-        // YAPAY ZEKA & YEREL İŞ ANALİSTİ
-        // ==========================================
-        async function callGeminiAPI(payload) {
-            await new Promise(r => setTimeout(r, 450));
-            const promptText = JSON.stringify(payload);
-            if (promptText.includes('musicType')) {
-                return JSON.stringify({
-                    mood: "Odaklanmış & Çalışkan",
-                    musicType: "relax",
-                    supportMessage: "Beyoğlu Sandviç temposunda harika bir iş çıkarıyorsunuz! Kısa bir nefes alın, omuzlarınızı gevşetin. Sizin için rahatlatıcı bir melodi başlattım, enerjiniz hep yüksek olsun."
-                });
-            }
-            return generateSmartBeyogluAnalysis(promptText);
+            const payload = {
+                systemInstruction: {
+                    parts: [{
+                        text: `Sen BEYOĞLU Sandviç işletmesinin uzman yapay zeka finans, menü ve operasyon danışmanısın. Yanıtlarını net, samimi, uygulanabilir ve Türkçe ver. Gerçek dükkan verileri aşağıdadır:\n\n${businessContext}`
+                    }]
+                },
+                contents: [{
+                    role: 'user',
+                    parts: [{ text: userPrompt }]
+                }]
+            };
+
+            return await fetchGeminiWithRetry(payload);
         }
 
         function generateSmartBeyogluAnalysis(query) {
             const totalRev = salesHistory.reduce((s, i) => s + i.total, 0);
             const totalDisc = salesHistory.reduce((s, i) => s + (i.discountAmount || 0), 0);
+            const totalExp = dailyExpenses.reduce((s, e) => s + e.amount, 0);
             const archiveTotal = permanentZArchive.reduce((s, z) => s + z.totalRevenue, 0);
             const activeTablesCount = tables.filter(t => t.orders.length > 0).length;
             const qLower = query.toLowerCase();
 
             const productCounts = {};
-            salesHistory.forEach(s => {
+            [...salesHistory, ...permanentZArchive.flatMap(z => z.transactions || [])].forEach(s => {
                 (s.items || []).forEach(it => {
                     productCounts[it.name] = (productCounts[it.name] || 0) + it.qty;
                 });
@@ -1276,11 +1138,11 @@
                 return `📦 Yarın İçin Akıllı Malzeme & Hazırlık Tahmini:\n\n• **Sandviç Ekmeği & Tost Ekmeği:** Aktif gün ve ${permanentZArchive.length} arşivlenmiş gün ortalamasına göre en az 65-80 adet taze ekmek planlanmalı.\n• **Şarküteri (Kavurma, Sucuk, Kaşar):** En yüksek talep *Etli Karışık Sandviç (340 ₺)* ve *Kavurmalı Sandviç (290 ₺)* grubunda yoğunlaşıyor; kavurma porsiyonlarını önceden gramajlayıp hazırlamak mutfak hızını %30 artırır.\n• **İçecek Dolabı:** Coca Cola, Teneke İçecekler, Gazoz ve Soda stoklarını akşam kapanışta soğutucuya dizmeyi unutmayın.`;
             }
 
-            return `📊 BEYOĞLU Sandviç İşletme & Finans Analizi:\n\n• **Aktif Gün Cirosu:** ${totalRev.toFixed(2)} ₺ (${salesHistory.length} işlem)\n• **Uygulanan İskonto:** ${totalDisc.toFixed(2)} ₺\n• **Gün Sonu Z-Raporu Toplamı (${permanentZArchive.length} Gün):** ${archiveTotal.toFixed(2)} ₺\n• **Anlık Salon Durumu:** ${activeTablesCount} / 15 masa dolu | ${deliveryOrders.length} paket bekliyor\n• **Öne Çıkan Ürünler:** ${topStr}\n\n💡 **Yapay Zeka Strateji Önerisi:**\n1. Yüksek tutarlı *Etli Karışık Sandviç (340 ₺)* ve *Mega Karışık Tost (320 ₺)* siparişlerinde yanına içecek önerisi yapmak masa başı adisyon ortalamasını yukarı çeker.\n2. İskonto oranını toplam cironun %5'inin altında tutarak net kârlılığınızı koruyabilirsiniz.`;
+            return `📊 BEYOĞLU Sandviç İşletme & Finans Analizi:\n\n• **Aktif Gün Cirosu:** ${totalRev.toFixed(2)} ₺ (${salesHistory.length} işlem)\n• **Kasa Gideri / İskonto:** ${totalExp.toFixed(2)} ₺ gider • ${totalDisc.toFixed(2)} ₺ iskonto\n• **Gün Sonu Z-Raporu Toplamı (${permanentZArchive.length} Gün):** ${archiveTotal.toFixed(2)} ₺\n• **Anlık Salon Durumu:** ${activeTablesCount} / 15 masa dolu\n• **En Çok Satan Ürünler:** ${topStr}\n\n💡 **Öneri:** Yüksek tutarlı *Etli Karışık Sandviç (340 ₺)* ve *Mega Karışık Tost (320 ₺)* siparişlerinde yanına içecek önerisi yapmak masa başı adisyon ortalamasını yukarı çeker.`;
         }
 
         // ==========================================
-        // NAVİGASYON, TOAST, FİŞ VE BİLDİRİM SESİ
+        // NAVİGASYON, ZJIANG ZJ-5890K 58MM FİŞ VE BİLDİRİM SESİ
         // ==========================================
         function switchTab(tabName) {
             document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
@@ -1299,20 +1161,8 @@
 
             if (tabName === 'tables') renderTables();
             if (tabName === 'counter') renderCounterView();
-            if (tabName === 'delivery') renderDeliveries();
             if (tabName === 'menu') renderMenuManagement();
             if (tabName === 'reports') renderReports();
-        }
-
-        function updateDeliveryBadge() {
-            const badge = document.getElementById('delivery-badge');
-            if (!badge) return;
-            if (deliveryOrders.length > 0) {
-                badge.innerText = deliveryOrders.length;
-                badge.classList.remove('hidden');
-            } else {
-                badge.classList.add('hidden');
-            }
         }
 
         function printReceipt(customOrder = null) {
@@ -1342,35 +1192,37 @@
             }
 
             const dateStr = new Date().toLocaleString('tr-TR');
+            lastPrintedReceiptData = { title, items, discountAmount, total, dateStr };
+
             const itemsHtml = items.map(i => `
-                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-                    <span>${i.qty}x ${i.name}</span>
-                    <span>${(i.price * i.qty).toFixed(2)} ₺</span>
+                <div style="display:flex; justify-content:space-between; gap:4px; margin-bottom:3px; align-items:flex-start;">
+                    <span style="flex:1; word-break:break-word;">${i.qty}x ${i.name}</span>
+                    <span style="white-space:nowrap; font-weight:bold;">${(i.price * i.qty).toFixed(2)} TL</span>
                 </div>
             `).join('');
 
             const discountHtml = discountAmount > 0
-                ? `<div style="display:flex; justify-content:space-between; color:#b91c1c; margin-top:4px;"><span>İskonto:</span><span>-${discountAmount.toFixed(2)} ₺</span></div>`
+                ? `<div style="display:flex; justify-content:space-between; color:#b91c1c; margin-top:4px;"><span>Iskonto:</span><span>-${discountAmount.toFixed(2)} TL</span></div>`
                 : '';
 
             const visualPaper = document.getElementById('visual-receipt-paper');
             if (visualPaper) {
                 visualPaper.innerHTML = `
-                    <div style="text-align:center; border-bottom:1px dashed #334155; padding-bottom:8px; margin-bottom:8px;">
-                        <div style="font-weight:bold; font-size:15px;">BEYOĞLU SANDVİÇ</div>
-                        <div style="font-size:11px; color:#475569;">Adisyon / Bilgi Fişi</div>
-                        <div style="font-size:10px; color:#64748b; margin-top:2px;">${dateStr}</div>
-                        <div style="font-weight:bold; font-size:13px; margin-top:4px;">${title}</div>
+                    <div style="text-align:center; border-bottom:1px dashed #334155; padding-bottom:6px; margin-bottom:6px;">
+                        <div style="font-weight:bold; font-size:13px;">BEYOĞLU SANDVİÇ</div>
+                        <div style="font-size:10px; color:#475569;">58mm Termal Adisyon Fişi</div>
+                        <div style="font-size:9px; color:#64748b; margin-top:2px;">${dateStr}</div>
+                        <div style="font-weight:bold; font-size:12px; margin-top:3px;">${title}</div>
                     </div>
-                    <div style="border-bottom:1px dashed #334155; padding-bottom:8px; margin-bottom:8px;">
+                    <div style="border-bottom:1px dashed #334155; padding-bottom:6px; margin-bottom:6px;">
                         ${itemsHtml}
                         ${discountHtml}
                     </div>
-                    <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:14px;">
+                    <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:13px;">
                         <span>TOPLAM:</span>
                         <span>${total.toFixed(2)} ₺</span>
                     </div>
-                    <div style="text-align:center; margin-top:12px; font-size:10px; color:#475569;">
+                    <div style="text-align:center; margin-top:10px; font-size:9px; color:#475569;">
                         Afiyet Olsun! Yine Bekleriz.
                     </div>
                 `;
@@ -1379,8 +1231,8 @@
             document.getElementById('print-date').innerText = dateStr;
             document.getElementById('print-table').innerText = title;
             document.getElementById('print-items').innerHTML = itemsHtml;
-            document.getElementById('print-discount-row').innerText = discountAmount > 0 ? `İskonto: -${discountAmount.toFixed(2)} ₺` : '';
-            document.getElementById('print-total').innerText = `${total.toFixed(2)} ₺`;
+            document.getElementById('print-discount-row').innerText = discountAmount > 0 ? `Iskonto: -${discountAmount.toFixed(2)} TL` : '';
+            document.getElementById('print-total').innerText = `${total.toFixed(2)} TL`;
 
             document.getElementById('receipt-preview-modal').classList.remove('hidden');
         }
@@ -1401,6 +1253,73 @@
 
         function triggerBrowserPrint() {
             window.print();
+        }
+
+        // Zjiang ZJ-5890K 58mm ESC/POS Doğrudan USB Yazdırma (32 Karakter Genişlik)
+        function normalizeTurkishForEscPos(str) {
+            const map = { 'ğ': 'g', 'Ğ': 'G', 'ü': 'u', 'Ü': 'U', 'ş': 's', 'Ş': 'S', 'ı': 'i', 'İ': 'I', 'ö': 'o', 'Ö': 'O', 'ç': 'c', 'Ç': 'C', '₺': 'TL' };
+            return String(str).replace(/[ğĞüÜşŞıİöÖçÇ₺]/g, m => map[m] || m);
+        }
+
+        function padColumns32(left, right) {
+            const l = normalizeTurkishForEscPos(left);
+            const r = normalizeTurkishForEscPos(right);
+            const maxLeft = 32 - r.length - 1;
+            const trimmedLeft = l.length > maxLeft ? l.slice(0, maxLeft) : l;
+            const spaces = ' '.repeat(Math.max(1, 32 - trimmedLeft.length - r.length));
+            return trimmedLeft + spaces + r + '\n';
+        }
+
+        async function printDirectUSB58mm() {
+            if (!lastPrintedReceiptData) return;
+            if (!navigator.usb) {
+                showToast('Tarayıcınız doğrudan USB erişimini desteklemiyor. "Yazıcıya Gönder" butonunu kullanın.', 'info');
+                return;
+            }
+            try {
+                const device = await navigator.usb.requestDevice({ filters: [] });
+                await device.open();
+                if (device.configuration === null) await device.selectConfiguration(1);
+                await device.claimInterface(0);
+
+                const ep = device.configuration.interfaces[0].alternate.endpoints.find(e => e.direction === 'out');
+                if (!ep) throw new Error('Yazıcı çıkış ucu bulunamadı');
+
+                const { title, items, discountAmount, total, dateStr } = lastPrintedReceiptData;
+                const encoder = new TextEncoder();
+
+                let esc = '\x1B\x40'; // Yazıcıyı sıfırla
+                esc += '\x1B\x61\x01'; // Ortala
+                esc += '\x1B\x21\x10'; // Çift yükseklik başlık
+                esc += 'BEYOGLU SANDVIC\n';
+                esc += '\x1B\x21\x00'; // Normal font
+                esc += `${normalizeTurkishForEscPos(dateStr)}\n`;
+                esc += `${normalizeTurkishForEscPos(title)}\n`;
+                esc += '--------------------------------\n';
+                esc += '\x1B\x61\x00'; // Sola hizala
+
+                items.forEach(it => {
+                    esc += padColumns32(`${it.qty}x ${it.name}`, `${(it.price * it.qty).toFixed(2)} TL`);
+                });
+
+                esc += '--------------------------------\n';
+                if (discountAmount > 0) {
+                    esc += padColumns32('Iskonto:', `-${discountAmount.toFixed(2)} TL`);
+                }
+                esc += '\x1B\x21\x08'; // Kalın
+                esc += padColumns32('TOPLAM:', `${total.toFixed(2)} TL`);
+                esc += '\x1B\x21\x00';
+                esc += '\x1B\x61\x01'; // Ortala
+                esc += '\nAfiyet Olsun! Yine Bekleriz.\n\n\n\n';
+
+                await device.transferOut(ep.endpointNumber, encoder.encode(esc));
+                await device.close();
+                showToast('Zjiang ZJ-5890K yazıcıdan fiş çıkarıldı!', 'success');
+            } catch (err) {
+                if (err.name !== 'NotFoundError') {
+                    showToast('USB yazıcıya doğrudan bağlanılamadı, "Yazıcıya Gönder" ile yazdırabilirsiniz.', 'info');
+                }
+            }
         }
 
         // ==========================================
@@ -1574,10 +1493,7 @@
             if (!container) return;
             const colors = {
                 success: 'bg-emerald-600 text-white border-emerald-400',
-                info: 'bg-slate-800 text-slate-100 border-slate-600',
-                trendyol: 'bg-orange-600 text-white border-orange-400',
-                getir: 'bg-purple-600 text-white border-purple-400',
-                yemeksepeti: 'bg-red-600 text-white border-red-400'
+                info: 'bg-slate-800 text-slate-100 border-slate-600'
             };
             const el = document.createElement('div');
             el.className = `px-4 py-3 rounded-xl border shadow-2xl text-xs font-semibold flex items-center gap-2 transition-all ${colors[type] || colors.info}`;
@@ -1634,17 +1550,27 @@
 
         async function captureAndAnalyzeMood() {
             const btn = document.getElementById('btn-analyze-mood');
+            const video = document.getElementById('mood-video');
+            const canvas = document.getElementById('mood-canvas');
             btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Çözümleniyor...';
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Gemini Çözümlüyor...';
             try {
-                const raw = await callGeminiAPI({ contents: [{ parts: [{ text: 'musicType mood supportMessage' }] }] });
+                let base64Img = null;
+                if (video && video.videoWidth > 0 && canvas) {
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    canvas.getContext('2d').drawImage(video, 0, 0);
+                    base64Img = canvas.toDataURL('image/jpeg', 0.8).split(',')[1];
+                }
+                const raw = await callGeminiAPI('Yüz ifademi analiz et', base64Img);
                 const parsed = JSON.parse(raw);
                 document.getElementById('detected-mood-badge').innerText = parsed.mood;
                 document.getElementById('mood-ai-message').innerText = parsed.supportMessage;
                 playMoodMusic(parsed.musicType || 'relax');
             } catch (e) {
-                document.getElementById('detected-mood-badge').innerText = 'Enerjik & Motive';
-                document.getElementById('mood-ai-message').innerText = 'Harika bir gün geçiriyorsunuz! Kısa bir mola verip derin bir nefes alın, işleriniz rast gitsin.';
+                document.getElementById('detected-mood-badge').innerText = 'Odaklanmış & Enerjik';
+                document.getElementById('mood-ai-message').innerText = 'Beyoğlu Sandviç temposunda harika gidiyorsunuz! Kısa bir nefes alıp gülümseyin, enerjiniz hep yüksek olsun.';
+                playMoodMusic('relax');
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fa-solid fa-face-smile"></i> Yüz İfademi Çözümle & Destek Ol';
@@ -1728,11 +1654,11 @@
             appendAIChatMessage('user', promptText);
             const loadingId = 'ai-loading-' + Date.now();
             const chatBox = document.getElementById('ai-chat-box');
-            chatBox.insertAdjacentHTML('beforeend', `<div id="${loadingId}" class="text-xs text-indigo-400 animate-pulse pl-11">Yapay zeka verilerinizi analiz ediyor...</div>`);
+            chatBox.insertAdjacentHTML('beforeend', `<div id="${loadingId}" class="text-xs text-indigo-400 animate-pulse pl-11">Gemini yapay zeka verilerinizi analiz ediyor...</div>`);
             chatBox.scrollTop = chatBox.scrollHeight;
 
             try {
-                const reply = await callGeminiAPI({ contents: [{ parts: [{ text: promptText }] }] });
+                const reply = await callGeminiAPI(promptText);
                 document.getElementById(loadingId)?.remove();
                 appendAIChatMessage('ai', reply);
             } catch (error) {
@@ -1742,7 +1668,7 @@
         }
 
         function analyzeBusinessWithAI() {
-            askAIQuick('Bugünkü satış verilerimi, masa doluluğumu ve paket yoğunluğumu analiz et. Bana kârlılığı artıracak somut öneriler sun.');
+            askAIQuick('Bugünkü satış verilerimi, masa doluluğumu, kasa giderlerimi ve gün sonu kayıtlarımı analiz et. Bana kârlılığı artıracak somut öneriler sun.');
         }
 
         function handleAIChatSubmit(e) {
@@ -2330,130 +2256,9 @@
             }
         }
 
-        function simulateIncomingOrder(platform) {
-            const sampleCustomers = ['Ahmet Yılmaz', 'Zeynep Kaya', 'Mehmet Demir', 'Elif Şahin', 'Caner Öztürk'];
-            const sampleAddresses = ['Kadıköy Moda Cad. No:14 D:3', 'Beşiktaş Barbaros Bulvarı No:42', 'Şişli Halaskargazi Cad. No:88', 'Ataşehir Atatürk Mah. 12. Sok.'];
-            const sampleNotes = ['Zile basmayın, bebek uyuyor.', 'Bol turşulu olsun lütfen.', 'Kapıda temassız teslimat.', ''];
-
-            const p1 = menuItems[Math.floor(Math.random() * Math.min(5, menuItems.length))] || { name: 'Karışık Sandviç', price: 230 };
-            const p2 = menuItems[Math.floor(Math.random() * menuItems.length)] || { name: 'Gazoz', price: 60 };
-
-            const items = [
-                { name: p1.name, price: p1.price, qty: 1 + Math.floor(Math.random() * 2) },
-                { name: p2.name, price: p2.price, qty: 1 }
-            ];
-            const total = items.reduce((s, i) => s + (i.price * i.qty), 0);
-            const orderNo = Math.floor(100000 + Math.random() * 900000);
-
-            const newOrder = {
-                id: Date.now(),
-                platform: platform,
-                orderNo: orderNo,
-                time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
-                customerName: sampleCustomers[Math.floor(Math.random() * sampleCustomers.length)],
-                address: sampleAddresses[Math.floor(Math.random() * sampleAddresses.length)],
-                note: sampleNotes[Math.floor(Math.random() * sampleNotes.length)],
-                items: items,
-                total: total
-            };
-
-            deliveryOrders.unshift(newOrder);
-            saveData();
-            updateDeliveryBadge();
-            renderDeliveries();
-            playNotificationSound();
-            showToast(`Yeni ${platform.toUpperCase()} Siparişi (#${orderNo}) geldi!`, platform);
-        }
-
-        function renderDeliveries() {
-            const grid = document.getElementById('delivery-orders-grid');
-            if (deliveryOrders.length === 0) {
-                grid.innerHTML = `
-                    <div class="col-span-full bg-slate-900/50 border border-slate-800 rounded-2xl p-12 text-center text-slate-500">
-                        <i class="fa-solid fa-motorcycle text-4xl mb-3 text-slate-700"></i>
-                        <p class="text-base font-medium text-slate-400">Aktif paket sipariş bulunmuyor.</p>
-                        <p class="text-xs mt-1">Sağ üstteki test butonlarını kullanarak Trendyol, Getir veya Yemeksepeti siparişi simüle edebilirsiniz.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            const platformStyles = {
-                trendyol: { badge: 'bg-orange-600 text-white', border: 'border-orange-500/40', name: 'Trendyol Yemek' },
-                getir: { badge: 'bg-purple-600 text-white', border: 'border-purple-500/40', name: 'Getir Yemek' },
-                yemeksepeti: { badge: 'bg-red-600 text-white', border: 'border-red-500/40', name: 'Yemeksepeti' }
-            };
-
-            grid.innerHTML = deliveryOrders.map(order => {
-                const style = platformStyles[order.platform] || platformStyles.trendyol;
-                return `
-                    <div class="bg-slate-900 border ${style.border} rounded-2xl p-4 flex flex-col justify-between shadow-lg">
-                        <div>
-                            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
-                                <span class="${style.badge} text-xs font-bold px-2.5 py-1 rounded-lg">${style.name}</span>
-                                <span class="text-xs font-mono text-slate-400">#${order.orderNo} • ${order.time}</span>
-                            </div>
-                            <div class="py-3 border-b border-slate-800 space-y-1">
-                                <p class="font-bold text-white text-sm">${order.customerName}</p>
-                                <p class="text-xs text-slate-400"><i class="fa-solid fa-location-dot text-slate-500 mr-1"></i> ${order.address}</p>
-                                ${order.note ? `<p class="text-xs bg-amber-500/10 text-amber-300 px-2 py-1 rounded border border-amber-500/20 mt-1"><i class="fa-solid fa-note-sticky mr-1"></i> ${order.note}</p>` : ''}
-                            </div>
-                            <div class="py-3 space-y-1.5">
-                                ${order.items.map(item => `
-                                    <div class="flex justify-between text-sm">
-                                        <span class="text-slate-200"><b class="text-emerald-400">${item.qty}x</b> ${item.name}</span>
-                                        <span class="text-slate-400">${(item.price * item.qty).toFixed(2)} ₺</span>
-                                    </div>
-                                `).join('')}
-                            </div>
-                        </div>
-                        <div class="pt-3 border-t border-slate-800">
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-xs text-slate-400">Online Ödendi</span>
-                                <span class="text-lg font-extrabold text-white">${order.total.toFixed(2)} ₺</span>
-                            </div>
-                            <div class="grid grid-cols-2 gap-2">
-                                <button onclick='printReceipt(${JSON.stringify(order)})' class="bg-slate-800 hover:bg-slate-700 text-slate-200 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border border-slate-700">
-                                    <i class="fa-solid fa-print"></i> Mutfak Fişi
-                                </button>
-                                <button onclick="completeDeliveryOrder(${order.id})" class="bg-emerald-600 hover:bg-emerald-500 text-white py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 shadow">
-                                    <i class="fa-solid fa-check"></i> Teslim Edildi
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function completeDeliveryOrder(orderId) {
-            const idx = deliveryOrders.findIndex(o => o.id === orderId);
-            if (idx === -1) return;
-
-            const order = deliveryOrders[idx];
-            const platformLabels = {
-                trendyol: 'Trendyol Yemek',
-                getir: 'Getir Yemek',
-                yemeksepeti: 'Yemeksepeti'
-            };
-
-            salesHistory.unshift({
-                id: Date.now(),
-                time: order.time,
-                source: `${platformLabels[order.platform] || 'Online Sipariş'} (#${order.orderNo})`,
-                method: 'Online / Kredi Kartı',
-                discountAmount: 0,
-                items: (order.items || []).map(i => ({ ...i })),
-                total: order.total
-            });
-
-            deliveryOrders.splice(idx, 1);
-            saveData();
-            updateDeliveryBadge();
-            renderDeliveries();
-            showToast(`Paket sipariş tamamlandı ve kasaya işlendi.`, 'success');
-        }
-
+        // ==========================================
+        // MENÜ YÖNETİMİ VE SIRALAMA
+        // ==========================================
         let draggedMenuIndex = null;
 
         function renderMenuManagement() {
@@ -2538,6 +2343,9 @@
             showToast('Ürün menüden silindi.', 'info');
         }
 
+        // ==========================================
+        // KASA, GÜN SONU & AY SONU RAPORLARI
+        // ==========================================
         function renderReports() {
             const totalRev = salesHistory.reduce((s, i) => s + i.total, 0);
             const cashRev = salesHistory.filter(i => i.method === 'Nakit').reduce((s, i) => s + i.total, 0);
@@ -2884,11 +2692,9 @@
                 exportedAt: new Date().toISOString(),
                 menuItems,
                 tables,
-                deliveryOrders,
                 salesHistory,
                 dailyExpenses,
-                permanentZArchive,
-                serverConfig
+                permanentZArchive
             };
             const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -2926,23 +2732,16 @@
 
                     if (Array.isArray(data.menuItems)) menuItems = data.menuItems;
                     if (Array.isArray(data.tables)) tables = data.tables;
-                    if (Array.isArray(data.deliveryOrders)) deliveryOrders = data.deliveryOrders;
                     if (Array.isArray(data.salesHistory)) salesHistory = data.salesHistory;
                     if (Array.isArray(data.dailyExpenses)) dailyExpenses = data.dailyExpenses;
                     if (Array.isArray(data.permanentZArchive)) {
                         permanentZArchive = data.permanentZArchive;
                         localStorage.removeItem('pos_deleted_z_ids');
                     }
-                    if (data.serverConfig) {
-                        serverConfig = data.serverConfig;
-                        localStorage.setItem('pos_server_config', JSON.stringify(serverConfig));
-                    }
 
                     saveData();
 
                     renderTables();
-                    updateDeliveryBadge();
-                    renderDeliveries();
                     renderMenuManagement();
                     renderReports();
                     if (selectedTableId) renderActiveTablePanel();
@@ -2956,33 +2755,11 @@
             reader.readAsText(file);
         }
 
-        function saveIntegrationSettings() {
-            const url = document.getElementById('backend-server-url')?.value.trim() || '';
-            const token = document.getElementById('backend-pos-token')?.value.trim() || '';
-            serverConfig = { url, token };
-            localStorage.setItem('pos_server_config', JSON.stringify(serverConfig));
-
-            if (url && token) {
-                pullLiveServerData();
-                showToast('Pazaryeri ve sunucu ayarları kaydedildi!', 'success');
-            } else {
-                showToast('Pazaryeri ayarları kaydedildi!', 'success');
-            }
-        }
-
         // Başlangıç Yüklemeleri
         window.onload = () => {
-            const urlInput = document.getElementById('backend-server-url');
-            const tokenInput = document.getElementById('backend-pos-token');
-            if (urlInput) urlInput.value = serverConfig.url || '';
-            if (tokenInput) tokenInput.value = serverConfig.token || '';
             checkInternetConnection(false);
             renderTables();
-            updateDeliveryBadge();
-            renderDeliveries();
-
             setInterval(() => checkInternetConnection(false), 15000);
-            setInterval(pullLiveServerData, 4000);
         };
     </script>
 </body>
