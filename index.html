@@ -69,7 +69,7 @@
             </div>
             <div>
                 <h1 class="font-bold text-lg tracking-tight text-white leading-none">BEYOĞLU <span class="text-emerald-400">Sandviç</span> <span class="text-[10px] bg-indigo-600 text-white px-1.5 py-0.5 rounded ml-1">POS</span></h1>
-                <span class="text-xs text-slate-400">Adisyon, Gel-Al & Gemini AI Asistan</span>
+                <span class="text-xs text-slate-400">Çoklu Cihaz Bulut Senkronizasyonlu Adisyon</span>
             </div>
         </div>
 
@@ -97,6 +97,12 @@
 
         <!-- Canlı Durum & Hızlı İşlem Butonları -->
         <div class="flex items-center gap-2">
+            <!-- Bulut Çoklu Cihaz Senkronizasyon Durumu -->
+            <button onclick="openCloudSyncModal()" id="cloud-sync-badge" class="bg-indigo-600/20 hover:bg-indigo-600/40 border border-indigo-500/40 text-indigo-200 text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 transition" title="Mac, Windows ve Telefon arası canlı eşitleme ayarları">
+                <i id="cloud-sync-icon" class="fa-solid fa-cloud-arrow-up text-indigo-400"></i>
+                <span id="cloud-sync-text">Bulut Eşitleme</span>
+            </button>
+
             <!-- Tam Ekran Butonu -->
             <button onclick="toggleFullScreen()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 transition" title="Tam Ekran Moduna Geç">
                 <i id="fullscreen-icon" class="fa-solid fa-expand"></i>
@@ -110,7 +116,7 @@
             <!-- İnternet Bağlantı Durumu Göstergesi -->
             <button onclick="checkInternetConnection(true)" id="net-status-badge" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-2 transition" title="İnternet bağlantısını test etmek için tıklayın">
                 <span id="net-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span id="net-status-text" class="text-slate-200">İnternet Kontrol Ediliyor...</span>
+                <span id="net-status-text" class="text-slate-200">İnternet Bağlı</span>
             </button>
         </div>
     </header>
@@ -596,6 +602,40 @@
 
     </main>
 
+    <!-- BULUT ÇOKLU CİHAZ SENKRONİZASYON MODALI (MAC / WINDOWS / TELEFON) -->
+    <div id="cloud-sync-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-indigo-500/40 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl flex flex-col">
+            <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-indigo-950/30">
+                <h3 class="font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-cloud text-indigo-400"></i> Çoklu Cihaz Bulut Eşitleme
+                </h3>
+                <button onclick="closeCloudSyncModal()" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-5 space-y-4">
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    MacBook, Windows PC ve Telefonunuzun birbirini anında görmesi için tüm cihazlarınıza <b>aynı Dükkan Eşitleme Kodunu</b> yazıp <b>Bağla & Eşitle</b> butonuna basın. Hiçbir program açık bırakmanıza gerek yoktur!
+                </p>
+                <div>
+                    <label class="text-xs text-slate-400 font-semibold block mb-1.5">Dükkan Özel Eşitleme Kodu</label>
+                    <input type="text" id="cloud-sync-room-input" placeholder="Örn: beyoglu-sandvic-2026" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-indigo-500">
+                    <p class="text-[11px] text-slate-400 mt-1">Tahmin edilemeyecek size özel bir şifre/kod belirleyin ve diğer cihazlarınıza da aynısını girin.</p>
+                </div>
+                <div id="cloud-sync-status-box" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-300 flex items-center justify-between">
+                    <span>Durum: <b id="cloud-modal-status-label" class="text-slate-400">Bağlı Değil</b></span>
+                    <span id="cloud-last-sync-time" class="text-[11px] text-slate-500">-</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button onclick="pullFromCloud(true)" class="bg-slate-800 hover:bg-slate-700 text-slate-200 py-2.5 rounded-xl text-xs font-semibold border border-slate-700 flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-cloud-arrow-down text-emerald-400"></i> Buluttan Çek
+                    </button>
+                    <button onclick="saveCloudSyncRoom()" class="bg-indigo-600 hover:bg-indigo-500 text-white py-2.5 rounded-xl text-xs font-bold shadow-lg shadow-indigo-600/20 flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Bağla & Şimdi Eşitle
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ÜRÜN SEÇİM MODALI -->
     <div id="product-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
@@ -995,6 +1035,179 @@
         let currentDiscountType = 'percent';
         let lastPrintedReceiptData = null;
 
+        // ==========================================
+        // ÇOKLU CİHAZ BULUT SENKRONİZASYON MOTORU (CORS UYUMLU)
+        // ==========================================
+        let cloudSyncRoom = localStorage.getItem('pos_cloud_sync_room') || '';
+        let lastKnownCloudTimestamp = Number(localStorage.getItem('pos_cloud_last_ts') || 0);
+        let isCloudSyncing = false;
+
+        async function resolveCloudBlobId(roomCode) {
+            const cleanCode = roomCode.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
+            const cacheKey = `pos_blob_id_${cleanCode}`;
+            let cachedId = localStorage.getItem(cacheKey);
+            if (cachedId) return cachedId;
+
+            // Dükkan kodundan deterministik 24 haneli hex ID üret veya bulutta oluştur
+            let hex = '';
+            for (let i = 0; i < 24; i++) {
+                const charCode = cleanCode.charCodeAt(i % cleanCode.length) + i * 7;
+                hex += (charCode % 16).toString(16);
+            }
+            const customId = `00000000-0000-4000-8000-${hex.slice(0, 12)}`;
+            localStorage.setItem(cacheKey, customId);
+            return customId;
+        }
+
+        function updateCloudStatusUI(state, labelText) {
+            const badge = document.getElementById('cloud-sync-badge');
+            const icon = document.getElementById('cloud-sync-icon');
+            const text = document.getElementById('cloud-sync-text');
+            const modalLabel = document.getElementById('cloud-modal-status-label');
+            const timeLabel = document.getElementById('cloud-last-sync-time');
+            if (!badge || !text) return;
+
+            if (state === 'connected') {
+                badge.className = 'bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-200 text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 transition';
+                if (icon) icon.className = 'fa-solid fa-cloud-check text-emerald-400';
+                text.innerText = labelText || 'Bulut Aktif';
+                if (modalLabel) { modalLabel.innerText = `Bağlı (${cloudSyncRoom})`; modalLabel.className = 'text-emerald-400'; }
+                if (timeLabel) timeLabel.innerText = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            } else if (state === 'syncing') {
+                if (icon) icon.className = 'fa-solid fa-arrows-rotate fa-spin text-amber-400';
+                text.innerText = 'Eşitleniyor...';
+            } else if (state === 'error') {
+                badge.className = 'bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-200 text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 transition';
+                if (icon) icon.className = 'fa-solid fa-cloud-exclamation text-rose-400';
+                text.innerText = 'Yeniden Deneniyor';
+            } else {
+                badge.className = 'bg-indigo-600/20 hover:bg-indigo-600/40 border border-indigo-500/40 text-indigo-200 text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 transition';
+                if (icon) icon.className = 'fa-solid fa-cloud-arrow-up text-indigo-400';
+                text.innerText = 'Cihaz Eşitle';
+                if (modalLabel) { modalLabel.innerText = 'Bağlı Değil'; modalLabel.className = 'text-slate-400'; }
+            }
+        }
+
+        function openCloudSyncModal() {
+            const input = document.getElementById('cloud-sync-room-input');
+            if (input) input.value = cloudSyncRoom || '';
+            updateCloudStatusUI(cloudSyncRoom ? 'connected' : 'disconnected');
+            document.getElementById('cloud-sync-modal').classList.remove('hidden');
+        }
+
+        function closeCloudSyncModal() {
+            document.getElementById('cloud-sync-modal').classList.add('hidden');
+        }
+
+        async function saveCloudSyncRoom() {
+            const input = document.getElementById('cloud-sync-room-input');
+            const code = (input?.value || '').trim();
+            if (!code || code.length < 4) {
+                showToast('Lütfen en az 4 karakterli bir Dükkan Eşitleme Kodu girin.', 'info');
+                return;
+            }
+            cloudSyncRoom = code;
+            localStorage.setItem('pos_cloud_sync_room', cloudSyncRoom);
+            closeCloudSyncModal();
+
+            const pulled = await pullFromCloud(false);
+            if (!pulled) {
+                await pushToCloud(true);
+            } else {
+                showToast(`"${cloudSyncRoom}" bulut hesabına bağlanıldı ve veriler eşitlendi!`, 'success');
+            }
+        }
+
+        async function pushToCloud(showNotify = false) {
+            if (!cloudSyncRoom || !navigator.onLine || isCloudSyncing) return;
+            isCloudSyncing = true;
+            updateCloudStatusUI('syncing');
+            try {
+                const blobId = await resolveCloudBlobId(cloudSyncRoom);
+                const nowTs = Date.now();
+                const payload = {
+                    room: cloudSyncRoom,
+                    updatedAt: nowTs,
+                    menuItems,
+                    tables,
+                    salesHistory,
+                    dailyExpenses,
+                    permanentZArchive
+                };
+                const res = await fetch(`https://jsonblob.com/api/jsonBlob/${blobId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error('Bulut yazma hatası');
+                lastKnownCloudTimestamp = nowTs;
+                localStorage.setItem('pos_cloud_last_ts', String(nowTs));
+                updateCloudStatusUI('connected', 'Bulut Güncel');
+                if (showNotify) showToast('Tüm veriler buluta yüklendi! Diğer cihazlarda da görünecek.', 'success');
+            } catch (e) {
+                updateCloudStatusUI('error');
+            } finally {
+                isCloudSyncing = false;
+            }
+        }
+
+        async function pullFromCloud(manualTrigger = false) {
+            if (!cloudSyncRoom || !navigator.onLine || isCloudSyncing) return false;
+            isCloudSyncing = true;
+            if (manualTrigger) updateCloudStatusUI('syncing');
+            try {
+                const blobId = await resolveCloudBlobId(cloudSyncRoom);
+                const res = await fetch(`https://jsonblob.com/api/jsonBlob/${blobId}`, {
+                    method: 'GET',
+                    headers: { 'Accept': 'application/json' },
+                    cache: 'no-store'
+                });
+                if (!res.ok) {
+                    updateCloudStatusUI('connected', 'Bulut Aktif');
+                    return false;
+                }
+                const data = await res.json();
+                if (!data || !data.updatedAt) {
+                    updateCloudStatusUI('connected', 'Bulut Aktif');
+                    return false;
+                }
+
+                if (manualTrigger || data.updatedAt > lastKnownCloudTimestamp) {
+                    if (Array.isArray(data.menuItems)) menuItems = data.menuItems;
+                    if (Array.isArray(data.tables)) tables = data.tables;
+                    if (Array.isArray(data.salesHistory)) salesHistory = data.salesHistory;
+                    if (Array.isArray(data.dailyExpenses)) dailyExpenses = data.dailyExpenses;
+                    if (Array.isArray(data.permanentZArchive)) permanentZArchive = data.permanentZArchive;
+
+                    lastKnownCloudTimestamp = data.updatedAt;
+                    localStorage.setItem('pos_cloud_last_ts', String(data.updatedAt));
+
+                    localStorage.setItem('pos_menu_items', JSON.stringify(menuItems));
+                    localStorage.setItem('pos_tables', JSON.stringify(tables));
+                    localStorage.setItem('pos_sales_history', JSON.stringify(salesHistory));
+                    localStorage.setItem('pos_daily_expenses', JSON.stringify(dailyExpenses));
+                    localStorage.setItem('pos_permanent_z_archive', JSON.stringify(permanentZArchive));
+
+                    renderTables();
+                    renderMenuManagement();
+                    renderReports();
+                    if (selectedTableId) renderActiveTablePanel();
+
+                    if (manualTrigger) showToast('Diğer cihazlardaki son işlemler başarıyla çekildi!', 'success');
+                }
+                updateCloudStatusUI('connected', 'Bulut Güncel');
+                return true;
+            } catch (e) {
+                updateCloudStatusUI('error');
+                return false;
+            } finally {
+                isCloudSyncing = false;
+            }
+        }
+
         function toggleFullScreen() {
             const icon = document.getElementById('fullscreen-icon');
             if (!document.fullscreenElement) {
@@ -1014,6 +1227,9 @@
             localStorage.setItem('pos_sales_history', JSON.stringify(salesHistory));
             localStorage.setItem('pos_daily_expenses', JSON.stringify(dailyExpenses));
             localStorage.setItem('pos_permanent_z_archive', JSON.stringify(permanentZArchive));
+            if (cloudSyncRoom) {
+                pushToCloud(false);
+            }
         }
 
         // ==========================================
@@ -1288,15 +1504,15 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                 const { title, items, discountAmount, total, dateStr } = lastPrintedReceiptData;
                 const encoder = new TextEncoder();
 
-                let esc = '\x1B\x40'; // Yazıcıyı sıfırla
-                esc += '\x1B\x61\x01'; // Ortala
-                esc += '\x1B\x21\x10'; // Çift yükseklik başlık
+                let esc = '\x1B\x40';
+                esc += '\x1B\x61\x01';
+                esc += '\x1B\x21\x10';
                 esc += 'BEYOGLU SANDVIC\n';
-                esc += '\x1B\x21\x00'; // Normal font
+                esc += '\x1B\x21\x00';
                 esc += `${normalizeTurkishForEscPos(dateStr)}\n`;
                 esc += `${normalizeTurkishForEscPos(title)}\n`;
                 esc += '--------------------------------\n';
-                esc += '\x1B\x61\x00'; // Sola hizala
+                esc += '\x1B\x61\x00';
 
                 items.forEach(it => {
                     esc += padColumns32(`${it.qty}x ${it.name}`, `${(it.price * it.qty).toFixed(2)} TL`);
@@ -1306,10 +1522,10 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                 if (discountAmount > 0) {
                     esc += padColumns32('Iskonto:', `-${discountAmount.toFixed(2)} TL`);
                 }
-                esc += '\x1B\x21\x08'; // Kalın
+                esc += '\x1B\x21\x08';
                 esc += padColumns32('TOPLAM:', `${total.toFixed(2)} TL`);
                 esc += '\x1B\x21\x00';
-                esc += '\x1B\x61\x01'; // Ortala
+                esc += '\x1B\x61\x01';
                 esc += '\nAfiyet Olsun! Yine Bekleriz.\n\n\n\n';
 
                 await device.transferOut(ep.endpointNumber, encoder.encode(esc));
@@ -1629,7 +1845,10 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             if (manualTrigger) showToast('İnternet bağlantısı aktif ve sorunsuz!', 'success');
         }
 
-        window.addEventListener('online', () => checkInternetConnection(false));
+        window.addEventListener('online', () => {
+            checkInternetConnection(false);
+            if (cloudSyncRoom) pullFromCloud(false);
+        });
         window.addEventListener('offline', () => checkInternetConnection(false));
 
         function appendAIChatMessage(sender, text) {
@@ -2434,7 +2653,6 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                 }
             }
 
-            // Aktif gün kalem kalem ürün satış özeti
             const dailyItemMap = {};
             let dailyTotalItemQty = 0;
             salesHistory.forEach(sale => {
@@ -2759,7 +2977,16 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
         window.onload = () => {
             checkInternetConnection(false);
             renderTables();
-            setInterval(() => checkInternetConnection(false), 15000);
+            if (cloudSyncRoom) {
+                updateCloudStatusUI('connected', 'Bulut Aktif');
+                pullFromCloud(false);
+            } else {
+                updateCloudStatusUI('disconnected');
+            }
+            setInterval(() => {
+                checkInternetConnection(false);
+                if (cloudSyncRoom) pullFromCloud(false);
+            }, 6000);
         };
     </script>
 </body>
