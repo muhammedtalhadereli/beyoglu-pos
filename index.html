@@ -1337,13 +1337,12 @@
         // ÇOKLU CİHAZ BULUT SENKRONİZASYON MOTORU
         // ==========================================
         let cloudSyncRoom = localStorage.getItem('pos_cloud_sync_room') || '';
-        let cloudBlobId = localStorage.getItem('pos_cloud_blob_id') || '';
         let lastKnownCloudTimestamp = Number(localStorage.getItem('pos_cloud_last_ts') || 0);
         let isCloudSyncing = false;
 
         function getCloudTopicUrl(roomCode) {
             const cleanCode = roomCode.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
-            return `https://ntfy.sh/beyoglu_pos_v2_${cleanCode}`;
+            return `https://ntfy.sh/beyoglu_sandvic_pos_live_${cleanCode}`;
         }
 
         function encodeUnicodeBase64(str) {
@@ -1403,10 +1402,6 @@
                 showToast('Lütfen en az 4 karakterli bir Dükkan Eşitleme Kodu girin.', 'info');
                 return;
             }
-            if (cloudSyncRoom !== code) {
-                cloudBlobId = '';
-                localStorage.removeItem('pos_cloud_blob_id');
-            }
             cloudSyncRoom = code;
             localStorage.setItem('pos_cloud_sync_room', cloudSyncRoom);
             await pushToCloud(true);
@@ -1439,61 +1434,92 @@
             if (selectedTableId) renderActiveTablePanel();
         }
 
+        function buildCompactSyncString(nowTs) {
+            // Sadece aktif ve gerekli verileri hafifletilmiş formatta paketle (4KB sınırına takılmaması için)
+            const compact = {
+                u: nowTs,
+                m: menuItems.map(x => [x.id, x.name, x.category, x.price]),
+                t: tables.filter(x => x.orders.length > 0).map(x => [
+                    x.id,
+                    x.openedAt,
+                    x.discount ? [x.discount.type === 'amount' ? 1 : 0, x.discount.value] : [0, 0],
+                    x.orders.map(o => [o.name, o.price, o.qty])
+                ]),
+                s: salesHistory.slice(0, 60).map(x => [
+                    x.id, x.time, x.source, x.method === 'Nakit' ? 0 : 1, x.discountAmount || 0, x.total,
+                    (x.items || []).map(it => [it.name, it.price, it.qty])
+                ]),
+                e: dailyExpenses.slice(0, 30).map(x => [x.id, x.time, x.category, x.desc, x.amount]),
+                z: permanentZArchive.slice(0, 45).map(x => ({
+                    id: x.id,
+                    monthKey: x.monthKey,
+                    closedAt: x.closedAt,
+                    orderCount: x.orderCount,
+                    cashRevenue: x.cashRevenue,
+                    cardRevenue: x.cardRevenue,
+                    discountTotal: x.discountTotal,
+                    expenseTotal: x.expenseTotal,
+                    totalRevenue: x.totalRevenue
+                }))
+            };
+            return JSON.stringify(compact);
+        }
+
+        function restoreFromCompactSyncObj(c) {
+            if (!c || !c.u) return null;
+            const restoredTables = Array.from({ length: 15 }, (_, i) => ({
+                id: i + 1,
+                name: `Masa ${i + 1}`,
+                orders: [],
+                openedAt: null,
+                discount: { type: 'percent', value: 0 }
+            }));
+            (c.t || []).forEach(arr => {
+                const target = restoredTables.find(t => t.id === arr[0]);
+                if (target) {
+                    target.openedAt = arr[1];
+                    target.discount = { type: arr[2][0] === 1 ? 'amount' : 'percent', value: arr[2][1] || 0 };
+                    target.orders = (arr[3] || []).map(o => ({ name: o[0], price: o[1], qty: o[2] }));
+                }
+            });
+
+            return {
+                updatedAt: c.u,
+                menuItems: Array.isArray(c.m) ? c.m.map(x => ({ id: x[0], name: x[1], category: x[2], price: x[3] })) : menuItems,
+                tables: restoredTables,
+                salesHistory: Array.isArray(c.s) ? c.s.map(x => ({
+                    id: x[0], time: x[1], source: x[2], method: x[3] === 0 ? 'Nakit' : 'Kredi Kartı',
+                    discountAmount: x[4], total: x[5],
+                    items: (x[6] || []).map(it => ({ name: it[0], price: it[1], qty: it[2] }))
+                })) : salesHistory,
+                dailyExpenses: Array.isArray(c.e) ? c.e.map(x => ({
+                    id: x[0], time: x[1], category: x[2], desc: x[3], amount: x[4]
+                })) : dailyExpenses,
+                permanentZArchive: Array.isArray(c.z) ? c.z : permanentZArchive
+            };
+        }
+
         async function pushToCloud(showNotify = false) {
             if (!cloudSyncRoom || !navigator.onLine || isCloudSyncing) return;
             isCloudSyncing = true;
-            updateCloudStatusUI('syncing', 'Gönderiliyor...', 'Veriler tek paket halinde buluta yükleniyor...');
+            updateCloudStatusUI('syncing', 'Gönderiliyor...', 'Veriler doğrudan bulut kanalına gönderiliyor...');
             try {
                 const nowTs = Date.now();
-                const payload = {
-                    room: cloudSyncRoom,
-                    updatedAt: nowTs,
-                    menuItems,
-                    tables,
-                    salesHistory,
-                    dailyExpenses,
-                    permanentZArchive
-                };
-
-                let activeBlobId = cloudBlobId;
-                let savedOk = false;
-
-                if (activeBlobId) {
-                    const putRes = await fetch(`https://jsonblob.com/api/jsonBlob/${activeBlobId}`, {
-                        method: 'PUT',
-                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-                    if (putRes.ok) savedOk = true;
-                }
-
-                if (!savedOk) {
-                    const postRes = await fetch('https://jsonblob.com/api/jsonBlob', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-                    if (!postRes.ok) throw new Error('Bulut depolama yanıtı: ' + postRes.status);
-                    const locHeader = postRes.headers.get('Location') || postRes.headers.get('x-jsonblob') || '';
-                    const extractedId = locHeader.split('/').pop().trim();
-                    if (!extractedId) throw new Error('Bulut kayıt kimliği alınamadı');
-                    activeBlobId = extractedId;
-                    cloudBlobId = activeBlobId;
-                    localStorage.setItem('pos_cloud_blob_id', activeBlobId);
-                }
-
-                await fetch(getCloudTopicUrl(cloudSyncRoom), {
+                const compactJson = buildCompactSyncString(nowTs);
+                const res = await fetch(getCloudTopicUrl(cloudSyncRoom), {
                     method: 'POST',
-                    body: JSON.stringify({ blobId: activeBlobId, updatedAt: nowTs })
+                    body: compactJson
                 });
+
+                if (!res.ok) throw new Error('Sunucu yanıt kodu: ' + res.status);
 
                 lastKnownCloudTimestamp = nowTs;
                 localStorage.setItem('pos_cloud_last_ts', String(nowTs));
-                updateCloudStatusUI('connected', 'Bulut Güncel', `Başarılı! (${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu bulutta hazır)`);
-                if (showNotify) showToast('MacBook verileri buluta yüklendi! Şimdi telefondan "Buluttan Çek" basın.', 'success');
+                updateCloudStatusUI('connected', 'Bulut Güncel', `Başarılı! (${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu buluta yüklendi)`);
+                if (showNotify) showToast('Veriler buluta yüklendi! Şimdi diğer cihazdan "Buluttan Çek" basın.', 'success');
             } catch (e) {
                 updateCloudStatusUI('error', 'Hata', 'Gönderim hatası: ' + e.message);
-                if (showNotify) showToast('Bulut bağlantısı engellendi. Alttaki "Aktarım Kodunu Kopyala" butonunu kullanabilirsiniz.', 'info');
+                if (showNotify) showToast('Bulut gönderimi başarısız oldu: ' + e.message, 'info');
             } finally {
                 isCloudSyncing = false;
             }
@@ -1502,60 +1528,52 @@
         async function pullFromCloud(manualTrigger = false) {
             const inputCode = document.getElementById('cloud-sync-room-input')?.value?.trim().toLowerCase();
             if (manualTrigger && inputCode && inputCode.length >= 4) {
-                if (cloudSyncRoom !== inputCode) {
-                    cloudBlobId = '';
-                    localStorage.removeItem('pos_cloud_blob_id');
-                }
                 cloudSyncRoom = inputCode;
                 localStorage.setItem('pos_cloud_sync_room', cloudSyncRoom);
             }
             if (!cloudSyncRoom || !navigator.onLine || isCloudSyncing) return false;
             isCloudSyncing = true;
-            if (manualTrigger) updateCloudStatusUI('syncing', 'Çekiliyor...', 'Buluttaki kayıt aranıyor...');
+            if (manualTrigger) updateCloudStatusUI('syncing', 'Çekiliyor...', 'Buluttaki kayıt kontrol ediliyor...');
             try {
-                let targetBlobId = cloudBlobId;
                 const topicRes = await fetch(`${getCloudTopicUrl(cloudSyncRoom)}/json?poll=1&since=all`, {
                     method: 'GET',
                     cache: 'no-store'
                 });
 
-                if (topicRes.ok) {
-                    const rawLines = await topicRes.text();
-                    const lines = rawLines.trim().split('\n').filter(Boolean);
-                    for (let i = lines.length - 1; i >= 0; i--) {
-                        try {
-                            const env = JSON.parse(lines[i]);
-                            const msg = JSON.parse(env.message || '{}');
-                            if (msg && msg.blobId) {
-                                targetBlobId = msg.blobId;
-                                cloudBlobId = targetBlobId;
-                                localStorage.setItem('pos_cloud_blob_id', targetBlobId);
+                if (!topicRes.ok) throw new Error('Bulut kanalı okunamadı (' + topicRes.status + ')');
+
+                const rawLines = await topicRes.text();
+                const lines = rawLines.trim().split('\n').filter(Boolean);
+                let latestCompact = null;
+
+                for (let i = lines.length - 1; i >= 0; i--) {
+                    try {
+                        const env = JSON.parse(lines[i]);
+                        if (env && env.message) {
+                            const candidate = JSON.parse(env.message);
+                            if (candidate && candidate.u) {
+                                latestCompact = candidate;
                                 break;
                             }
-                        } catch (err) {}
-                    }
+                        }
+                    } catch (err) {}
                 }
 
-                if (!targetBlobId) {
+                if (!latestCompact) {
                     updateCloudStatusUI('connected', 'Bulut Boş', 'Bu kodda kayıt bulunamadı. Önce MacBook\'tan "Buluta Gönder" basın.');
                     if (manualTrigger) showToast('Bu kodda henüz kayıt bulunamadı. Önce MacBook\'tan "Buluta Gönder" butonuna basın.', 'info');
                     return false;
                 }
 
-                const blobRes = await fetch(`https://jsonblob.com/api/jsonBlob/${targetBlobId}`, {
-                    method: 'GET',
-                    headers: { 'Accept': 'application/json' },
-                    cache: 'no-store'
-                });
-                if (!blobRes.ok) throw new Error('Kayıt okunamadı (' + blobRes.status + ')');
-                const parsed = await blobRes.json();
-
-                if (manualTrigger || (parsed && parsed.updatedAt > lastKnownCloudTimestamp)) {
-                    applySyncedPayload(parsed);
-                    if (manualTrigger) {
-                        closeCloudSyncModal();
-                        playNotificationSound();
-                        showToast(`Veriler başarıyla çekildi! (${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu)`, 'success');
+                if (manualTrigger || latestCompact.u > lastKnownCloudTimestamp) {
+                    const restored = restoreFromCompactSyncObj(latestCompact);
+                    if (restored) {
+                        applySyncedPayload(restored);
+                        if (manualTrigger) {
+                            closeCloudSyncModal();
+                            playNotificationSound();
+                            showToast(`Veriler başarıyla çekildi! (${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu)`, 'success');
+                        }
                     }
                 }
                 updateCloudStatusUI('connected', 'Bulut Güncel', `Eşitlendi (${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu)`);
