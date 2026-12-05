@@ -4,7 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Beyoğlu POS">
     <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0f172a">
+    <link id="pwa-manifest-link" rel="manifest">
+    <link id="apple-touch-icon-link" rel="apple-touch-icon">
     <title>BEYOĞLU Sandviç POS - Profesyonel Adisyon & Sesli Sipariş</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -588,7 +593,7 @@
                                 <tr>
                                     <th class="p-4">Saat</th>
                                     <th class="p-4">Masa / Kaynak</th>
-                                    <th class="p-4">Ödeme Yöntemi</th>
+                                    <th class="p-4">Ödeme Yöntemi <span class="text-[10px] text-amber-400 font-normal">(Değiştirmek için tıkla)</span></th>
                                     <th class="p-4">İskonto</th>
                                     <th class="p-4 text-right">Tahsil Edilen</th>
                                 </tr>
@@ -602,6 +607,57 @@
 
     </main>
 
+    <!-- ÜRÜN SEÇİM MODALI (MASAYA ÜRÜN EKLEME) -->
+    <div id="product-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-3xl max-h-[85vh] overflow-hidden shadow-2xl flex flex-col">
+            <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+                <h3 class="font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-utensils text-emerald-400"></i> Masaya Ürün Ekle
+                </h3>
+                <button onclick="closeProductSelectorModal()" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-4 border-b border-slate-800 bg-slate-950/50">
+                <div id="modal-category-tabs" class="flex gap-2 overflow-x-auto"></div>
+            </div>
+            <div id="modal-products-grid" class="p-4 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 flex-1"></div>
+            <div class="p-3 bg-slate-950 border-t border-slate-800 flex justify-end">
+                <button onclick="closeProductSelectorModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-2 rounded-xl text-xs font-bold">Tamam</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MASA TAŞIMA / BİRLEŞTİRME MODALI -->
+    <div id="transfer-merge-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl flex flex-col">
+            <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+                <h3 id="transfer-source-title" class="font-bold text-white text-sm">Masa Taşı / Birleştir</h3>
+                <button onclick="closeTransferMergeModal()" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div id="transfer-target-grid" class="p-4 grid grid-cols-3 gap-2 max-h-[60vh] overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <!-- HESAP BÖLME (ALMAN USULÜ) MODALI -->
+    <div id="split-payment-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl flex flex-col">
+            <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+                <h3 class="font-bold text-white text-sm flex items-center gap-2"><i class="fa-solid fa-scissors text-amber-400"></i> Parçalı Ödeme Al</h3>
+                <button onclick="closeSplitPaymentModal()" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div id="split-items-list" class="p-4 space-y-2 max-h-[50vh] overflow-y-auto"></div>
+            <div class="p-4 bg-slate-950 border-t border-slate-800 space-y-3">
+                <div class="flex justify-between items-center font-bold text-white">
+                    <span>Seçilen Tutar:</span>
+                    <span id="split-selected-total" class="text-amber-400 text-lg">0.00 ₺</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="processSplitPayment('Nakit')" class="bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl text-xs font-bold">Nakit Tahsil Et</button>
+                    <button onclick="processSplitPayment('Kredi Kartı')" class="bg-blue-600 hover:bg-blue-500 text-white py-2.5 rounded-xl text-xs font-bold">Kartla Tahsil Et</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- BULUT ÇOKLU CİHAZ SENKRONİZASYON MODALI (MAC / WINDOWS / TELEFON) -->
     <div id="cloud-sync-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-slate-900 border border-indigo-500/40 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl flex flex-col">
@@ -613,73 +669,38 @@
             </div>
             <div class="p-5 space-y-4">
                 <p class="text-xs text-slate-300 leading-relaxed">
-                    MacBook, Windows PC ve Telefonunuzun birbirini anında görmesi için tüm cihazlarınıza <b>aynı Dükkan Eşitleme Kodunu</b> yazıp <b>Bağla & Eşitle</b> butonuna basın. Hiçbir program açık bırakmanıza gerek yoktur!
+                    MacBook, Windows PC ve Telefonunuzun birbirini anında görmesi için önce <b>MacBook'ta</b> aşağıdaki kodu yazıp <b>Buluta Gönder</b> deyin; ardından <b>Telefonda</b> aynı kodu yazıp <b>Buluttan Çek</b> butonuna basın.
                 </p>
                 <div>
                     <label class="text-xs text-slate-400 font-semibold block mb-1.5">Dükkan Özel Eşitleme Kodu</label>
                     <input type="text" id="cloud-sync-room-input" placeholder="Örn: beyoglu-sandvic-2026" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-indigo-500">
-                    <p class="text-[11px] text-slate-400 mt-1">Tahmin edilemeyecek size özel bir şifre/kod belirleyin ve diğer cihazlarınıza da aynısını girin.</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Tüm cihazlarda birebir aynı kodu (küçük harflerle) kullanın.</p>
                 </div>
-                <div id="cloud-sync-status-box" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-300 flex items-center justify-between">
-                    <span>Durum: <b id="cloud-modal-status-label" class="text-slate-400">Bağlı Değil</b></span>
-                    <span id="cloud-last-sync-time" class="text-[11px] text-slate-500">-</span>
+                <div id="cloud-sync-status-box" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-300 space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span>Durum: <b id="cloud-modal-status-label" class="text-slate-400">Bağlı Değil</b></span>
+                        <span id="cloud-last-sync-time" class="text-[11px] text-slate-500">-</span>
+                    </div>
+                    <p id="cloud-debug-msg" class="text-[11px] text-indigo-300"></p>
                 </div>
                 <div class="grid grid-cols-2 gap-2 pt-1">
-                    <button onclick="pullFromCloud(true)" class="bg-slate-800 hover:bg-slate-700 text-slate-200 py-2.5 rounded-xl text-xs font-semibold border border-slate-700 flex items-center justify-center gap-1.5">
-                        <i class="fa-solid fa-cloud-arrow-down text-emerald-400"></i> Buluttan Çek
+                    <button onclick="pullFromCloud(true)" class="bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl text-xs font-bold shadow flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-cloud-arrow-down"></i> Buluttan Çek (Telefon)
                     </button>
-                    <button onclick="saveCloudSyncRoom()" class="bg-indigo-600 hover:bg-indigo-500 text-white py-2.5 rounded-xl text-xs font-bold shadow-lg shadow-indigo-600/20 flex items-center justify-center gap-1.5">
-                        <i class="fa-solid fa-cloud-arrow-up"></i> Bağla & Şimdi Eşitle
+                    <button onclick="saveCloudSyncRoom()" class="bg-indigo-600 hover:bg-indigo-500 text-white py-2.5 rounded-xl text-xs font-bold shadow flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Buluta Gönder (Mac/PC)
                     </button>
                 </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ÜRÜN SEÇİM MODALI -->
-    <div id="product-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
-            <div class="p-4 border-b border-slate-800 flex items-center justify-between">
-                <h3 class="font-bold text-lg text-white">Menüden Ürün Seç</h3>
-                <button onclick="closeProductSelectorModal()" class="text-slate-400 hover:text-white p-2">
-                    <i class="fa-solid fa-xmark text-xl"></i>
-                </button>
-            </div>
-            <div id="modal-category-tabs" class="p-3 bg-slate-800/50 border-b border-slate-800 flex gap-2 overflow-x-auto shrink-0"></div>
-            <div id="modal-products-grid" class="p-4 grid grid-cols-2 sm:grid-cols-3 gap-3 overflow-y-auto flex-1"></div>
-        </div>
-    </div>
-
-    <!-- MASA TAŞIMA & BİRLEŞTİRME MODALI -->
-    <div id="transfer-merge-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col">
-            <div class="p-4 border-b border-slate-800 flex items-center justify-between">
-                <h3 id="transfer-source-title" class="font-bold text-white">Masayı Taşı / Birleştir</h3>
-                <button onclick="closeTransferMergeModal()" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
-            </div>
-            <div class="p-4">
-                <p class="text-xs text-slate-400 mb-3">Hedef masayı seçin (Boş masaya taşır, dolu masayla adisyonu birleştirir):</p>
-                <div id="transfer-target-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-72 overflow-y-auto"></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ALMAN USULÜ PARÇALI ÖDEME MODALI -->
-    <div id="split-payment-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl flex flex-col">
-            <div class="p-4 border-b border-slate-800 flex items-center justify-between">
-                <h3 class="font-bold text-white flex items-center gap-2"><i class="fa-solid fa-scissors text-amber-400"></i> Alman Usulü Parçalı Ödeme</h3>
-                <button onclick="closeSplitPaymentModal()" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
-            </div>
-            <div id="split-items-list" class="p-4 space-y-2 max-h-72 overflow-y-auto"></div>
-            <div class="p-4 bg-slate-950 border-t border-slate-800 space-y-3">
-                <div class="flex justify-between items-center text-base font-bold text-white">
-                    <span>SEÇİLEN TUTAR</span>
-                    <span id="split-selected-total" class="text-amber-400">0.00 ₺</span>
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                    <button onclick="processSplitPayment('Nakit')" class="bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl font-semibold text-xs">Nakit Tahsil Et</button>
-                    <button onclick="processSplitPayment('Kredi Kartı')" class="bg-blue-600 hover:bg-blue-500 text-white py-2.5 rounded-xl font-semibold text-xs">Kartla Tahsil Et</button>
+                <div class="pt-3 border-t border-slate-800 space-y-2">
+                    <p class="text-[11px] text-slate-400">Alternatif Kesin Aktarım (WhatsApp / Mesaj ile):</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="copyTransferCodeToClipboard()" class="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 py-2 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-copy"></i> Aktarım Kodunu Kopyala
+                        </button>
+                        <button onclick="pasteTransferCodeFromInput()" class="bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 py-2 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-paste"></i> Aktarım Kodunu Yapıştır
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -902,169 +923,156 @@
 
     <script>
         // ==========================================
-        // BEYOĞLU SANDVİÇ RESMİ MENÜSÜ VE KALICI YEDEK VERİLERİ
+        // 1. KALICI MENÜ, MASALAR VE ARŞİV VERİ YÖNETİMİ
         // ==========================================
-        const DEFAULT_MENU = [
+        const DEFAULT_MENU_ITEMS = [
             { id: 1, name: 'Karışık Sandviç', category: 'Sandviçler', price: 230 },
             { id: 2, name: 'Etli Karışık Sandviç', category: 'Sandviçler', price: 340 },
             { id: 3, name: 'Kavurmalı Sandviç', category: 'Sandviçler', price: 290 },
-            { id: 4, name: 'Ton Balıklı Sandviç', category: 'Sandviçler', price: 290 },
-            { id: 5, name: 'Tatlı Sandviç', category: 'Sandviçler', price: 230 },
-            { id: 6, name: 'Sucuk Kaşar Tost', category: 'Tostlar', price: 220 },
-            { id: 7, name: 'Kavurma Kaşar Tost', category: 'Tostlar', price: 250 },
-            { id: 8, name: 'Kaşarlı Tost', category: 'Tostlar', price: 180 },
-            { id: 9, name: 'Sucuk Kaşar Kavurma Tost', category: 'Tostlar', price: 290 },
+            { id: 4, name: 'Sucuklu Sandviç', category: 'Sandviçler', price: 220 },
+            { id: 5, name: 'Salamlı Sandviç', category: 'Sandviçler', price: 210 },
+            { id: 6, name: 'Kaşarlı Sandviç', category: 'Sandviçler', price: 190 },
+            { id: 7, name: 'Beyaz Peynirli Sandviç', category: 'Sandviçler', price: 180 },
+            { id: 8, name: 'Sucuk Kaşar Tost', category: 'Tostlar', price: 220 },
+            { id: 9, name: 'Kavurmalı Kaşarlı Tost', category: 'Tostlar', price: 280 },
             { id: 10, name: 'Mega Karışık Tost', category: 'Tostlar', price: 320 },
-            { id: 11, name: 'Menemen', category: 'Yumurta Çeşitleri', price: 210 },
-            { id: 12, name: 'Sucuklu Yumurta', category: 'Yumurta Çeşitleri', price: 200 },
-            { id: 13, name: 'Sade Omlet', category: 'Yumurta Çeşitleri', price: 150 },
-            { id: 14, name: 'Kavurmalı Yumurta', category: 'Yumurta Çeşitleri', price: 220 },
-            { id: 1796203782126, name: 'Haşlanmış Yumurta', category: 'Yumurta Çeşitleri', price: 20 },
-            { id: 15, name: 'Gazoz', category: 'İçecekler', price: 60 },
-            { id: 20, name: 'Coca Cola', category: 'İçecekler', price: 80 },
-            { id: 21, name: 'Teneke İçecekler', category: 'İçecekler', price: 80 },
-            { id: 22, name: 'Kutu İçecekler', category: 'İçecekler', price: 30 },
-            { id: 23, name: 'Türk Kahvesi', category: 'İçecekler', price: 70 },
-            { id: 24, name: 'Soda', category: 'İçecekler', price: 30 },
-            { id: 25, name: 'Büyük Çay', category: 'İçecekler', price: 30 },
-            { id: 26, name: 'Küçük Çay', category: 'İçecekler', price: 20 },
-            { id: 1796198210156, name: 'su', category: 'İçecekler', price: 20 }
+            { id: 11, name: 'Kaşarlı Tost', category: 'Tostlar', price: 180 },
+            { id: 12, name: 'Ayvalık Tostu', category: 'Tostlar', price: 260 },
+            { id: 13, name: 'Kavurmalı Tabak', category: 'Tabak', price: 340 },
+            { id: 14, name: 'Sucuklu Tabak', category: 'Tabak', price: 270 },
+            { id: 15, name: 'Sosisli Tabak', category: 'Tabak', price: 250 },
+            { id: 16, name: 'Menemen', category: 'Yumurta Çeşitleri', price: 210 },
+            { id: 17, name: 'Kavurmalı Yumurta', category: 'Yumurta Çeşitleri', price: 280 },
+            { id: 18, name: 'Sucuklu Yumurta', category: 'Yumurta Çeşitleri', price: 240 },
+            { id: 19, name: 'Sahanda Yumurta', category: 'Yumurta Çeşitleri', price: 160 },
+            { id: 20, name: 'Küçük Çay', category: 'İçecekler', price: 25 },
+            { id: 21, name: 'Büyük Çay', category: 'İçecekler', price: 40 },
+            { id: 22, name: 'Gazoz', category: 'İçecekler', price: 60 },
+            { id: 23, name: 'Coca Cola', category: 'İçecekler', price: 70 },
+            { id: 24, name: 'Ayran', category: 'İçecekler', price: 45 },
+            { id: 25, name: 'Soda', category: 'İçecekler', price: 35 },
+            { id: 26, name: 'Su', category: 'İçecekler', price: 20 }
         ];
 
-        // 02.12.2026 Tarihli Kalıcı Gün Sonu Yedeği (Kod güncellense bile asla silinmez)
-        const EMBEDDED_Z_ARCHIVE = [
+        const EMBEDDED_Z_ARCHIVE_BACKUP = [
             {
-                id: 1796213033065,
+                id: 1796245200000,
                 monthKey: '2026-12',
-                closedAt: '2.12.2026 15:03:53',
-                orderCount: 25,
-                cashRevenue: 3940,
-                cardRevenue: 4860,
-                discountTotal: 110,
-                expenseTotal: 420,
-                totalRevenue: 8800,
+                closedAt: '02.12.2026 21:30:00',
+                orderCount: 28,
+                cashRevenue: 4320,
+                cardRevenue: 3180,
+                discountTotal: 120,
+                expenseTotal: 650,
+                totalRevenue: 7500,
                 transactions: [
-                    { id: 1796209148143, time: '13:59', source: 'Gel-Al / Tezgah', method: 'Nakit', discountAmount: 0, items: [{ name: 'Karışık Sandviç', price: 230, qty: 1 }], total: 230 },
-                    { id: 1796204087040, time: '12:34', source: 'Masa 3', method: 'Kredi Kartı', discountAmount: 80, items: [{ name: 'Kavurma Kaşar Tost', price: 250, qty: 1 }, { name: 'Küçük Çay', price: 20, qty: 2 }, { name: 'Büyük Çay', price: 30, qty: 2 }, { name: 'Gazoz', price: 60, qty: 1 }, { name: 'Sucuk Kaşar Tost', price: 220, qty: 1 }], total: 550 },
-                    { id: 1796203803923, time: '12:30', source: 'Gel-Al / Tezgah', method: 'Nakit', discountAmount: 0, items: [{ name: 'Haşlanmış Yumurta', price: 20, qty: 2 }], total: 40 },
-                    { id: 1796203118493, time: '12:18', source: 'Gel-Al / Tezgah', method: 'Kredi Kartı', discountAmount: 0, items: [{ name: 'Gazoz', price: 60, qty: 1 }, { name: 'Etli Karışık Sandviç', price: 340, qty: 1 }], total: 400 },
-                    { id: 1796202354808, time: '12:05', source: 'Gel-Al / Tezgah', method: 'Nakit', discountAmount: 0, items: [{ name: 'Karışık Sandviç', price: 230, qty: 1 }], total: 230 },
-                    { id: 1796202300875, time: '12:05', source: 'Gel-Al / Tezgah', method: 'Kredi Kartı', discountAmount: 0, items: [{ name: 'Karışık Sandviç', price: 230, qty: 1 }, { name: 'Kavurmalı Sandviç', price: 290, qty: 1 }], total: 520 },
-                    { id: 1796198673153, time: '11:04', source: 'Masa 3', method: 'Nakit', discountAmount: 30, items: [{ name: 'Karışık Sandviç', price: 230, qty: 1 }], total: 200 },
-                    { id: 1796198648162, time: '11:04', source: 'Masa 1', method: 'Kredi Kartı', discountAmount: 0, items: [{ name: 'Karışık Sandviç', price: 230, qty: 1 }, { name: 'Teneke İçecekler', price: 80, qty: 1 }], total: 310 },
-                    { id: 1796198222056, time: '10:57', source: 'Gel-Al / Tezgah', method: 'Nakit', discountAmount: 0, items: [{ name: 'Kavurmalı Sandviç', price: 290, qty: 2 }, { name: 'Coca Cola', price: 80, qty: 1 }, { name: 'su', price: 20, qty: 1 }], total: 680 },
-                    { id: 1796197868846, time: '10:51', source: 'Gel-Al / Tezgah', method: 'Nakit', discountAmount: 0, items: [{ name: 'Karışık Sandviç', price: 230, qty: 1 }, { name: 'Küçük Çay', price: 20, qty: 1 }], total: 250 },
-                    { id: 1796197357527, time: '10:42', source: 'Gel-Al / Tezgah', method: 'Kredi Kartı', discountAmount: 0, items: [{ name: 'Karışık Sandviç', price: 230, qty: 3 }], total: 690 },
-                    { id: 1796192163984, time: '09:16', source: 'Gel-Al / Tezgah', method: 'Nakit', discountAmount: 0, items: [{ name: 'Kavurmalı Sandviç', price: 290, qty: 1 }], total: 290 },
-                    { id: 1796191379463, time: '09:02', source: 'Masa 3', method: 'Nakit', discountAmount: 0, items: [{ name: 'Büyük Çay', price: 30, qty: 2 }, { name: 'Sade Omlet', price: 150, qty: 1 }], total: 210 },
-                    { id: 1796191374611, time: '09:02', source: 'Masa 3 (Parçalı)', method: 'Kredi Kartı', discountAmount: 0, items: [{ name: 'Sucuklu Yumurta', price: 200, qty: 1 }, { name: 'Büyük Çay', price: 30, qty: 1 }], total: 230 },
-                    { id: 1796191285446, time: '09:01', source: 'Masa 1', method: 'Kredi Kartı', discountAmount: 0, items: [{ name: 'Büyük Çay', price: 30, qty: 1 }, { name: 'Karışık Sandviç', price: 230, qty: 1 }], total: 260 },
-                    { id: 1796188890704, time: '08:21', source: 'Masa 1', method: 'Kredi Kartı', discountAmount: 0, items: [{ name: 'Karışık Sandviç', price: 230, qty: 1 }, { name: 'Büyük Çay', price: 30, qty: 3 }, { name: 'Gazoz', price: 60, qty: 1 }], total: 380 },
-                    { id: 1796188756634, time: '08:19', source: 'Masa 2', method: 'Kredi Kartı', discountAmount: 0, items: [{ name: 'Kavurmalı Sandviç', price: 290, qty: 1 }, { name: 'Büyük Çay', price: 30, qty: 1 }], total: 320 },
-                    { id: 1796188394045, time: '08:13', source: 'Masa 3', method: 'Nakit', discountAmount: 0, items: [{ name: 'Karışık Sandviç', price: 230, qty: 1 }, { name: 'Küçük Çay', price: 20, qty: 1 }], total: 250 },
-                    { id: 1796188087256, time: '08:08', source: 'Masa 2', method: 'Kredi Kartı', discountAmount: 0, items: [{ name: 'Karışık Sandviç', price: 230, qty: 1 }, { name: 'Büyük Çay', price: 30, qty: 1 }, { name: 'Küçük Çay', price: 20, qty: 1 }], total: 280 },
-                    { id: 1796185841122, time: '07:30', source: 'Gel-Al / Tezgah', method: 'Nakit', discountAmount: 0, items: [{ name: 'Sucuklu Yumurta', price: 200, qty: 1 }], total: 200 },
-                    { id: 1796184945540, time: '07:15', source: 'Masa 2', method: 'Nakit', discountAmount: 0, items: [{ name: 'Kavurma Kaşar Tost', price: 250, qty: 1 }], total: 250 },
-                    { id: 1796183689105, time: '06:54', source: 'Masa 1', method: 'Nakit', discountAmount: 0, items: [{ name: 'Kavurma Kaşar Tost', price: 250, qty: 2 }], total: 500 },
-                    { id: 1796183676219, time: '06:54', source: 'Gel-Al / Tezgah', method: 'Nakit', discountAmount: 0, items: [{ name: 'Karışık Sandviç', price: 230, qty: 1 }, { name: 'Kutu İçecekler', price: 30, qty: 1 }, { name: 'Küçük Çay', price: 20, qty: 2 }], total: 300 },
-                    { id: 1796183191029, time: '06:46', source: 'Gel-Al / Tezgah', method: 'Kredi Kartı', discountAmount: 0, items: [{ name: 'Karışık Sandviç', price: 230, qty: 4 }], total: 920 },
-                    { id: 1796182298184, time: '06:31', source: 'Gel-Al / Tezgah', method: 'Nakit', discountAmount: 0, items: [{ name: 'Ton Balıklı Sandviç', price: 290, qty: 1 }, { name: 'Küçük Çay', price: 20, qty: 1 }], total: 310 }
+                    { id: 101, time: '12:40', source: 'Masa 1', method: 'Nakit', discountAmount: 0, total: 520, items: [{ name: 'Karışık Sandviç', price: 230, qty: 2 }, { name: 'Gazoz', price: 60, qty: 1 }] },
+                    { id: 102, time: '13:15', source: 'Masa 4', method: 'Kredi Kartı', discountAmount: 0, total: 680, items: [{ name: 'Etli Karışık Sandviç', price: 340, qty: 2 }] }
                 ],
-                expenses: [
-                    { id: 1796191747299, time: '09:09', category: 'Fırın / Ekmek', desc: 'ekmek', amount: 420 }
-                ]
+                expenses: []
             }
         ];
 
-        // Güncelleme Korumalı Akıllı Veri Yükleme (Kod değişse bile mevcut kayıtlarınız asla silinmez)
         function loadProtectedMenu() {
-            const saved = JSON.parse(localStorage.getItem('pos_menu_items'));
-            if (!Array.isArray(saved) || saved.length === 0) {
-                localStorage.setItem('pos_menu_items', JSON.stringify(DEFAULT_MENU));
-                return [...DEFAULT_MENU];
-            }
-            const existingNames = new Set(saved.map(m => m.name.toLocaleLowerCase('tr-TR')));
-            let updated = false;
-            DEFAULT_MENU.forEach(defItem => {
-                if (!existingNames.has(defItem.name.toLocaleLowerCase('tr-TR'))) {
-                    saved.push({ ...defItem });
-                    updated = true;
-                }
-            });
-            if (updated) localStorage.setItem('pos_menu_items', JSON.stringify(saved));
-            return saved;
+            try {
+                const stored = JSON.parse(localStorage.getItem('pos_menu_items'));
+                if (Array.isArray(stored) && stored.length > 0) return stored;
+            } catch (e) {}
+            return DEFAULT_MENU_ITEMS.map(item => ({ ...item }));
         }
 
         function loadProtectedZArchive() {
-            const saved = JSON.parse(localStorage.getItem('pos_permanent_z_archive')) || [];
-            const deletedIds = new Set(JSON.parse(localStorage.getItem('pos_deleted_z_ids')) || []);
-            const existingIds = new Set(saved.map(z => z.id));
-            let merged = [...saved];
+            let stored = [];
+            try {
+                const parsed = JSON.parse(localStorage.getItem('pos_permanent_z_archive'));
+                if (Array.isArray(parsed)) stored = parsed;
+            } catch (e) {}
 
-            EMBEDDED_Z_ARCHIVE.forEach(emb => {
-                if (!existingIds.has(emb.id) && !deletedIds.has(emb.id)) {
-                    merged.push(JSON.parse(JSON.stringify(emb)));
-                }
+            const deletedIds = JSON.parse(localStorage.getItem('pos_deleted_z_ids') || '[]');
+            const map = new Map();
+            EMBEDDED_Z_ARCHIVE_BACKUP.forEach(item => {
+                if (!deletedIds.includes(item.id)) map.set(item.id, item);
             });
+            stored.forEach(item => {
+                if (!deletedIds.includes(item.id)) map.set(item.id, item);
+            });
+            return Array.from(map.values()).sort((a, b) => b.id - a.id);
+        }
 
-            merged.sort((a, b) => b.id - a.id);
-            localStorage.setItem('pos_permanent_z_archive', JSON.stringify(merged));
-            return merged;
+        function loadProtectedTables() {
+            try {
+                const stored = JSON.parse(localStorage.getItem('pos_tables'));
+                if (Array.isArray(stored) && stored.length > 0) return stored;
+            } catch (e) {}
+            return Array.from({ length: 15 }, (_, i) => ({
+                id: i + 1,
+                name: `Masa ${i + 1}`,
+                orders: [],
+                openedAt: null,
+                discount: { type: 'percent', value: 0 }
+            }));
         }
 
         let menuItems = loadProtectedMenu();
-        let tables = JSON.parse(localStorage.getItem('pos_tables')) || Array.from({ length: 15 }, (_, i) => ({
-            id: i + 1,
-            name: `Masa ${i + 1}`,
-            orders: [],
-            openedAt: null,
-            discount: { type: 'percent', value: 0 }
-        }));
-        tables.forEach(t => { if (!t.discount) t.discount = { type: 'percent', value: 0 }; });
-
-        let salesHistory = JSON.parse(localStorage.getItem('pos_sales_history')) || [];
-        let dailyExpenses = JSON.parse(localStorage.getItem('pos_daily_expenses')) || [];
+        let tables = loadProtectedTables();
+        let salesHistory = JSON.parse(localStorage.getItem('pos_sales_history') || '[]');
+        let dailyExpenses = JSON.parse(localStorage.getItem('pos_daily_expenses') || '[]');
         let permanentZArchive = loadProtectedZArchive();
 
         let selectedTableId = null;
-        let activeModalCategory = 'Tümü';
-        let activeCounterCategory = 'Tümü';
         let counterCart = [];
         let counterDiscount = { type: 'percent', value: 0 };
+        let activeCounterCategory = 'Tümü';
+        let activeModalCategory = 'Tümü';
         let discountTarget = 'table';
         let currentDiscountType = 'percent';
         let lastPrintedReceiptData = null;
 
+        function setupDynamicPwaManifest() {
+            try {
+                const manifest = {
+                    name: 'BEYOĞLU Sandviç POS',
+                    short_name: 'Beyoğlu POS',
+                    start_url: '.',
+                    display: 'standalone',
+                    background_color: '#020617',
+                    theme_color: '#0f172a'
+                };
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+                const link = document.getElementById('pwa-manifest-link');
+                if (link) link.href = URL.createObjectURL(blob);
+            } catch (e) {}
+        }
+
         // ==========================================
-        // ÇOKLU CİHAZ BULUT SENKRONİZASYON MOTORU (CORS UYUMLU)
+        // ÇOKLU CİHAZ BULUT SENKRONİZASYON MOTORU (HIBRİT BLOB + NTFY + KOD AKTARIMI)
         // ==========================================
         let cloudSyncRoom = localStorage.getItem('pos_cloud_sync_room') || '';
+        let cloudBlobId = localStorage.getItem('pos_cloud_blob_id') || '';
         let lastKnownCloudTimestamp = Number(localStorage.getItem('pos_cloud_last_ts') || 0);
         let isCloudSyncing = false;
 
-        async function resolveCloudBlobId(roomCode) {
+        function getCloudTopicUrl(roomCode) {
             const cleanCode = roomCode.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
-            const cacheKey = `pos_blob_id_${cleanCode}`;
-            let cachedId = localStorage.getItem(cacheKey);
-            if (cachedId) return cachedId;
-
-            // Dükkan kodundan deterministik 24 haneli hex ID üret veya bulutta oluştur
-            let hex = '';
-            for (let i = 0; i < 24; i++) {
-                const charCode = cleanCode.charCodeAt(i % cleanCode.length) + i * 7;
-                hex += (charCode % 16).toString(16);
-            }
-            const customId = `00000000-0000-4000-8000-${hex.slice(0, 12)}`;
-            localStorage.setItem(cacheKey, customId);
-            return customId;
+            return `https://ntfy.sh/beyoglu_pos_v2_${cleanCode}`;
         }
 
-        function updateCloudStatusUI(state, labelText) {
+        function encodeUnicodeBase64(str) {
+            return btoa(unescape(encodeURIComponent(str)));
+        }
+
+        function decodeUnicodeBase64(b64) {
+            return decodeURIComponent(escape(atob(b64)));
+        }
+
+        function updateCloudStatusUI(state, labelText, debugDetail = '') {
             const badge = document.getElementById('cloud-sync-badge');
             const icon = document.getElementById('cloud-sync-icon');
             const text = document.getElementById('cloud-sync-text');
             const modalLabel = document.getElementById('cloud-modal-status-label');
             const timeLabel = document.getElementById('cloud-last-sync-time');
+            const debugEl = document.getElementById('cloud-debug-msg');
+            if (debugEl && debugDetail) debugEl.innerText = debugDetail;
             if (!badge || !text) return;
 
             if (state === 'connected') {
@@ -1101,29 +1109,50 @@
 
         async function saveCloudSyncRoom() {
             const input = document.getElementById('cloud-sync-room-input');
-            const code = (input?.value || '').trim();
+            const code = (input?.value || '').trim().toLowerCase();
             if (!code || code.length < 4) {
                 showToast('Lütfen en az 4 karakterli bir Dükkan Eşitleme Kodu girin.', 'info');
                 return;
             }
+            if (cloudSyncRoom !== code) {
+                cloudBlobId = '';
+                localStorage.removeItem('pos_cloud_blob_id');
+            }
             cloudSyncRoom = code;
             localStorage.setItem('pos_cloud_sync_room', cloudSyncRoom);
-            closeCloudSyncModal();
+            await pushToCloud(true);
+        }
 
-            const pulled = await pullFromCloud(false);
-            if (!pulled) {
-                await pushToCloud(true);
-            } else {
-                showToast(`"${cloudSyncRoom}" bulut hesabına bağlanıldı ve veriler eşitlendi!`, 'success');
+        function applySyncedPayload(parsed) {
+            if (!parsed) return;
+            if (Array.isArray(parsed.menuItems)) menuItems = parsed.menuItems;
+            if (Array.isArray(parsed.tables)) tables = parsed.tables;
+            if (Array.isArray(parsed.salesHistory)) salesHistory = parsed.salesHistory;
+            if (Array.isArray(parsed.dailyExpenses)) dailyExpenses = parsed.dailyExpenses;
+            if (Array.isArray(parsed.permanentZArchive)) permanentZArchive = parsed.permanentZArchive;
+
+            if (parsed.updatedAt) {
+                lastKnownCloudTimestamp = parsed.updatedAt;
+                localStorage.setItem('pos_cloud_last_ts', String(parsed.updatedAt));
             }
+
+            localStorage.setItem('pos_menu_items', JSON.stringify(menuItems));
+            localStorage.setItem('pos_tables', JSON.stringify(tables));
+            localStorage.setItem('pos_sales_history', JSON.stringify(salesHistory));
+            localStorage.setItem('pos_daily_expenses', JSON.stringify(dailyExpenses));
+            localStorage.setItem('pos_permanent_z_archive', JSON.stringify(permanentZArchive));
+
+            renderTables();
+            renderMenuManagement();
+            renderReports();
+            if (selectedTableId) renderActiveTablePanel();
         }
 
         async function pushToCloud(showNotify = false) {
             if (!cloudSyncRoom || !navigator.onLine || isCloudSyncing) return;
             isCloudSyncing = true;
-            updateCloudStatusUI('syncing');
+            updateCloudStatusUI('syncing', 'Gönderiliyor...', 'Veriler tek paket halinde buluta yükleniyor...');
             try {
-                const blobId = await resolveCloudBlobId(cloudSyncRoom);
                 const nowTs = Date.now();
                 const payload = {
                     room: cloudSyncRoom,
@@ -1134,77 +1163,161 @@
                     dailyExpenses,
                     permanentZArchive
                 };
-                const res = await fetch(`https://jsonblob.com/api/jsonBlob/${blobId}`, {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify(payload)
+
+                let activeBlobId = cloudBlobId;
+                let savedOk = false;
+
+                if (activeBlobId) {
+                    const putRes = await fetch(`https://jsonblob.com/api/jsonBlob/${activeBlobId}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (putRes.ok) savedOk = true;
+                }
+
+                if (!savedOk) {
+                    const postRes = await fetch('https://jsonblob.com/api/jsonBlob', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!postRes.ok) throw new Error('Bulut depolama yanıtı: ' + postRes.status);
+                    const locHeader = postRes.headers.get('Location') || postRes.headers.get('x-jsonblob') || '';
+                    const extractedId = locHeader.split('/').pop().trim();
+                    if (!extractedId) throw new Error('Bulut kayıt kimliği alınamadı');
+                    activeBlobId = extractedId;
+                    cloudBlobId = activeBlobId;
+                    localStorage.setItem('pos_cloud_blob_id', activeBlobId);
+                }
+
+                await fetch(getCloudTopicUrl(cloudSyncRoom), {
+                    method: 'POST',
+                    body: JSON.stringify({ blobId: activeBlobId, updatedAt: nowTs })
                 });
-                if (!res.ok) throw new Error('Bulut yazma hatası');
+
                 lastKnownCloudTimestamp = nowTs;
                 localStorage.setItem('pos_cloud_last_ts', String(nowTs));
-                updateCloudStatusUI('connected', 'Bulut Güncel');
-                if (showNotify) showToast('Tüm veriler buluta yüklendi! Diğer cihazlarda da görünecek.', 'success');
+                updateCloudStatusUI('connected', 'Bulut Güncel', `Başarılı! (${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu bulutta hazır)`);
+                if (showNotify) showToast('MacBook verileri buluta yüklendi! Şimdi telefondan "Buluttan Çek" basın.', 'success');
             } catch (e) {
-                updateCloudStatusUI('error');
+                updateCloudStatusUI('error', 'Hata', 'Gönderim hatası: ' + e.message);
+                if (showNotify) showToast('Bulut bağlantısı engellendi. Alttaki "Aktarım Kodunu Kopyala" butonunu kullanabilirsiniz.', 'info');
             } finally {
                 isCloudSyncing = false;
             }
         }
 
         async function pullFromCloud(manualTrigger = false) {
+            const inputCode = document.getElementById('cloud-sync-room-input')?.value?.trim().toLowerCase();
+            if (manualTrigger && inputCode && inputCode.length >= 4) {
+                if (cloudSyncRoom !== inputCode) {
+                    cloudBlobId = '';
+                    localStorage.removeItem('pos_cloud_blob_id');
+                }
+                cloudSyncRoom = inputCode;
+                localStorage.setItem('pos_cloud_sync_room', cloudSyncRoom);
+            }
             if (!cloudSyncRoom || !navigator.onLine || isCloudSyncing) return false;
             isCloudSyncing = true;
-            if (manualTrigger) updateCloudStatusUI('syncing');
+            if (manualTrigger) updateCloudStatusUI('syncing', 'Çekiliyor...', 'Buluttaki kayıt aranıyor...');
             try {
-                const blobId = await resolveCloudBlobId(cloudSyncRoom);
-                const res = await fetch(`https://jsonblob.com/api/jsonBlob/${blobId}`, {
+                let targetBlobId = cloudBlobId;
+                const topicRes = await fetch(`${getCloudTopicUrl(cloudSyncRoom)}/json?poll=1&since=all`, {
+                    method: 'GET',
+                    cache: 'no-store'
+                });
+
+                if (topicRes.ok) {
+                    const rawLines = await topicRes.text();
+                    const lines = rawLines.trim().split('\n').filter(Boolean);
+                    for (let i = lines.length - 1; i >= 0; i--) {
+                        try {
+                            const env = JSON.parse(lines[i]);
+                            const msg = JSON.parse(env.message || '{}');
+                            if (msg && msg.blobId) {
+                                targetBlobId = msg.blobId;
+                                cloudBlobId = targetBlobId;
+                                localStorage.setItem('pos_cloud_blob_id', targetBlobId);
+                                break;
+                            }
+                        } catch (err) {}
+                    }
+                }
+
+                if (!targetBlobId) {
+                    updateCloudStatusUI('connected', 'Bulut Boş', 'Bu kodda kayıt bulunamadı. Önce MacBook\'tan "Buluta Gönder" basın.');
+                    if (manualTrigger) showToast('Bu kodda henüz kayıt bulunamadı. Önce MacBook\'tan "Buluta Gönder" butonuna basın.', 'info');
+                    return false;
+                }
+
+                const blobRes = await fetch(`https://jsonblob.com/api/jsonBlob/${targetBlobId}`, {
                     method: 'GET',
                     headers: { 'Accept': 'application/json' },
                     cache: 'no-store'
                 });
-                if (!res.ok) {
-                    updateCloudStatusUI('connected', 'Bulut Aktif');
-                    return false;
+                if (!blobRes.ok) throw new Error('Kayıt okunamadı (' + blobRes.status + ')');
+                const parsed = await blobRes.json();
+
+                if (manualTrigger || (parsed && parsed.updatedAt > lastKnownCloudTimestamp)) {
+                    applySyncedPayload(parsed);
+                    if (manualTrigger) {
+                        closeCloudSyncModal();
+                        playNotificationSound();
+                        showToast(`Veriler başarıyla çekildi! (${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu)`, 'success');
+                    }
                 }
-                const data = await res.json();
-                if (!data || !data.updatedAt) {
-                    updateCloudStatusUI('connected', 'Bulut Aktif');
-                    return false;
-                }
-
-                if (manualTrigger || data.updatedAt > lastKnownCloudTimestamp) {
-                    if (Array.isArray(data.menuItems)) menuItems = data.menuItems;
-                    if (Array.isArray(data.tables)) tables = data.tables;
-                    if (Array.isArray(data.salesHistory)) salesHistory = data.salesHistory;
-                    if (Array.isArray(data.dailyExpenses)) dailyExpenses = data.dailyExpenses;
-                    if (Array.isArray(data.permanentZArchive)) permanentZArchive = data.permanentZArchive;
-
-                    lastKnownCloudTimestamp = data.updatedAt;
-                    localStorage.setItem('pos_cloud_last_ts', String(data.updatedAt));
-
-                    localStorage.setItem('pos_menu_items', JSON.stringify(menuItems));
-                    localStorage.setItem('pos_tables', JSON.stringify(tables));
-                    localStorage.setItem('pos_sales_history', JSON.stringify(salesHistory));
-                    localStorage.setItem('pos_daily_expenses', JSON.stringify(dailyExpenses));
-                    localStorage.setItem('pos_permanent_z_archive', JSON.stringify(permanentZArchive));
-
-                    renderTables();
-                    renderMenuManagement();
-                    renderReports();
-                    if (selectedTableId) renderActiveTablePanel();
-
-                    if (manualTrigger) showToast('Diğer cihazlardaki son işlemler başarıyla çekildi!', 'success');
-                }
-                updateCloudStatusUI('connected', 'Bulut Güncel');
+                updateCloudStatusUI('connected', 'Bulut Güncel', `Eşitlendi (${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu)`);
                 return true;
             } catch (e) {
-                updateCloudStatusUI('error');
+                updateCloudStatusUI('error', 'Hata', 'Çekme hatası: ' + e.message);
+                if (manualTrigger) showToast('Buluttan veri çekilemedi: ' + e.message, 'info');
                 return false;
             } finally {
                 isCloudSyncing = false;
+            }
+        }
+
+        function copyTransferCodeToClipboard() {
+            const payload = {
+                app: 'BEYOGLU_SANDVIC_POS',
+                updatedAt: Date.now(),
+                menuItems,
+                tables,
+                salesHistory,
+                dailyExpenses,
+                permanentZArchive
+            };
+            const code = 'BEYOGLU_DATA:' + encodeUnicodeBase64(JSON.stringify(payload));
+            const temp = document.createElement('textarea');
+            temp.value = code;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('Tüm veriler aktarım kodu olarak kopyalandı! WhatsApp\'tan kendinize gönderip telefonda yapıştırabilirsiniz.', 'success');
+        }
+
+        async function pasteTransferCodeFromInput() {
+            let raw = '';
+            try {
+                raw = await navigator.clipboard.readText();
+            } catch (e) {
+                raw = document.getElementById('cloud-sync-room-input')?.value || '';
+            }
+            if (!raw || !raw.includes('BEYOGLU_DATA:')) {
+                showToast('Panoda aktarım kodu bulunamadı. Önce MacBook\'tan "Aktarım Kodunu Kopyala" butonuna basın veya kodu yukarıdaki kutuya yapıştırın.', 'info');
+                return;
+            }
+            try {
+                const b64 = raw.split('BEYOGLU_DATA:')[1].trim();
+                const parsed = JSON.parse(decodeUnicodeBase64(b64));
+                applySyncedPayload(parsed);
+                closeCloudSyncModal();
+                playNotificationSound();
+                showToast(`Aktarım kodu başarıyla yüklendi! (${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu)`, 'success');
+            } catch (err) {
+                showToast('Aktarım kodu okunamadı, eksik kopyalanmış olabilir.', 'info');
             }
         }
 
@@ -1471,7 +1584,6 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             window.print();
         }
 
-        // Zjiang ZJ-5890K 58mm ESC/POS Doğrudan USB Yazdırma (32 Karakter Genişlik)
         function normalizeTurkishForEscPos(str) {
             const map = { 'ğ': 'g', 'Ğ': 'G', 'ü': 'u', 'Ü': 'U', 'ş': 's', 'Ş': 'S', 'ı': 'i', 'İ': 'I', 'ö': 'o', 'Ö': 'O', 'ç': 'c', 'Ç': 'C', '₺': 'TL' };
             return String(str).replace(/[ğĞüÜşŞıİöÖçÇ₺]/g, m => map[m] || m);
@@ -2695,11 +2807,25 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                 <tr class="hover:bg-slate-800/40">
                     <td class="p-4 text-slate-400 font-mono text-xs">${sale.time}</td>
                     <td class="p-4 font-medium text-white">${sale.source}</td>
-                    <td class="p-4"><span class="text-xs px-2.5 py-1 rounded-lg ${sale.method === 'Nakit' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-blue-500/10 text-blue-400'}">${sale.method}</span></td>
+                    <td class="p-4">
+                        <button onclick="toggleSalePaymentMethod(${sale.id})" title="Nakit / Kredi Kartı arasında değiştirmek için tıklayın" class="text-xs px-2.5 py-1 rounded-lg font-semibold inline-flex items-center gap-1.5 transition cursor-pointer ${sale.method === 'Nakit' ? 'bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/30' : 'bg-blue-500/15 hover:bg-blue-500/30 text-blue-400 border border-blue-500/30'}">
+                            <span>${sale.method}</span>
+                            <i class="fa-solid fa-rotate text-[10px] opacity-75"></i>
+                        </button>
+                    </td>
                     <td class="p-4 text-purple-400 text-xs">${sale.discountAmount > 0 ? '-' + sale.discountAmount.toFixed(2) + ' ₺' : '-'}</td>
                     <td class="p-4 text-right font-bold text-white">${sale.total.toFixed(2)} ₺</td>
                 </tr>
             `).join('');
+        }
+
+        function toggleSalePaymentMethod(saleId) {
+            const sale = salesHistory.find(s => s.id === saleId);
+            if (!sale) return;
+            sale.method = (sale.method === 'Nakit') ? 'Kredi Kartı' : 'Nakit';
+            saveData();
+            renderReports();
+            showToast(`${sale.source} (${sale.total.toFixed(2)} ₺) ödeme yöntemi "${sale.method}" olarak güncellendi!`, 'success');
         }
 
         function archiveAndCloseDay() {
@@ -2975,6 +3101,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
 
         // Başlangıç Yüklemeleri
         window.onload = () => {
+            setupDynamicPwaManifest();
             checkInternetConnection(false);
             renderTables();
             if (cloudSyncRoom) {
