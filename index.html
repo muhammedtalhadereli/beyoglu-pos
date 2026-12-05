@@ -108,11 +108,6 @@
 
         <!-- Canlı Durum & Hızlı İşlem Butonları -->
         <div class="flex items-center gap-2">
-            <!-- Manuel / Otomatik Güncelleme Kontrol Butonu -->
-            <button onclick="checkForAppUpdates(true)" id="btn-app-update" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 transition" title="Yeni güncelleme kontrol et ve sayfayı yenile">
-                <i class="fa-solid fa-arrows-rotate text-emerald-400"></i> <span class="hidden sm:inline">Güncelle</span>
-            </button>
-
             <!-- Bulut Çoklu Cihaz Senkronizasyon Durumu -->
             <button onclick="openCloudSyncModal()" id="cloud-sync-badge" class="bg-indigo-600/20 hover:bg-indigo-600/40 border border-indigo-500/40 text-indigo-200 text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 transition" title="Mac, Windows ve Telefon arası canlı eşitleme ayarları">
                 <i id="cloud-sync-icon" class="fa-solid fa-cloud-arrow-up text-indigo-400"></i>
@@ -139,6 +134,20 @@
 
     <!-- BİLDİRİM TOAST ALANI -->
     <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ÖZEL GÜN, BAYRAM, CUMA, RAMAZAN & DOĞUM GÜNÜ KUTLAMA BANDI (SADECE GÜNÜ GELDİĞİNDE OTOMATİK AÇILIR) -->
+    <div id="special-day-banner" class="hidden px-4 py-2.5 border-b border-slate-800 bg-slate-900/70 transition-all shrink-0">
+        <div class="max-w-7xl mx-auto flex items-center gap-3">
+            <div id="special-day-icon" class="w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0 shadow bg-slate-800 text-emerald-400">📅</div>
+            <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span id="special-day-badge" class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">Özel Gün</span>
+                    <h3 id="special-day-title" class="font-bold text-xs sm:text-sm text-white truncate"></h3>
+                </div>
+                <p id="special-day-message" class="text-xs text-slate-200 mt-0.5 leading-snug"></p>
+            </div>
+        </div>
+    </div>
 
     <!-- ANA İÇERİK ALANI -->
     <main class="flex-1 overflow-hidden relative">
@@ -936,7 +945,7 @@
         // ==========================================
         // 0. CANLI TARİH & SAAT VE OTOMATİK GÜNCELLEME YENİLEYİCİ
         // ==========================================
-        const APP_VERSION_TAG = '2026.12.05.2';
+        const APP_VERSION_TAG = '2026.12.05.4';
         let initialPageFingerprint = null;
         let isAutoReloadScheduled = false;
 
@@ -967,11 +976,204 @@
             }
         }
 
-        async function checkForAppUpdates(manualTrigger = false) {
-            if (window.location.protocol === 'file:' || window.location.protocol === 'content:') {
-                if (manualTrigger) window.location.reload();
+        // ==========================================
+        // ÖZEL GÜNLER, BAYRAMLAR, CUMA, RAMAZAN & DOĞUM GÜNLERİ MOTORU
+        // ==========================================
+        const FRIDAY_QUOTES = [
+            '“Ey iman edenler! Cuma günü namaz için çağrı yapıldığı zaman, hemen Allah’ı anmaya koşun ve alışverişi bırakın.” (Cuma Suresi, 9) — Hayırlı, bereketli Cumalar dileriz.',
+            'Hz. Peygamber (s.a.v.) buyurdu: “Üzerine güneş doğan en hayırlı gün Cuma günüdür.” — İşleriniz bereketli, Cumanız mübarek olsun.',
+            '“Şüphesiz Allah, adaleti, iyilik yapmayı, yakınlara yardım etmeyi emreder.” (Nahl Suresi, 90) — Gönlünüz huzurlu, kazancınız helal ve bereketli olsun. Hayırlı Cumalar.',
+            'Hz. Peygamber (s.a.v.) buyurdu: “Cuma gününde bir saat vardır ki, Müslüman bir kul o saate denk getirip Allah’tan hayırlı bir şey dilerse, Allah ona dilediğini mutlaka verir.” — Hayırlı Cumalar.'
+        ];
+
+        const RAMADAN_DAILY_VERSES = [
+            '“Ey iman edenler! Oruç sizden öncekilere farz kılındığı gibi size de farz kılındı. Umulur ki korunursunuz.” (Bakara Suresi, 183) — Hayırlı Ramazanlar.',
+            '“Ramazan ayı, insanlara yol gösterici, doğrunun ve doğruyu eğriden ayırmanın açık delilleri olarak Kur’an’ın indirildiği aydır.” (Bakara Suresi, 185)',
+            '“Kullarım sana beni sorduğunda (söyle onlara): Ben çok yakınım. Bana dua ettiği vakit dua edenin dileğine karşılık veririm.” (Bakara Suresi, 186)',
+            '“Şüphesiz güçlükle beraber bir kolaylık vardır. Gerçekten, güçlükle beraber bir kolaylık vardır.” (İnşirah Suresi, 5-6) — Bereketli Ramazanlar.',
+            '“Sabır ve namaz ile Allah’tan yardım isteyin. Şüphesiz o (sabır ve namaz), Allah’a saygıdan kalbi ürperenler dışında herkese zor ve ağır gelir.” (Bakara Suresi, 45)',
+            '“Rabbimiz! Bize dünyada da iyilik ver, ahirette de iyilik ver ve bizi ateş azabından koru.” (Bakara Suresi, 201) — Hayırlı İftarlar ve Bereketli Günler.',
+            '“Kim Allah’a güvenirse O, ona yeter. Şüphesiz Allah, emrini yerine getirendir.” (Talak Suresi, 3) — Ramazan-ı Şerifiniz Mübarek Olsun.'
+        ];
+
+        const RELIGIOUS_CALENDAR = {
+            '2026-01-15': { type: 'kandil', title: 'Miraç Kandiliniz Mübarek Olsun', msg: 'Bu mübarek gecenin gönüllerimize huzur, işlerimize bereket getirmesini dileriz. Kandiliniz mübarek olsun.' },
+            '2026-02-02': { type: 'kandil', title: 'Berat Kandiliniz Mübarek Olsun', msg: 'Rahmet ve mağfiret gecesi Berat Kandilinin tüm İslam alemine hayırlar getirmesini dileriz.' },
+            '2026-03-16': { type: 'kandil', title: 'Kadir Geceniz Mübarek Olsun', msg: 'Bin aydan daha hayırlı olan Kadir Geceniz mübarek olsun. Dualarınız kabul, sofralarınız bereketli olsun.' },
+            '2026-03-20': { type: 'dini', title: 'Ramazan Bayramınız Mübarek Olsun (1. Gün)', msg: 'Sevdiklerinizle birlikte sağlık, huzur ve mutluluk dolu nice güzel bayramlar dileriz. İyi Bayramlar!' },
+            '2026-03-21': { type: 'dini', title: 'Ramazan Bayramınız Mübarek Olsun (2. Gün)', msg: 'Bayramın neşesi ve bereketi üzerinize olsun. BEYOĞLU Sandviç ailesi olarak iyi bayramlar dileriz.' },
+            '2026-03-22': { type: 'dini', title: 'Ramazan Bayramınız Mübarek Olsun (3. Gün)', msg: 'Mutlu, huzurlu ve bereketli bir bayram geçirmenizi dileriz.' },
+            '2026-05-27': { type: 'dini', title: 'Kurban Bayramınız Mübarek Olsun (1. Gün)', msg: 'Paylaşmanın ve kardeşliğin bayramı Kurban Bayramınız mübarek olsun. Hayırlı ve bereketli bayramlar dileriz.' },
+            '2026-05-28': { type: 'dini', title: 'Kurban Bayramınız Mübarek Olsun (2. Gün)', msg: 'Sevdiklerinizle sağlık ve huzur dolu nice bayramlara. İyi Bayramlar!' },
+            '2026-05-29': { type: 'dini', title: 'Kurban Bayramınız Mübarek Olsun (3. Gün)', msg: 'Bayramınız mübarek, kazancınız ve sofranız bereketli olsun.' },
+            '2026-05-30': { type: 'dini', title: 'Kurban Bayramınız Mübarek Olsun (4. Gün)', msg: 'BEYOĞLU Sandviç olarak tüm misafirlerimize iyi bayramlar dileriz.' },
+            '2026-08-24': { type: 'kandil', title: 'Mevlid Kandiliniz Mübarek Olsun', msg: 'Alemlere rahmet olarak gönderilen Peygamber Efendimiz Hz. Muhammed’in (s.a.v.) dünyayı teşrif ettiği Mevlid Kandiliniz mübarek olsun.' },
+            '2026-12-10': { type: 'kandil', title: 'Regaip Kandiliniz Mübarek Olsun', msg: 'Üç ayların müjdecisi Regaip Kandiliniz mübarek olsun. Hayırlı ve bereketli günler dileriz.' },
+            '2026-12-30': { type: 'kandil', title: 'Miraç Kandiliniz Mübarek Olsun', msg: 'Miraç Kandilinizin hayırlara, huzura ve berekete vesile olmasını dileriz.' },
+            '2027-01-21': { type: 'kandil', title: 'Berat Kandiliniz Mübarek Olsun', msg: 'Berat Kandiliniz mübarek, dualarınız kabul olsun.' },
+            '2027-03-05': { type: 'kandil', title: 'Kadir Geceniz Mübarek Olsun', msg: 'Bin aydan hayırlı Kadir Geceniz mübarek olsun.' },
+            '2027-03-09': { type: 'dini', title: 'Ramazan Bayramınız Mübarek Olsun', msg: 'Sağlık, huzur ve mutluluk dolu nice bayramlar dileriz.' },
+            '2027-03-10': { type: 'dini', title: 'Ramazan Bayramınız Mübarek Olsun', msg: 'İyi Bayramlar dileriz!' },
+            '2027-03-11': { type: 'dini', title: 'Ramazan Bayramınız Mübarek Olsun', msg: 'İyi Bayramlar dileriz!' },
+            '2027-05-16': { type: 'dini', title: 'Kurban Bayramınız Mübarek Olsun', msg: 'Kurban Bayramınız mübarek, sofranız bereketli olsun.' },
+            '2027-05-17': { type: 'dini', title: 'Kurban Bayramınız Mübarek Olsun', msg: 'İyi Bayramlar dileriz!' },
+            '2027-05-18': { type: 'dini', title: 'Kurban Bayramınız Mübarek Olsun', msg: 'İyi Bayramlar dileriz!' },
+            '2027-05-19': { type: 'dini', title: 'Kurban Bayramınız Mübarek Olsun', msg: 'İyi Bayramlar dileriz!' },
+            '2027-08-14': { type: 'kandil', title: 'Mevlid Kandiliniz Mübarek Olsun', msg: 'Mevlid Kandiliniz mübarek olsun.' },
+            '2027-11-30': { type: 'kandil', title: 'Regaip Kandiliniz Mübarek Olsun', msg: 'Regaip Kandiliniz mübarek olsun.' }
+        };
+
+        const RAMADAN_RANGES = [
+            { start: '2026-02-19', end: '2026-03-19' },
+            { start: '2027-02-08', end: '2027-03-08' },
+            { start: '2028-01-28', end: '2028-02-26' }
+        ];
+
+        const NATIONAL_HOLIDAYS = {
+            '01-01': { title: 'Mutlu Yıllar! Yeni Yılınız Kutlu Olsun', msg: 'Yeni yılın sağlık, mutluluk ve bol bereket getirmesini dileriz.' },
+            '04-23': { title: '23 Nisan Ulusal Egemenlik ve Çocuk Bayramı Kutlu Olsun!', msg: 'Gazi Mustafa Kemal Atatürk’ün tüm dünya çocuklarına armağan ettiği 23 Nisan Ulusal Egemenlik ve Çocuk Bayramı kutlu olsun.' },
+            '05-19': { title: '19 Mayıs Atatürk’ü Anma, Gençlik ve Spor Bayramı Kutlu Olsun!', msg: '19 Mayıs Atatürk’ü Anma, Gençlik ve Spor Bayramımızı gurur ve coşkuyla kutluyoruz.' },
+            '07-15': { title: '15 Temmuz Demokrasi ve Milli Birlik Günü', msg: '15 Temmuz Demokrasi ve Milli Birlik Günü’nde tüm şehitlerimizi rahmet ve minnetle anıyoruz.' },
+            '08-30': { title: '30 Ağustos Zafer Bayramımız Kutlu Olsun!', msg: 'Büyük Zafer’in yıl dönümünde Gazi Mustafa Kemal Atatürk ve silah arkadaşlarını saygı ve minnetle anıyoruz.' },
+            '10-29': { title: '29 Ekim Cumhuriyet Bayramımız Kutlu Olsun!', msg: 'Cumhuriyetimizin ilanının yıl dönümünde 29 Ekim Cumhuriyet Bayramımız kutlu olsun! Yaşasın Cumhuriyet!' },
+            '11-10': { title: '10 Kasım Atatürk’ü Anma Günü', msg: 'Cumhuriyetimizin kurucusu Gazi Mustafa Kemal Atatürk’ü aramızdan ayrılışının yıl dönümünde saygı, sevgi ve özlemle anıyoruz.' }
+        };
+
+        function getActiveSpecialDayInfo() {
+            const now = getTurkeyDateTime();
+            const trParts = new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'Europe/Istanbul',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }).formatToParts(now);
+
+            const year = trParts.find(p => p.type === 'year').value;
+            const month = trParts.find(p => p.type === 'month').value;
+            const day = trParts.find(p => p.type === 'day').value;
+            const isoDate = `${year}-${month}-${day}`;
+            const mmdd = `${month}-${day}`;
+            const dayOfWeek = now.getDay();
+
+            if (mmdd === '01-08') {
+                return {
+                    theme: 'birthday',
+                    badge: '🎂 Doğum Günü Kutlaması',
+                    icon: '🎉',
+                    title: 'İyi ki Doğdun Nadir Dereli! Mutlu Yıllar!',
+                    message: 'BEYOĞLU Sandviç ailesi olarak Nadir Dereli’nin doğum gününü en içten dileklerimizle kutlar; sağlıklı, huzurlu ve başarı dolu nice güzel yaşlar dileriz!'
+                };
+            }
+            if (mmdd === '07-04') {
+                return {
+                    theme: 'birthday',
+                    badge: '🎂 Doğum Günü Kutlaması',
+                    icon: '💐',
+                    title: 'İyi ki Doğdun Hediye Dereli! Mutlu Yıllar!',
+                    message: 'BEYOĞLU Sandviç ailesi olarak Hediye Dereli’nin doğum gününü en içten dileklerimizle kutlar; sağlık, mutluluk ve güzelliklerle dolu nice yıllar dileriz!'
+                };
+            }
+
+            if (NATIONAL_HOLIDAYS[mmdd]) {
+                return {
+                    theme: 'national',
+                    badge: '🇹🇷 Milli Bayram / Özel Gün',
+                    icon: '🇹🇷',
+                    title: NATIONAL_HOLIDAYS[mmdd].title,
+                    message: NATIONAL_HOLIDAYS[mmdd].msg
+                };
+            }
+
+            if (RELIGIOUS_CALENDAR[isoDate]) {
+                const rel = RELIGIOUS_CALENDAR[isoDate];
+                return {
+                    theme: 'religious',
+                    badge: rel.type === 'kandil' ? '✨ Mübarek Kandil Gecesi' : '🕌 Mübarek Dini Bayram',
+                    icon: rel.type === 'kandil' ? '🕯️' : '🌙',
+                    title: rel.title,
+                    message: rel.msg
+                };
+            }
+
+            const ramadanRange = RAMADAN_RANGES.find(r => isoDate >= r.start && isoDate <= r.end);
+            if (ramadanRange) {
+                const startMs = new Date(ramadanRange.start + 'T00:00:00').getTime();
+                const curMs = new Date(isoDate + 'T00:00:00').getTime();
+                const ramadanDayIndex = Math.max(0, Math.floor((curMs - startMs) / 86400000));
+                const verse = RAMADAN_DAILY_VERSES[ramadanDayIndex % RAMADAN_DAILY_VERSES.length];
+                return {
+                    theme: 'ramadan',
+                    badge: `🌙 Ramazan-ı Şerif (${ramadanDayIndex + 1}. Gün Ayeti)`,
+                    icon: '📖',
+                    title: 'Hayırlı Ramazanlar • Günün Ayet-i Kerimesi',
+                    message: verse
+                };
+            }
+
+            if (dayOfWeek === 5) {
+                const weekNum = Math.floor(now.getTime() / (7 * 86400000));
+                const fridayQuote = FRIDAY_QUOTES[weekNum % FRIDAY_QUOTES.length];
+                return {
+                    theme: 'friday',
+                    badge: '🕌 Hayırlı Cumalar',
+                    icon: '🤲',
+                    title: 'Cumanız Mübarek Olsun • Günün Ayet / Hadis-i Şerifi',
+                    message: fridayQuote
+                };
+            }
+
+            return null;
+        }
+
+        function renderSpecialDayBanner() {
+            const banner = document.getElementById('special-day-banner');
+            if (!banner) return;
+
+            const info = getActiveSpecialDayInfo();
+            if (!info) {
+                banner.classList.add('hidden');
                 return;
             }
+
+            const themes = {
+                birthday: {
+                    wrap: 'bg-gradient-to-r from-amber-950/90 via-rose-950/80 to-slate-900 border-amber-500/40',
+                    icon: 'bg-amber-500/20 border border-amber-400/40 text-amber-300',
+                    badge: 'bg-amber-500 text-slate-950'
+                },
+                national: {
+                    wrap: 'bg-gradient-to-r from-red-950/95 via-rose-950/80 to-slate-900 border-red-500/50',
+                    icon: 'bg-red-600/30 border border-red-400/40 text-white',
+                    badge: 'bg-red-600 text-white'
+                },
+                religious: {
+                    wrap: 'bg-gradient-to-r from-emerald-950/95 via-teal-950/80 to-slate-900 border-emerald-500/40',
+                    icon: 'bg-emerald-500/20 border border-emerald-400/40 text-emerald-300',
+                    badge: 'bg-emerald-500 text-slate-950'
+                },
+                ramadan: {
+                    wrap: 'bg-gradient-to-r from-indigo-950/95 via-purple-950/80 to-slate-900 border-indigo-500/40',
+                    icon: 'bg-indigo-500/20 border border-indigo-400/40 text-indigo-300',
+                    badge: 'bg-indigo-500 text-white'
+                },
+                friday: {
+                    wrap: 'bg-gradient-to-r from-teal-950/95 via-emerald-950/80 to-slate-900 border-teal-500/40',
+                    icon: 'bg-teal-500/20 border border-teal-400/40 text-teal-300',
+                    badge: 'bg-teal-500 text-slate-950'
+                }
+            };
+
+            const t = themes[info.theme] || themes.religious;
+            banner.className = `px-4 py-2.5 border-b transition-all shrink-0 ${t.wrap}`;
+            document.getElementById('special-day-icon').className = `w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0 shadow ${t.icon}`;
+            document.getElementById('special-day-icon').innerText = info.icon;
+            document.getElementById('special-day-badge').className = `text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full ${t.badge}`;
+            document.getElementById('special-day-badge').innerText = info.badge;
+            document.getElementById('special-day-title').innerText = info.title;
+            document.getElementById('special-day-message').innerText = info.message;
+        }
+
+        async function checkForAppUpdates(manualTrigger = false) {
             if (!navigator.onLine) {
                 if (manualTrigger) showToast('İnternet bağlantısı yok, mevcut sürüm kullanılıyor.', 'info');
                 return;
@@ -1013,10 +1215,10 @@
             }
         }
 
-        // PC uyku modundan uyandığında veya sekmeye geri dönüldüğünde anında güncelleme kontrolü
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') {
                 updateLiveClock();
+                renderSpecialDayBanner();
                 checkForAppUpdates(false);
                 if (cloudSyncRoom) pullFromCloud(false);
             }
@@ -1024,6 +1226,7 @@
 
         window.addEventListener('pageshow', () => {
             updateLiveClock();
+            renderSpecialDayBanner();
             checkForAppUpdates(false);
         });
 
@@ -1064,24 +1267,7 @@
             { id: 26, name: 'Su', category: 'İçecekler', price: 20 }
         ];
 
-        const EMBEDDED_Z_ARCHIVE_BACKUP = [
-            {
-                id: 1796245200000,
-                monthKey: '2026-12',
-                closedAt: '02.12.2026 21:30:00',
-                orderCount: 28,
-                cashRevenue: 4320,
-                cardRevenue: 3180,
-                discountTotal: 120,
-                expenseTotal: 650,
-                totalRevenue: 7500,
-                transactions: [
-                    { id: 101, time: '12:40', source: 'Masa 1', method: 'Nakit', discountAmount: 0, total: 520, items: [{ name: 'Karışık Sandviç', price: 230, qty: 2 }, { name: 'Gazoz', price: 60, qty: 1 }] },
-                    { id: 102, time: '13:15', source: 'Masa 4', method: 'Kredi Kartı', discountAmount: 0, total: 680, items: [{ name: 'Etli Karışık Sandviç', price: 340, qty: 2 }] }
-                ],
-                expenses: []
-            }
-        ];
+        const EMBEDDED_Z_ARCHIVE_BACKUP = [];
 
         function loadProtectedMenu() {
             try {
@@ -1098,15 +1284,8 @@
                 if (Array.isArray(parsed)) stored = parsed;
             } catch (e) {}
 
-            const deletedIds = JSON.parse(localStorage.getItem('pos_deleted_z_ids') || '[]');
-            const map = new Map();
-            EMBEDDED_Z_ARCHIVE_BACKUP.forEach(item => {
-                if (!deletedIds.includes(item.id)) map.set(item.id, item);
-            });
-            stored.forEach(item => {
-                if (!deletedIds.includes(item.id)) map.set(item.id, item);
-            });
-            return Array.from(map.values()).sort((a, b) => b.id - a.id);
+            // Kullanıcının mevcut kayıtlarını (ayın 2. günündeki gerçek kaydı dahil) eksiksiz koru
+            return stored.filter(Boolean).sort((a, b) => b.id - a.id);
         }
 
         function loadProtectedTables() {
@@ -1155,7 +1334,7 @@
         }
 
         // ==========================================
-        // ÇOKLU CİHAZ BULUT SENKRONİZASYON MOTORU (HIBRİT BLOB + NTFY + KOD AKTARIMI)
+        // ÇOKLU CİHAZ BULUT SENKRONİZASYON MOTORU
         // ==========================================
         let cloudSyncRoom = localStorage.getItem('pos_cloud_sync_room') || '';
         let cloudBlobId = localStorage.getItem('pos_cloud_blob_id') || '';
@@ -1239,7 +1418,9 @@
             if (Array.isArray(parsed.tables)) tables = parsed.tables;
             if (Array.isArray(parsed.salesHistory)) salesHistory = parsed.salesHistory;
             if (Array.isArray(parsed.dailyExpenses)) dailyExpenses = parsed.dailyExpenses;
-            if (Array.isArray(parsed.permanentZArchive)) permanentZArchive = parsed.permanentZArchive;
+            if (Array.isArray(parsed.permanentZArchive)) {
+                permanentZArchive = parsed.permanentZArchive.filter(Boolean);
+            }
 
             if (parsed.updatedAt) {
                 lastKnownCloudTimestamp = parsed.updatedAt;
@@ -3191,8 +3372,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                     if (Array.isArray(data.salesHistory)) salesHistory = data.salesHistory;
                     if (Array.isArray(data.dailyExpenses)) dailyExpenses = data.dailyExpenses;
                     if (Array.isArray(data.permanentZArchive)) {
-                        permanentZArchive = data.permanentZArchive;
-                        localStorage.removeItem('pos_deleted_z_ids');
+                        permanentZArchive = data.permanentZArchive.filter(Boolean);
                     }
 
                     saveData();
@@ -3215,7 +3395,11 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
         window.onload = () => {
             setupDynamicPwaManifest();
             updateLiveClock();
-            setInterval(updateLiveClock, 1000);
+            renderSpecialDayBanner();
+            setInterval(() => {
+                updateLiveClock();
+            }, 1000);
+            setInterval(renderSpecialDayBanner, 60000);
 
             checkInternetConnection(false);
             checkForAppUpdates(false);
