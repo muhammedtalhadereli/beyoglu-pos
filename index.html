@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Beyoğlu POS">
@@ -74,7 +77,10 @@
             </div>
             <div>
                 <h1 class="font-bold text-lg tracking-tight text-white leading-none">BEYOĞLU <span class="text-emerald-400">Sandviç</span> <span class="text-[10px] bg-indigo-600 text-white px-1.5 py-0.5 rounded ml-1">POS</span></h1>
-                <span class="text-xs text-slate-400">Çoklu Cihaz Bulut Senkronizasyonlu Adisyon</span>
+                <div class="flex items-center gap-2 mt-1">
+                    <span class="text-xs text-slate-400">Canlı Saat:</span>
+                    <span id="live-clock-display" class="text-xs font-mono font-bold text-emerald-400 bg-slate-800/90 px-2 py-0.5 rounded border border-slate-700">--.--.---- --:--:--</span>
+                </div>
             </div>
         </div>
 
@@ -102,6 +108,11 @@
 
         <!-- Canlı Durum & Hızlı İşlem Butonları -->
         <div class="flex items-center gap-2">
+            <!-- Manuel / Otomatik Güncelleme Kontrol Butonu -->
+            <button onclick="checkForAppUpdates(true)" id="btn-app-update" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 transition" title="Yeni güncelleme kontrol et ve sayfayı yenile">
+                <i class="fa-solid fa-arrows-rotate text-emerald-400"></i> <span class="hidden sm:inline">Güncelle</span>
+            </button>
+
             <!-- Bulut Çoklu Cihaz Senkronizasyon Durumu -->
             <button onclick="openCloudSyncModal()" id="cloud-sync-badge" class="bg-indigo-600/20 hover:bg-indigo-600/40 border border-indigo-500/40 text-indigo-200 text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 transition" title="Mac, Windows ve Telefon arası canlı eşitleme ayarları">
                 <i id="cloud-sync-icon" class="fa-solid fa-cloud-arrow-up text-indigo-400"></i>
@@ -923,6 +934,105 @@
 
     <script>
         // ==========================================
+        // 0. CANLI TARİH & SAAT VE OTOMATİK GÜNCELLEME YENİLEYİCİ
+        // ==========================================
+        const APP_VERSION_TAG = '2026.12.05.2';
+        let initialPageFingerprint = null;
+        let isAutoReloadScheduled = false;
+
+        function getTurkeyDateTime() {
+            return new Date();
+        }
+
+        function formatLiveClockString(dateObj) {
+            const tarih = dateObj.toLocaleDateString('tr-TR', {
+                timeZone: 'Europe/Istanbul',
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+            const saat = dateObj.toLocaleTimeString('tr-TR', {
+                timeZone: 'Europe/Istanbul',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            return `${tarih} ${saat}`;
+        }
+
+        function updateLiveClock() {
+            const clockEl = document.getElementById('live-clock-display');
+            if (clockEl) {
+                clockEl.innerText = formatLiveClockString(getTurkeyDateTime());
+            }
+        }
+
+        async function checkForAppUpdates(manualTrigger = false) {
+            if (window.location.protocol === 'file:' || window.location.protocol === 'content:') {
+                if (manualTrigger) window.location.reload();
+                return;
+            }
+            if (!navigator.onLine) {
+                if (manualTrigger) showToast('İnternet bağlantısı yok, mevcut sürüm kullanılıyor.', 'info');
+                return;
+            }
+
+            try {
+                const url = `${window.location.pathname}?_vcheck=${Date.now()}`;
+                const res = await fetch(url, {
+                    method: 'GET',
+                    cache: 'no-store',
+                    headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' }
+                });
+                if (!res.ok) return;
+                const htmlText = await res.text();
+                const currentFingerprint = `${htmlText.length}_${htmlText.slice(0, 800)}_${htmlText.slice(-800)}`;
+
+                if (initialPageFingerprint === null) {
+                    initialPageFingerprint = currentFingerprint;
+                    if (manualTrigger) {
+                        showToast('Sistem en güncel sürümde!', 'success');
+                    }
+                    return;
+                }
+
+                if (currentFingerprint !== initialPageFingerprint && !isAutoReloadScheduled) {
+                    isAutoReloadScheduled = true;
+                    showToast('Yeni güncelleme algılandı! Kayıtlarınız korunarak sayfa yenileniyor...', 'success');
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
+                } else if (manualTrigger) {
+                    showToast('Yeni güncelleme bulunamadı, sayfa yenileniyor...', 'info');
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 600);
+                }
+            } catch (e) {
+                if (manualTrigger) window.location.reload();
+            }
+        }
+
+        // PC uyku modundan uyandığında veya sekmeye geri dönüldüğünde anında güncelleme kontrolü
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                updateLiveClock();
+                checkForAppUpdates(false);
+                if (cloudSyncRoom) pullFromCloud(false);
+            }
+        });
+
+        window.addEventListener('pageshow', () => {
+            updateLiveClock();
+            checkForAppUpdates(false);
+        });
+
+        window.addEventListener('focus', () => {
+            updateLiveClock();
+            checkForAppUpdates(false);
+        });
+
+        // ==========================================
         // 1. KALICI MENÜ, MASALAR VE ARŞİV VERİ YÖNETİMİ
         // ==========================================
         const DEFAULT_MENU_ITEMS = [
@@ -1080,7 +1190,7 @@
                 if (icon) icon.className = 'fa-solid fa-cloud-check text-emerald-400';
                 text.innerText = labelText || 'Bulut Aktif';
                 if (modalLabel) { modalLabel.innerText = `Bağlı (${cloudSyncRoom})`; modalLabel.className = 'text-emerald-400'; }
-                if (timeLabel) timeLabel.innerText = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                if (timeLabel) timeLabel.innerText = new Date().toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit', second: '2-digit' });
             } else if (state === 'syncing') {
                 if (icon) icon.className = 'fa-solid fa-arrows-rotate fa-spin text-amber-400';
                 text.innerText = 'Eşitleniyor...';
@@ -1365,6 +1475,7 @@
 
             return `
 İşletme Adı: BEYOĞLU Sandviç
+Güncel Tarih/Saat: ${formatLiveClockString(getTurkeyDateTime())}
 Menü Ürünleri: ${menuItems.map(m => `${m.name} (${m.category}: ${m.price} TL)`).join(', ')}
 Aktif Gün Satışları: Toplam ${totalRev.toFixed(2)} TL (Nakit: ${cashRev.toFixed(2)} TL, Kart: ${cardRev.toFixed(2)} TL, İşlem Sayısı: ${salesHistory.length})
 Aktif Gün İskonto: ${totalDisc.toFixed(2)} TL | Kasa Giderleri: ${totalExp.toFixed(2)} TL
@@ -1467,7 +1578,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                 return `📦 Yarın İçin Akıllı Malzeme & Hazırlık Tahmini:\n\n• **Sandviç Ekmeği & Tost Ekmeği:** Aktif gün ve ${permanentZArchive.length} arşivlenmiş gün ortalamasına göre en az 65-80 adet taze ekmek planlanmalı.\n• **Şarküteri (Kavurma, Sucuk, Kaşar):** En yüksek talep *Etli Karışık Sandviç (340 ₺)* ve *Kavurmalı Sandviç (290 ₺)* grubunda yoğunlaşıyor; kavurma porsiyonlarını önceden gramajlayıp hazırlamak mutfak hızını %30 artırır.\n• **İçecek Dolabı:** Coca Cola, Teneke İçecekler, Gazoz ve Soda stoklarını akşam kapanışta soğutucuya dizmeyi unutmayın.`;
             }
 
-            return `📊 BEYOĞLU Sandviç İşletme & Finans Analizi:\n\n• **Aktif Gün Cirosu:** ${totalRev.toFixed(2)} ₺ (${salesHistory.length} işlem)\n• **Kasa Gideri / İskonto:** ${totalExp.toFixed(2)} ₺ gider • ${totalDisc.toFixed(2)} ₺ iskonto\n• **Gün Sonu Z-Raporu Toplamı (${permanentZArchive.length} Gün):** ${archiveTotal.toFixed(2)} ₺\n• **Anlık Salon Durumu:** ${activeTablesCount} / 15 masa dolu\n• **En Çok Satan Ürünler:** ${topStr}\n\n💡 **Öneri:** Yüksek tutarlı *Etli Karışık Sandviç (340 ₺)* ve *Mega Karışık Tost (320 ₺)* siparişlerinde yanına içecek önerisi yapmak masa başı adisyon ortalamasını yukarı çeker.`;
+            return `📊 BEYOĞLU Sandviç İşletme & Finans Analizi (${formatLiveClockString(getTurkeyDateTime())}):\n\n• **Aktif Gün Cirosu:** ${totalRev.toFixed(2)} ₺ (${salesHistory.length} işlem)\n• **Kasa Gideri / İskonto:** ${totalExp.toFixed(2)} ₺ gider • ${totalDisc.toFixed(2)} ₺ iskonto\n• **Gün Sonu Z-Raporu Toplamı (${permanentZArchive.length} Gün):** ${archiveTotal.toFixed(2)} ₺\n• **Anlık Salon Durumu:** ${activeTablesCount} / 15 masa dolu\n• **En Çok Satan Ürünler:** ${topStr}\n\n💡 **Öneri:** Yüksek tutarlı *Etli Karışık Sandviç (340 ₺)* ve *Mega Karışık Tost (320 ₺)* siparişlerinde yanına içecek önerisi yapmak masa başı adisyon ortalamasını yukarı çeker.`;
         }
 
         // ==========================================
@@ -1520,7 +1631,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                 total = fin.finalTotal;
             }
 
-            const dateStr = new Date().toLocaleString('tr-TR');
+            const dateStr = formatLiveClockString(getTurkeyDateTime());
             lastPrintedReceiptData = { title, items, discountAmount, total, dateStr };
 
             const itemsHtml = items.map(i => `
@@ -1800,7 +1911,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             const { discountAmount, finalTotal } = getCounterFinancials();
             salesHistory.unshift({
                 id: Date.now(),
-                time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
+                time: getTurkeyDateTime().toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' }),
                 source: 'Gel-Al / Tezgah',
                 method: method,
                 discountAmount: discountAmount,
@@ -1959,6 +2070,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
 
         window.addEventListener('online', () => {
             checkInternetConnection(false);
+            checkForAppUpdates(false);
             if (cloudSyncRoom) pullFromCloud(false);
         });
         window.addEventListener('offline', () => checkInternetConnection(false));
@@ -2149,7 +2261,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             const { discountAmount, finalTotal } = getTableFinancials(table);
             salesHistory.unshift({
                 id: Date.now(),
-                time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
+                time: getTurkeyDateTime().toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' }),
                 source: table.name,
                 method: method,
                 discountAmount: discountAmount,
@@ -2218,7 +2330,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             if (!table || !product) return;
 
             if (!table.openedAt) {
-                table.openedAt = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+                table.openedAt = getTurkeyDateTime().toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' });
             }
 
             const existing = table.orders.find(o => o.name === product.name);
@@ -2470,7 +2582,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
 
             salesHistory.unshift({
                 id: Date.now(),
-                time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
+                time: getTurkeyDateTime().toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' }),
                 source: `${table.name} (Parçalı)`,
                 method: method,
                 discountAmount: 0,
@@ -2568,7 +2680,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                     else if (before && numWords[before]) qty = numWords[before];
 
                     if (!targetTable.openedAt) {
-                        targetTable.openedAt = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+                        targetTable.openedAt = getTurkeyDateTime().toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' });
                     }
                     const existing = targetTable.orders.find(o => o.name === item.name);
                     if (existing) existing.qty += qty;
@@ -2698,7 +2810,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             renderDailyExpensesList();
 
             const monthInput = document.getElementById('report-month-filter');
-            const now = new Date();
+            const now = getTurkeyDateTime();
             const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
             if (monthInput && !monthInput.value) {
                 monthInput.value = currentMonthKey;
@@ -2839,13 +2951,13 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             const cardRev = salesHistory.filter(i => i.method !== 'Nakit').reduce((s, i) => s + i.total, 0);
             const totalDisc = salesHistory.reduce((s, i) => s + (i.discountAmount || 0), 0);
             const totalExp = dailyExpenses.reduce((s, e) => s + e.amount, 0);
-            const now = new Date();
+            const now = getTurkeyDateTime();
             const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 
             permanentZArchive.unshift({
                 id: Date.now(),
                 monthKey: monthKey,
-                closedAt: now.toLocaleString('tr-TR'),
+                closedAt: formatLiveClockString(now),
                 orderCount: salesHistory.length,
                 cashRevenue: cashRev,
                 cardRevenue: cardRev,
@@ -2873,7 +2985,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
 
             dailyExpenses.unshift({
                 id: Date.now(),
-                time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
+                time: getTurkeyDateTime().toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' }),
                 category,
                 desc,
                 amount
@@ -3033,7 +3145,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
         function exportFullBackup() {
             const backupPayload = {
                 app: 'BEYOGLU_SANDVIC_POS',
-                exportedAt: new Date().toISOString(),
+                exportedAt: getTurkeyDateTime().toISOString(),
                 menuItems,
                 tables,
                 salesHistory,
@@ -3043,7 +3155,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            const dateStr = new Date().toISOString().slice(0, 10);
+            const dateStr = getTurkeyDateTime().toISOString().slice(0, 10);
             a.href = url;
             a.download = `Beyoglu_Sandvic_POS_Yedek_${dateStr}.json`;
             document.body.appendChild(a);
@@ -3102,7 +3214,11 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
         // Başlangıç Yüklemeleri
         window.onload = () => {
             setupDynamicPwaManifest();
+            updateLiveClock();
+            setInterval(updateLiveClock, 1000);
+
             checkInternetConnection(false);
+            checkForAppUpdates(false);
             renderTables();
             if (cloudSyncRoom) {
                 updateCloudStatusUI('connected', 'Bulut Aktif');
@@ -3114,6 +3230,9 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                 checkInternetConnection(false);
                 if (cloudSyncRoom) pullFromCloud(false);
             }, 6000);
+            setInterval(() => {
+                checkForAppUpdates(false);
+            }, 30000);
         };
     </script>
 </body>
