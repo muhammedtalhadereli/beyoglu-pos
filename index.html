@@ -339,7 +339,7 @@
                     <div class="flex items-start gap-3">
                         <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center shrink-0 text-white text-sm"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
                         <div class="bg-slate-800/80 border border-slate-700 rounded-2xl rounded-tl-none p-3.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
-                            Merhaba! Ben BEYOĞLU Sandviç Gemini yapay zeka asistanıyım. Masalarınızdaki siparişleri, günlük/aylık cironuzu, kasa giderlerinizi ve en çok satan sandviç/tost ürünlerinizi analiz edebilirim.
+                            Merhaba! Ben BEYOĞLU Sandviç Gemini yapay zeka asistanıyım. Masalarınızdaki siparişleri, günlük/aylık cironuzu, Trendyol hakedişlerinizi, kasa giderlerinizi ve en çok satan sandviç/tost ürünlerinizi analiz edebilirim.
                         </div>
                     </div>
                 </div>
@@ -472,7 +472,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h2 class="text-base sm:text-xl font-bold text-white">Kasa & Gün Sonu Yönetimi</h2>
-                        <p class="text-xs sm:text-sm text-slate-400">Gün sonu kayıtlarını düzenleyin ve aylık cironuzu takip edin.</p>
+                        <p class="text-xs sm:text-sm text-slate-400">Gün sonu kayıtlarını düzenleyin, Trendyol hakedişlerini ve aylık cironuzu takip edin.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <button onclick="exportFullBackup()" class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-2 rounded-xl text-xs font-bold shadow transition flex items-center gap-1.5">
@@ -551,12 +551,54 @@
                     </div>
                 </div>
 
+                <!-- TRENDYOL / ONLINE HAKEDİŞ (HAFTALIK YATAN PARA) TAKİBİ -->
+                <div class="bg-slate-900 rounded-2xl border border-orange-500/30 overflow-hidden">
+                    <div class="p-3.5 sm:p-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-orange-950/20">
+                        <h3 class="font-bold text-orange-400 text-xs sm:text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-motorcycle"></i> Trendyol / Online Haftalık Yatan Hakedişler
+                        </h3>
+                        <span id="online-payout-period-total" class="text-xs bg-orange-500/20 text-orange-300 px-2.5 py-1 rounded-full font-bold">0.00 ₺</span>
+                    </div>
+                    <div class="p-3.5 sm:p-4 space-y-3">
+                        <form onsubmit="addOnlinePayout(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                            <select id="payout-platform" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-orange-500">
+                                <option value="Trendyol Yemek">Trendyol Yemek</option>
+                                <option value="Getir Yemek">Getir Yemek</option>
+                                <option value="Yemeksepeti">Yemeksepeti</option>
+                                <option value="Diğer Online Hakediş">Diğer Online Hakediş</option>
+                            </select>
+                            <input type="date" id="payout-date" required class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-orange-500">
+                            <input type="text" id="payout-note" placeholder="Açıklama (Örn: 1. Hafta Hakediş)" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-orange-500">
+                            <div class="flex gap-2">
+                                <input type="number" id="payout-amount" placeholder="Yatan (₺)" step="0.01" min="1" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-orange-500">
+                                <button type="submit" class="bg-orange-600 hover:bg-orange-500 text-white font-bold rounded-xl px-4 py-2.5 text-xs sm:text-sm transition flex items-center justify-center gap-1.5 shadow shrink-0">
+                                    <i class="fa-solid fa-plus"></i> Ekle
+                                </button>
+                            </div>
+                        </form>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-slate-800/80 text-slate-400">
+                                    <tr>
+                                        <th class="p-2.5">Yatış Tarihi</th>
+                                        <th class="p-2.5">Platform</th>
+                                        <th class="p-2.5">Açıklama</th>
+                                        <th class="p-2.5 text-right">Yatan Tutar</th>
+                                        <th class="p-2.5 text-right">Sil</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="online-payouts-list" class="divide-y divide-slate-800"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- AY SONU TOPLAM CİRO KARTI -->
                 <div class="bg-gradient-to-r from-emerald-950/50 to-slate-900 p-4 sm:p-5 rounded-2xl border border-emerald-500/30 flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <span id="monthly-period-label" class="text-xs font-bold uppercase tracking-wider text-emerald-400">Ay Sonu Toplam Cirosu</span>
                         <p id="stat-monthly-revenue" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">0.00 ₺</p>
-                        <p id="stat-monthly-breakdown" class="text-[11px] sm:text-xs text-slate-400 mt-1">Nakit: 0.00 ₺ • Kart: 0.00 ₺</p>
+                        <p id="stat-monthly-breakdown" class="text-[11px] sm:text-xs text-slate-400 mt-1">Nakit: 0.00 ₺ • Kart: 0.00 ₺ • Trendyol/Online: 0.00 ₺</p>
                     </div>
                     <div class="flex items-center gap-2">
                         <input type="month" id="report-month-filter" onchange="renderReports()" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
@@ -986,7 +1028,7 @@
         // ==========================================
         // 0. CANLI TARİH & SAAT VE OTOMATİK GÜNCELLEME YENİLEYİCİ
         // ==========================================
-        const APP_VERSION_TAG = '2026.12.07.9';
+        const APP_VERSION_TAG = '2026.12.07.10';
         let initialPageFingerprint = null;
         let isAutoReloadScheduled = false;
 
@@ -1392,6 +1434,7 @@
         let salesHistory = JSON.parse(localStorage.getItem('pos_sales_history') || '[]');
         let dailyExpenses = JSON.parse(localStorage.getItem('pos_daily_expenses') || '[]');
         let permanentZArchive = loadProtectedZArchive();
+        let onlinePayouts = JSON.parse(localStorage.getItem('pos_online_payouts') || '[]');
 
         let selectedTableId = null;
         let counterCart = [];
@@ -1514,6 +1557,7 @@
             if (Array.isArray(parsed.tables)) tables = parsed.tables;
             if (Array.isArray(parsed.salesHistory)) salesHistory = parsed.salesHistory;
             if (Array.isArray(parsed.dailyExpenses)) dailyExpenses = parsed.dailyExpenses;
+            if (Array.isArray(parsed.onlinePayouts)) onlinePayouts = parsed.onlinePayouts;
             if (Array.isArray(parsed.permanentZArchive)) {
                 if (ignoreDeletedCache) {
                     localStorage.removeItem('pos_deleted_z_ids');
@@ -1533,6 +1577,7 @@
             localStorage.setItem('pos_tables', JSON.stringify(tables));
             localStorage.setItem('pos_sales_history', JSON.stringify(salesHistory));
             localStorage.setItem('pos_daily_expenses', JSON.stringify(dailyExpenses));
+            localStorage.setItem('pos_online_payouts', JSON.stringify(onlinePayouts));
             localStorage.setItem('pos_permanent_z_archive', JSON.stringify(permanentZArchive));
 
             renderTables();
@@ -1556,6 +1601,7 @@
                     (x.items || []).map(it => [it.name, it.price, it.qty])
                 ]),
                 e: dailyExpenses.slice(0, 30).map(x => [x.id, x.time, x.category, x.desc, x.amount]),
+                p: onlinePayouts.slice(0, 80).map(x => [x.id, x.date, x.monthKey, x.platform, x.note, x.amount]),
                 z: permanentZArchive.slice(0, 60).map(x => ({
                     id: x.id,
                     monthKey: x.monthKey,
@@ -1601,6 +1647,9 @@
                 dailyExpenses: Array.isArray(c.e) ? c.e.map(x => ({
                     id: x[0], time: x[1], category: x[2], desc: x[3], amount: x[4]
                 })) : dailyExpenses,
+                onlinePayouts: Array.isArray(c.p) ? c.p.map(x => ({
+                    id: x[0], date: x[1], monthKey: x[2], platform: x[3], note: x[4], amount: x[5]
+                })) : onlinePayouts,
                 permanentZArchive: Array.isArray(c.z) ? c.z : permanentZArchive
             };
         }
@@ -1754,6 +1803,7 @@
                 tables,
                 salesHistory,
                 dailyExpenses,
+                onlinePayouts,
                 permanentZArchive
             };
             const code = 'BEYOGLU_DATA:' + encodeUnicodeBase64(JSON.stringify(payload));
@@ -1807,6 +1857,7 @@
             localStorage.setItem('pos_tables', JSON.stringify(tables));
             localStorage.setItem('pos_sales_history', JSON.stringify(salesHistory));
             localStorage.setItem('pos_daily_expenses', JSON.stringify(dailyExpenses));
+            localStorage.setItem('pos_online_payouts', JSON.stringify(onlinePayouts));
             localStorage.setItem('pos_permanent_z_archive', JSON.stringify(permanentZArchive));
 
             lastKnownCloudTimestamp = Math.max(Date.now(), lastKnownCloudTimestamp + 1);
@@ -1826,6 +1877,7 @@
             const cardRev = salesHistory.filter(i => i.method !== 'Nakit').reduce((s, i) => s + i.total, 0);
             const totalDisc = salesHistory.reduce((s, i) => s + (i.discountAmount || 0), 0);
             const totalExp = dailyExpenses.reduce((s, e) => s + e.amount, 0);
+            const totalOnlinePayout = onlinePayouts.reduce((s, p) => s + Number(p.amount || 0), 0);
             const activeTables = tables.filter(t => t.orders.length > 0).map(t => `${t.name} (${t.orders.length} kalem)`);
 
             const productCounts = {};
@@ -1841,6 +1893,7 @@ Güncel Tarih/Saat: ${formatLiveClockString(getTurkeyDateTime())}
 Menü Ürünleri: ${menuItems.map(m => `${m.name} (${m.category}: ${m.price} TL)`).join(', ')}
 Aktif Gün Satışları: Toplam ${totalRev.toFixed(2)} TL (Nakit: ${cashRev.toFixed(2)} TL, Kart: ${cardRev.toFixed(2)} TL, İşlem Sayısı: ${salesHistory.length})
 Aktif Gün İskonto: ${totalDisc.toFixed(2)} TL | Kasa Giderleri: ${totalExp.toFixed(2)} TL
+Trendyol / Online Hakediş Ödemeleri Toplamı: ${totalOnlinePayout.toFixed(2)} TL (${onlinePayouts.length} kayıt)
 Dolu Masalar: ${activeTables.length > 0 ? activeTables.join(', ') : 'Yok'}
 Kayıtlı Gün Sonu Z-Raporu Sayısı: ${permanentZArchive.length} gün (Toplam Arşiv Cirosu: ${permanentZArchive.reduce((s, z) => s + (z.totalRevenue || 0), 0).toFixed(2)} TL)
 Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, v]) => `${k}: ${v} adet`).join(', ') || 'Henüz satış yok'}
@@ -1918,6 +1971,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             const totalDisc = salesHistory.reduce((s, i) => s + (i.discountAmount || 0), 0);
             const totalExp = dailyExpenses.reduce((s, e) => s + e.amount, 0);
             const archiveTotal = permanentZArchive.reduce((s, z) => s + z.totalRevenue, 0);
+            const payoutTotal = onlinePayouts.reduce((s, p) => s + Number(p.amount || 0), 0);
             const activeTablesCount = tables.filter(t => t.orders.length > 0).length;
             const qLower = query.toLowerCase();
 
@@ -1940,7 +1994,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                 return `📦 Yarın İçin Akıllı Malzeme & Hazırlık Tahmini:\n\n• **Sandviç Ekmeği & Tost Ekmeği:** Aktif gün ve ${permanentZArchive.length} arşivlenmiş gün ortalamasına göre en az 65-80 adet taze ekmek planlanmalı.\n• **Şarküteri (Kavurma, Sucuk, Kaşar):** En yüksek talep *Etli Karışık Sandviç (340 ₺)* ve *Kavurmalı Sandviç (290 ₺)* grubunda yoğunlaşıyor; kavurma porsiyonlarını önceden gramajlayıp hazırlamak mutfak hızını %30 artırır.\n• **İçecek Dolabı:** Coca Cola, Teneke İçecekler, Gazoz ve Soda stoklarını akşam kapanışta soğutucuya dizmeyi unutmayın.`;
             }
 
-            return `📊 BEYOĞLU Sandviç İşletme & Finans Analizi (${formatLiveClockString(getTurkeyDateTime())}):\n\n• **Aktif Gün Cirosu:** ${totalRev.toFixed(2)} ₺ (${salesHistory.length} işlem)\n• **Kasa Gideri / İskonto:** ${totalExp.toFixed(2)} ₺ gider • ${totalDisc.toFixed(2)} ₺ iskonto\n• **Gün Sonu Z-Raporu Toplamı (${permanentZArchive.length} Gün):** ${archiveTotal.toFixed(2)} ₺\n• **Anlık Salon Durumu:** ${activeTablesCount} / 15 masa dolu\n• **En Çok Satan Ürünler:** ${topStr}\n\n💡 **Öneri:** Yüksek tutarlı *Etli Karışık Sandviç (340 ₺)* ve *Mega Karışık Tost (320 ₺)* siparişlerinde yanına içecek önerisi yapmak masa başı adisyon ortalamasını yukarı çeker.`;
+            return `📊 BEYOĞLU Sandviç İşletme & Finans Analizi (${formatLiveClockString(getTurkeyDateTime())}):\n\n• **Aktif Gün Cirosu:** ${totalRev.toFixed(2)} ₺ (${salesHistory.length} işlem)\n• **Kasa Gideri / İskonto:** ${totalExp.toFixed(2)} ₺ gider • ${totalDisc.toFixed(2)} ₺ iskonto\n• **Gün Sonu Z-Raporu Toplamı (${permanentZArchive.length} Gün):** ${archiveTotal.toFixed(2)} ₺\n• **Trendyol / Online Hakediş Toplamı:** ${payoutTotal.toFixed(2)} ₺\n• **Anlık Salon Durumu:** ${activeTablesCount} / 15 masa dolu\n• **En Çok Satan Ürünler:** ${topStr}\n\n💡 **Öneri:** Yüksek tutarlı *Etli Karışık Sandviç (340 ₺)* ve *Mega Karışık Tost (320 ₺)* siparişlerinde yanına içecek önerisi yapmak masa başı adisyon ortalamasını yukarı çeker.`;
         }
 
         // ==========================================
@@ -2505,7 +2559,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
         }
 
         function analyzeBusinessWithAI() {
-            askAIQuick('Bugünkü satış verilerimi, masa doluluğumu, kasa giderlerimi ve gün sonu kayıtlarımı analiz et. Bana kârlılığı artıracak somut öneriler sun.');
+            askAIQuick('Bugünkü satış verilerimi, masa doluluğumu, kasa giderlerimi, Trendyol hakedişlerimi ve gün sonu kayıtlarımı analiz et. Bana kârlılığı artıracak somut öneriler sun.');
         }
 
         function handleAIChatSubmit(e) {
@@ -3201,6 +3255,83 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
         }
 
         // ==========================================
+        // TRENDYOL / ONLINE HAKEDİŞ ÖDEMELERİ YÖNETİMİ
+        // ==========================================
+        function addOnlinePayout(e) {
+            e.preventDefault();
+            const platform = document.getElementById('payout-platform').value;
+            const dateVal = document.getElementById('payout-date').value;
+            const note = document.getElementById('payout-note').value.trim() || 'Haftalık Hakediş Ödemesi';
+            const amount = parseFloat(document.getElementById('payout-amount').value);
+            if (!dateVal || isNaN(amount) || amount <= 0) return;
+
+            const monthKey = dateVal.slice(0, 7);
+            onlinePayouts.unshift({
+                id: Date.now(),
+                date: dateVal,
+                monthKey: monthKey,
+                platform: platform,
+                note: note,
+                amount: amount
+            });
+
+            saveData();
+            document.getElementById('payout-note').value = '';
+            document.getElementById('payout-amount').value = '';
+            renderReports();
+            playNotificationSound();
+            showToast(`${platform} haftalık ödemesi (${amount.toFixed(2)} ₺) kaydedildi!`, 'success');
+        }
+
+        function deleteOnlinePayout(id) {
+            onlinePayouts = onlinePayouts.filter(p => p.id !== id);
+            saveData();
+            renderReports();
+            showToast('Online hakediş kaydı silindi.', 'info');
+        }
+
+        function formatIsoDateTr(isoDate) {
+            if (!isoDate || !isoDate.includes('-')) return isoDate || '-';
+            const parts = isoDate.split('-');
+            return `${parts[2]}.${parts[1]}.${parts[0]}`;
+        }
+
+        function renderOnlinePayoutsList(selectedMonth) {
+            const tbody = document.getElementById('online-payouts-list');
+            const badge = document.getElementById('online-payout-period-total');
+            if (!tbody) return;
+
+            const filtered = onlinePayouts.filter(p => {
+                const mk = p.monthKey || (p.date ? p.date.slice(0, 7) : '');
+                return mk === selectedMonth;
+            }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+            const total = filtered.reduce((s, p) => s + Number(p.amount || 0), 0);
+            if (badge) badge.innerText = `${total.toFixed(2)} ₺`;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-500">Bu ay için kaydedilmiş Trendyol / online haftalık ödeme bulunmuyor.</td></tr>`;
+                return total;
+            }
+
+            tbody.innerHTML = filtered.map(p => `
+                <tr class="hover:bg-slate-800/40">
+                    <td class="p-2.5 font-mono text-slate-300">${formatIsoDateTr(p.date)}</td>
+                    <td class="p-2.5"><span class="bg-orange-500/15 text-orange-300 border border-orange-500/30 px-2 py-0.5 rounded font-semibold">${p.platform}</span></td>
+                    <td class="p-2.5 text-white">${p.note || '-'}</td>
+                    <td class="p-2.5 text-right font-extrabold text-orange-400">+${Number(p.amount || 0).toFixed(2)} ₺</td>
+                    <td class="p-2.5 text-right">
+                        <button onclick="deleteOnlinePayout(${p.id})" class="text-rose-400 hover:text-rose-300 p-1 rounded hover:bg-rose-500/10" title="Sil">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            return total;
+        }
+
+        // ==========================================
         // KASA, GÜN SONU & AY SONU RAPORLARI
         // ==========================================
         function renderReports() {
@@ -3223,13 +3354,20 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
 
             renderDailyExpensesList();
 
-            const monthInput = document.getElementById('report-month-filter');
             const now = getTurkeyDateTime();
+            const payoutDateInput = document.getElementById('payout-date');
+            if (payoutDateInput && !payoutDateInput.value) {
+                payoutDateInput.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            }
+
+            const monthInput = document.getElementById('report-month-filter');
             const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
             if (monthInput && !monthInput.value) {
                 monthInput.value = currentMonthKey;
             }
             const selectedMonth = monthInput ? monthInput.value : currentMonthKey;
+
+            const monthlyOnlineTotal = renderOnlinePayoutsList(selectedMonth) || 0;
 
             const filteredArchive = permanentZArchive.filter(z => {
                 if (z.monthKey) return z.monthKey === selectedMonth;
@@ -3242,7 +3380,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             let monthlyCard = filteredArchive.reduce((s, z) => s + (z.cardRevenue || 0), 0);
             let monthlyDisc = filteredArchive.reduce((s, z) => s + (z.discountTotal || 0), 0);
             let monthlyExp = filteredArchive.reduce((s, z) => s + (z.expenseTotal || 0), 0);
-            let monthlyTotal = filteredArchive.reduce((s, z) => s + (z.totalRevenue || 0), 0);
+            let monthlyTotal = filteredArchive.reduce((s, z) => s + (z.totalRevenue || 0), 0) + monthlyOnlineTotal;
 
             if (selectedMonth === currentMonthKey) {
                 monthlyCash += cashRev;
@@ -3256,7 +3394,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             const monthlyBreakEl = document.getElementById('stat-monthly-breakdown');
             const monthlyLabelEl = document.getElementById('monthly-period-label');
             if (monthlyTotalEl) monthlyTotalEl.innerText = `${monthlyTotal.toFixed(2)} ₺`;
-            if (monthlyBreakEl) monthlyBreakEl.innerText = `Nakit: ${monthlyCash.toFixed(2)} ₺ • Kart: ${monthlyCard.toFixed(2)} ₺ • Gider: ${monthlyExp.toFixed(2)} ₺`;
+            if (monthlyBreakEl) monthlyBreakEl.innerText = `Nakit: ${monthlyCash.toFixed(2)} ₺ • Kart: ${monthlyCard.toFixed(2)} ₺ • Trendyol/Online: ${monthlyOnlineTotal.toFixed(2)} ₺ • Gider: ${monthlyExp.toFixed(2)} ₺`;
             if (monthlyLabelEl) monthlyLabelEl.innerText = `${selectedMonth} Dönemi Ay Sonu Toplam Cirosu`;
 
             const archiveBadge = document.getElementById('archive-count-badge');
@@ -3570,6 +3708,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                 tables,
                 salesHistory,
                 dailyExpenses,
+                onlinePayouts,
                 permanentZArchive
             };
             const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
@@ -3610,6 +3749,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                     if (Array.isArray(data.tables)) tables = data.tables;
                     if (Array.isArray(data.salesHistory)) salesHistory = data.salesHistory;
                     if (Array.isArray(data.dailyExpenses)) dailyExpenses = data.dailyExpenses;
+                    if (Array.isArray(data.onlinePayouts)) onlinePayouts = data.onlinePayouts;
                     if (Array.isArray(data.permanentZArchive)) {
                         permanentZArchive = data.permanentZArchive.filter(Boolean);
                     }
@@ -3622,7 +3762,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                     if (selectedTableId) renderActiveTablePanel();
 
                     playNotificationSound();
-                    showToast('Tüm veriler (masalar, gün sonu kayıtları, menü) başarıyla geri yüklendi!', 'success');
+                    showToast('Tüm veriler (masalar, gün sonu kayıtları, Trendyol hakedişleri, menü) başarıyla geri yüklendi!', 'success');
                 } catch (err) {
                     showToast('Yedek dosyası okunamadı. Dosyanın bozuk olmadığından emin olun.', 'info');
                 }
