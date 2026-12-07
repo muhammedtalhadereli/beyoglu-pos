@@ -982,7 +982,7 @@
         // ==========================================
         // 0. CANLI TARİH & SAAT VE OTOMATİK GÜNCELLEME YENİLEYİCİ
         // ==========================================
-        const APP_VERSION_TAG = '2026.12.07.6';
+        const APP_VERSION_TAG = '2026.12.07.7';
         let initialPageFingerprint = null;
         let isAutoReloadScheduled = false;
 
@@ -1473,15 +1473,20 @@
             await pushToCloud(true);
         }
 
-        function applySyncedPayload(parsed) {
+        function applySyncedPayload(parsed, ignoreDeletedCache = false) {
             if (!parsed) return;
             if (Array.isArray(parsed.menuItems)) menuItems = parsed.menuItems;
             if (Array.isArray(parsed.tables)) tables = parsed.tables;
             if (Array.isArray(parsed.salesHistory)) salesHistory = parsed.salesHistory;
             if (Array.isArray(parsed.dailyExpenses)) dailyExpenses = parsed.dailyExpenses;
             if (Array.isArray(parsed.permanentZArchive)) {
-                const deletedIds = JSON.parse(localStorage.getItem('pos_deleted_z_ids') || '[]');
-                permanentZArchive = parsed.permanentZArchive.filter(z => z && !deletedIds.includes(z.id));
+                if (ignoreDeletedCache) {
+                    localStorage.removeItem('pos_deleted_z_ids');
+                    permanentZArchive = parsed.permanentZArchive.filter(Boolean);
+                } else {
+                    const deletedIds = JSON.parse(localStorage.getItem('pos_deleted_z_ids') || '[]');
+                    permanentZArchive = parsed.permanentZArchive.filter(z => z && !deletedIds.includes(z.id));
+                }
             }
 
             if (parsed.updatedAt) {
@@ -1688,7 +1693,7 @@
                 if (manualTrigger || (latestCompact.u > lastKnownCloudTimestamp && !hasUnsyncedLocalChanges)) {
                     const restored = restoreFromCompactSyncObj(latestCompact);
                     if (restored) {
-                        applySyncedPayload(restored);
+                        applySyncedPayload(restored, manualTrigger);
                         if (manualTrigger) {
                             closeCloudSyncModal();
                             playNotificationSound();
@@ -1741,7 +1746,7 @@
             try {
                 const b64 = raw.split('BEYOGLU_DATA:')[1].trim();
                 const parsed = JSON.parse(decodeUnicodeBase64(b64));
-                applySyncedPayload(parsed);
+                applySyncedPayload(parsed, true);
                 closeCloudSyncModal();
                 playNotificationSound();
                 showToast(`Aktarım kodu başarıyla yüklendi! (${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu)`, 'success');
