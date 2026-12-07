@@ -107,7 +107,7 @@
             </button>
         </nav>
 
-        <!-- Canlı Durum & Hızlı İşlem Butonları (Mobilde Kompakt İkonlu) -->
+        <!-- Canlı Durum & Hızlı İşlem Butonları -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button onclick="openCloudSyncModal()" id="cloud-sync-badge" class="bg-indigo-600/20 hover:bg-indigo-600/40 border border-indigo-500/40 text-indigo-200 text-xs font-semibold px-2.5 sm:px-3 py-2 rounded-xl flex items-center gap-1.5 transition" title="Bulut Eşitleme">
                 <i id="cloud-sync-icon" class="fa-solid fa-cloud-arrow-up text-indigo-400"></i>
@@ -981,9 +981,14 @@
         // ==========================================
         // 0. CANLI TARİH & SAAT VE OTOMATİK GÜNCELLEME YENİLEYİCİ
         // ==========================================
-        const APP_VERSION_TAG = '2026.12.06.1';
+        const APP_VERSION_TAG = '2026.12.07.2';
         let initialPageFingerprint = null;
         let isAutoReloadScheduled = false;
+
+        function forceHardReload() {
+            const baseUrl = window.location.href.split('?')[0].split('#')[0];
+            window.location.replace(`${baseUrl}?v=${Date.now()}`);
+        }
 
         function getTurkeyDateTime() {
             return new Date();
@@ -1229,7 +1234,7 @@
                 if (initialPageFingerprint === null) {
                     initialPageFingerprint = currentFingerprint;
                     if (manualTrigger) {
-                        showToast('Sistem en güncel sürümde!', 'success');
+                        forceHardReload();
                     }
                     return;
                 }
@@ -1238,16 +1243,13 @@
                     isAutoReloadScheduled = true;
                     showToast('Yeni güncelleme algılandı! Kayıtlarınız korunarak sayfa yenileniyor...', 'success');
                     setTimeout(() => {
-                        window.location.reload();
-                    }, 1500);
+                        forceHardReload();
+                    }, 1200);
                 } else if (manualTrigger) {
-                    showToast('Yeni güncelleme bulunamadı, sayfa yenileniyor...', 'info');
-                    setTimeout(() => {
-                        window.location.reload();
-                    }, 600);
+                    forceHardReload();
                 }
             } catch (e) {
-                if (manualTrigger) window.location.reload();
+                if (manualTrigger) forceHardReload();
             }
         }
 
@@ -1582,7 +1584,7 @@
             isCloudSyncing = true;
             if (manualTrigger) updateCloudStatusUI('syncing', 'Çekiliyor...', 'Buluttaki kayıt kontrol ediliyor...');
             try {
-                const topicRes = await fetch(`${getCloudTopicUrl(cloudSyncRoom)}/json?poll=1&since=all`, {
+                const topicRes = await fetch(`${getCloudTopicUrl(cloudSyncRoom)}/json?poll=1&since=24h&_t=${Date.now()}`, {
                     method: 'GET',
                     cache: 'no-store'
                 });
@@ -1612,7 +1614,7 @@
                     return false;
                 }
 
-                if (manualTrigger || latestCompact.u > lastKnownCloudTimestamp) {
+                if (manualTrigger || latestCompact.u !== lastKnownCloudTimestamp) {
                     const restored = restoreFromCompactSyncObj(latestCompact);
                     if (restored) {
                         applySyncedPayload(restored);
