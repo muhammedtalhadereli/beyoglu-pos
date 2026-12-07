@@ -3334,7 +3334,6 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             const cardRev = salesHistory.filter(i => i.method !== 'Nakit').reduce((s, i) => s + i.total, 0);
             const totalDisc = salesHistory.reduce((s, i) => s + (i.discountAmount || 0), 0);
             const totalExp = dailyExpenses.reduce((s, e) => s + e.amount, 0);
-            const netRevenue = Math.max(0, totalRev - totalExp);
             const now = getTurkeyDateTime();
             const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 
@@ -3347,7 +3346,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                 cardRevenue: cardRev,
                 discountTotal: totalDisc,
                 expenseTotal: totalExp,
-                totalRevenue: netRevenue,
+                totalRevenue: totalRev,
                 transactions: [...salesHistory],
                 expenses: [...dailyExpenses]
             });
@@ -3442,7 +3441,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             record.cardRevenue = card;
             record.discountTotal = discount;
             record.orderCount = count;
-            record.totalRevenue = Math.max(0, cash + card - (record.expenseTotal || 0));
+            record.totalRevenue = cash + card;
 
             const m = record.closedAt.match(/(\d{2})\.(\d{2})\.(\d{4})/);
             if (m) record.monthKey = `${m[3]}-${m[2]}`;
