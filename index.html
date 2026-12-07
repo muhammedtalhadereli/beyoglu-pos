@@ -580,6 +580,7 @@
                                     <th class="p-3">Nakit</th>
                                     <th class="p-3">Kart</th>
                                     <th class="p-3">İskonto</th>
+                                    <th class="p-3">Gider</th>
                                     <th class="p-3">Net Ciro</th>
                                     <th class="p-3 text-right">İşlem</th>
                                 </tr>
@@ -1464,7 +1465,8 @@
             if (Array.isArray(parsed.salesHistory)) salesHistory = parsed.salesHistory;
             if (Array.isArray(parsed.dailyExpenses)) dailyExpenses = parsed.dailyExpenses;
             if (Array.isArray(parsed.permanentZArchive)) {
-                permanentZArchive = parsed.permanentZArchive.filter(Boolean);
+                const deletedIds = JSON.parse(localStorage.getItem('pos_deleted_z_ids') || '[]');
+                permanentZArchive = parsed.permanentZArchive.filter(z => z && !deletedIds.includes(z.id));
             }
 
             if (parsed.updatedAt) {
@@ -2059,7 +2061,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                             <span class="text-[10px] text-slate-400 uppercase tracking-wider">${item.category}</span>
                             <p class="font-bold text-xs sm:text-sm text-white mt-0.5">${item.name}</p>
                         </div>
-                        <p class="text-amber-400 font-extrabold text-sm sm:text-base mt-2">${item.price.toFixed(2)} ₺</p>
+                        <p class="text-amber-400 font-extrabold text-sm sm:text-base mt-2">${Number(item.price || 0).toFixed(2)} ₺</p>
                     </button>
                 `).join('');
             }
@@ -2148,13 +2150,13 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                 <div class="bg-slate-800/70 border border-slate-700/60 p-3 rounded-xl flex items-center justify-between gap-2">
                     <div class="min-w-0 flex-1">
                         <p class="font-semibold text-sm text-white truncate">${item.name}</p>
-                        <p class="text-xs text-slate-400">${item.price.toFixed(2)} ₺ / adet</p>
+                        <p class="text-xs text-slate-400">${Number(item.price || 0).toFixed(2)} ₺ / adet</p>
                     </div>
                     <div class="flex items-center gap-2">
                         <button onclick="updateCounterQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-slate-700 hover:bg-rose-600 text-white font-bold text-xs flex items-center justify-center transition">-</button>
                         <span class="w-6 text-center font-bold text-sm text-white">${item.qty}</span>
                         <button onclick="updateCounterQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-slate-700 hover:bg-emerald-600 text-white font-bold text-xs flex items-center justify-center transition">+</button>
-                        <span class="w-20 text-right font-bold text-sm text-amber-400">${(item.price * item.qty).toFixed(2)} ₺</span>
+                        <span class="w-20 text-right font-bold text-sm text-amber-400">${(Number(item.price || 0) * item.qty).toFixed(2)} ₺</span>
                     </div>
                 </div>
             `).join('');
@@ -3142,7 +3144,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             const archiveBody = document.getElementById('z-report-archive-list');
             if (archiveBody) {
                 if (filteredArchive.length === 0) {
-                    archiveBody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-500">Bu ay için kayıtlı gün sonu raporu bulunmuyor.</td></tr>`;
+                    archiveBody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-slate-500">Bu ay için kayıtlı gün sonu raporu bulunmuyor.</td></tr>`;
                 } else {
                     archiveBody.innerHTML = filteredArchive.map(z => `
                         <tr class="hover:bg-slate-800/40">
@@ -3151,6 +3153,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                             <td class="p-3 text-slate-300">${(z.cashRevenue || 0).toFixed(2)} ₺</td>
                             <td class="p-3 text-blue-400">${(z.cardRevenue || 0).toFixed(2)} ₺</td>
                             <td class="p-3 text-purple-400">-${(z.discountTotal || 0).toFixed(2)} ₺</td>
+                            <td class="p-3 text-rose-400">-${(z.expenseTotal || 0).toFixed(2)} ₺</td>
                             <td class="p-3 font-extrabold text-emerald-400">${(z.totalRevenue || 0).toFixed(2)} ₺</td>
                             <td class="p-3 text-right space-x-1 whitespace-nowrap">
                                 <button onclick="openZDetailModal(${z.id})" class="text-indigo-400 hover:text-indigo-300 p-1.5 rounded-lg hover:bg-indigo-500/10 transition" title="Detay">
@@ -3242,6 +3245,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             const cardRev = salesHistory.filter(i => i.method !== 'Nakit').reduce((s, i) => s + i.total, 0);
             const totalDisc = salesHistory.reduce((s, i) => s + (i.discountAmount || 0), 0);
             const totalExp = dailyExpenses.reduce((s, e) => s + e.amount, 0);
+            const netRevenue = Math.max(0, totalRev - totalExp);
             const now = getTurkeyDateTime();
             const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 
@@ -3254,7 +3258,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                 cardRevenue: cardRev,
                 discountTotal: totalDisc,
                 expenseTotal: totalExp,
-                totalRevenue: totalRev,
+                totalRevenue: netRevenue,
                 transactions: [...salesHistory],
                 expenses: [...dailyExpenses]
             });
@@ -3349,7 +3353,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             record.cardRevenue = card;
             record.discountTotal = discount;
             record.orderCount = count;
-            record.totalRevenue = Math.max(0, cash + card);
+            record.totalRevenue = Math.max(0, cash + card - (record.expenseTotal || 0));
 
             const m = record.closedAt.match(/(\d{2})\.(\d{2})\.(\d{4})/);
             if (m) record.monthKey = `${m[3]}-${m[2]}`;
