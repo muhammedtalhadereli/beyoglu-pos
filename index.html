@@ -730,7 +730,7 @@
                 </p>
                 <div>
                     <label class="text-xs text-slate-400 font-semibold block mb-1.5">Dükkan Özel Eşitleme Kodu</label>
-                    <input type="text" id="cloud-sync-room-input" placeholder="Örn: talha" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-indigo-500">
+                    <input type="text" id="cloud-sync-room-input" placeholder="Örn: nadir1" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-indigo-500">
                     <p class="text-[11px] text-slate-400 mt-1">Tüm cihazlarda birebir aynı kodu (küçük harflerle) kullanın.</p>
                 </div>
                 <div id="cloud-sync-status-box" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-300 space-y-1">
@@ -982,7 +982,7 @@
         // ==========================================
         // 0. CANLI TARİH & SAAT VE OTOMATİK GÜNCELLEME YENİLEYİCİ
         // ==========================================
-        const APP_VERSION_TAG = '2026.12.07.5';
+        const APP_VERSION_TAG = '2026.12.07.6';
         let initialPageFingerprint = null;
         let isAutoReloadScheduled = false;
 
@@ -1397,7 +1397,7 @@
         }
 
         // ==========================================
-        // ÇOKLU CİHAZ BULUT SENKRONİZASYON MOTORU
+        // ÇOKLU CİHAZ BULUT SENKRONİZASYON MOTORU (4KB SINIRINA TAKILMAYAN PARÇALI MİMARİ)
         // ==========================================
         let cloudSyncRoom = localStorage.getItem('pos_cloud_sync_room') || '';
         let lastKnownCloudTimestamp = Number(localStorage.getItem('pos_cloud_last_ts') || 0);
@@ -1407,7 +1407,7 @@
 
         function getCloudTopicUrl(roomCode) {
             const cleanCode = roomCode.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
-            return `https://ntfy.sh/beyoglu_sandvic_pos_clean_v6_${cleanCode}`;
+            return `https://ntfy.sh/beyoglu_sandvic_pos_chunk_v7_${cleanCode}`;
         }
 
         function encodeUnicodeBase64(str) {
@@ -1444,7 +1444,7 @@
             } else {
                 badge.className = 'bg-indigo-600/20 hover:bg-indigo-600/40 border border-indigo-500/40 text-indigo-200 text-xs font-semibold px-2.5 sm:px-3 py-2 rounded-xl flex items-center gap-1.5 transition';
                 if (icon) icon.className = 'fa-solid fa-cloud-arrow-up text-indigo-400';
-                text.innerText = 'Cihaz Eşitle';
+                text.innerText = 'Bulut Eşitleme';
                 if (modalLabel) { modalLabel.innerText = 'Bağlı Değil'; modalLabel.className = 'text-slate-400'; }
             }
         }
@@ -1463,8 +1463,8 @@
         async function saveCloudSyncRoom() {
             const input = document.getElementById('cloud-sync-room-input');
             const code = (input?.value || '').trim().toLowerCase();
-            if (!code || code.length < 4) {
-                showToast('Lütfen en az 4 karakterli bir Dükkan Eşitleme Kodu girin.', 'info');
+            if (!code || code.length < 3) {
+                showToast('Lütfen en az 3 karakterli bir Dükkan Eşitleme Kodu girin.', 'info');
                 return;
             }
             cloudSyncRoom = code;
@@ -1511,12 +1511,12 @@
                     x.discount ? [x.discount.type === 'amount' ? 1 : 0, x.discount.value] : [0, 0],
                     x.orders.map(o => [o.name, o.price, o.qty])
                 ]),
-                s: salesHistory.slice(0, 40).map(x => [
+                s: salesHistory.slice(0, 60).map(x => [
                     x.id, x.time, x.source, x.method === 'Nakit' ? 0 : 1, x.discountAmount || 0, x.total,
                     (x.items || []).map(it => [it.name, it.price, it.qty])
                 ]),
-                e: dailyExpenses.slice(0, 20).map(x => [x.id, x.time, x.category, x.desc, x.amount]),
-                z: permanentZArchive.slice(0, 35).map(x => ({
+                e: dailyExpenses.slice(0, 30).map(x => [x.id, x.time, x.category, x.desc, x.amount]),
+                z: permanentZArchive.slice(0, 60).map(x => ({
                     id: x.id,
                     monthKey: x.monthKey,
                     closedAt: x.closedAt,
@@ -1573,23 +1573,30 @@
             }
             isCloudSyncing = true;
             hasUnsyncedLocalChanges = false;
-            updateCloudStatusUI('syncing', 'Gönderiliyor...', 'Veriler bulut kanalına gönderiliyor...');
+            updateCloudStatusUI('syncing', 'Gönderiliyor...', 'Veriler güvenli parçalara bölünüp buluta yükleniyor...');
             try {
                 const nowTs = Math.max(Date.now(), lastKnownCloudTimestamp + 1);
                 lastKnownCloudTimestamp = nowTs;
                 localStorage.setItem('pos_cloud_last_ts', String(nowTs));
 
-                const compactJson = buildCompactSyncString(nowTs);
-                // ntfy.sh'ın mesajı ek dosyaya çevirmemesi için plain text olarak gönder
-                const res = await fetch(getCloudTopicUrl(cloudSyncRoom), {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-                    body: compactJson
-                });
+                // ntfy.sh 4096 bayt sınırına asla takılmaması için Base64'ü 2800 karakterlik parçalara böl
+                const b64Payload = encodeUnicodeBase64(buildCompactSyncString(nowTs));
+                const CHUNK_SIZE = 2800;
+                const totalChunks = Math.max(1, Math.ceil(b64Payload.length / CHUNK_SIZE));
+                const topicUrl = getCloudTopicUrl(cloudSyncRoom);
 
-                if (!res.ok) throw new Error('Sunucu yanıt kodu: ' + res.status);
+                for (let idx = 0; idx < totalChunks; idx++) {
+                    const chunkSlice = b64Payload.slice(idx * CHUNK_SIZE, (idx + 1) * CHUNK_SIZE);
+                    const packet = JSON.stringify({ u: nowTs, i: idx, n: totalChunks, d: chunkSlice });
+                    const res = await fetch(topicUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+                        body: packet
+                    });
+                    if (!res.ok) throw new Error('Sunucu yanıt kodu: ' + res.status);
+                }
 
-                updateCloudStatusUI('connected', 'Bulut Güncel', `Başarılı! (${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu buluta yüklendi)`);
+                updateCloudStatusUI('connected', 'Bulut Güncel', `Başarılı! (${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu ${totalChunks} pakette yüklendi)`);
                 if (showNotify) showToast('Veriler buluta yüklendi! Şimdi diğer cihazdan "Buluttan Çek" basın.', 'success');
             } catch (e) {
                 hasUnsyncedLocalChanges = true;
@@ -1614,7 +1621,7 @@
 
         async function pullFromCloud(manualTrigger = false) {
             const inputCode = document.getElementById('cloud-sync-room-input')?.value?.trim().toLowerCase();
-            if (manualTrigger && inputCode && inputCode.length >= 4) {
+            if (manualTrigger && inputCode && inputCode.length >= 3) {
                 cloudSyncRoom = inputCode;
                 localStorage.setItem('pos_cloud_sync_room', cloudSyncRoom);
             }
@@ -1633,31 +1640,48 @@
 
                 const rawLines = await topicRes.text();
                 const lines = rawLines.trim().split('\n').filter(Boolean);
+                const batches = {};
+                let latestCompleteTs = 0;
                 let latestCompact = null;
 
-                for (let i = lines.length - 1; i >= 0; i--) {
+                for (let k = 0; k < lines.length; k++) {
                     try {
-                        const env = JSON.parse(lines[i]);
-                        if (env && env.message) {
-                            const candidate = JSON.parse(env.message);
-                            if (candidate && candidate.u) {
-                                latestCompact = candidate;
-                                break;
-                            }
-                        } else if (env && env.attachment && env.attachment.url) {
-                            const attRes = await fetch(env.attachment.url);
-                            const attJson = await attRes.json();
-                            if (attJson && attJson.u) {
-                                latestCompact = attJson;
-                                break;
+                        const env = JSON.parse(lines[k]);
+                        if (!env || !env.message) continue;
+                        const pkt = JSON.parse(env.message);
+                        if (pkt && pkt.u && typeof pkt.i === 'number' && pkt.n && pkt.d) {
+                            if (!batches[pkt.u]) batches[pkt.u] = { n: pkt.n, parts: {} };
+                            batches[pkt.u].parts[pkt.i] = pkt.d;
+                        } else if (pkt && pkt.u && pkt.m) {
+                            if (pkt.u >= latestCompleteTs) {
+                                latestCompleteTs = pkt.u;
+                                latestCompact = pkt;
                             }
                         }
                     } catch (err) {}
                 }
 
+                Object.keys(batches).forEach(tsKey => {
+                    const b = batches[tsKey];
+                    const tsNum = Number(tsKey);
+                    if (Object.keys(b.parts).length === b.n && tsNum >= latestCompleteTs) {
+                        let fullB64 = '';
+                        for (let p = 0; p < b.n; p++) {
+                            fullB64 += b.parts[p] || '';
+                        }
+                        try {
+                            const decodedObj = JSON.parse(decodeUnicodeBase64(fullB64));
+                            if (decodedObj && decodedObj.u) {
+                                latestCompleteTs = tsNum;
+                                latestCompact = decodedObj;
+                            }
+                        } catch (e) {}
+                    }
+                });
+
                 if (!latestCompact) {
-                    updateCloudStatusUI('connected', 'Bulut Boş', 'Bu kodda kayıt bulunamadı. Önce MacBook\'tan "Buluta Gönder" basın.');
-                    if (manualTrigger) showToast('Bu kodda henüz kayıt bulunamadı. Önce MacBook\'tan "Buluta Gönder" butonuna basın.', 'info');
+                    updateCloudStatusUI('connected', 'Bulut Boş', `Bu kodda (${cloudSyncRoom}) kayıt bulunamadı. Önce MacBook'ta bu yeni sayfayı yenileyip "Buluta Gönder" basın.`);
+                    if (manualTrigger) showToast(`"${cloudSyncRoom}" kodunda henüz kayıt yok. Önce MacBook'ta sayfayı yenileyip "Buluta Gönder" butonuna basın.`, 'info');
                     return false;
                 }
 
