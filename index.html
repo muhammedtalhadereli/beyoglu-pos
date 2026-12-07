@@ -982,9 +982,21 @@
         // ==========================================
         // 0. CANLI TARİH & SAAT VE OTOMATİK GÜNCELLEME YENİLEYİCİ
         // ==========================================
-        const APP_VERSION_TAG = '2026.12.07.4';
+        const APP_VERSION_TAG = '2026.12.07.5';
         let initialPageFingerprint = null;
         let isAutoReloadScheduled = false;
+
+        // Android APK WebView önbelleğini tek seferlik otomatik kır
+        (function ensureFreshAppCacheOnce() {
+            try {
+                const lastBootVer = sessionStorage.getItem('beyoglu_boot_ver');
+                if (lastBootVer !== APP_VERSION_TAG && !window.location.search.includes('v=' + APP_VERSION_TAG)) {
+                    sessionStorage.setItem('beyoglu_boot_ver', APP_VERSION_TAG);
+                    const baseUrl = window.location.href.split('?')[0].split('#')[0];
+                    window.location.replace(`${baseUrl}?v=${APP_VERSION_TAG}`);
+                }
+            } catch (e) {}
+        })();
 
         function forceHardReload() {
             const baseUrl = window.location.href.split('?')[0].split('#')[0];
@@ -1395,7 +1407,7 @@
 
         function getCloudTopicUrl(roomCode) {
             const cleanCode = roomCode.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
-            return `https://ntfy.sh/beyoglu_sandvic_pos_live_${cleanCode}`;
+            return `https://ntfy.sh/beyoglu_sandvic_pos_v5_${cleanCode}`;
         }
 
         function encodeUnicodeBase64(str) {
@@ -1499,12 +1511,12 @@
                     x.discount ? [x.discount.type === 'amount' ? 1 : 0, x.discount.value] : [0, 0],
                     x.orders.map(o => [o.name, o.price, o.qty])
                 ]),
-                s: salesHistory.slice(0, 60).map(x => [
+                s: salesHistory.slice(0, 40).map(x => [
                     x.id, x.time, x.source, x.method === 'Nakit' ? 0 : 1, x.discountAmount || 0, x.total,
                     (x.items || []).map(it => [it.name, it.price, it.qty])
                 ]),
-                e: dailyExpenses.slice(0, 30).map(x => [x.id, x.time, x.category, x.desc, x.amount]),
-                z: permanentZArchive.slice(0, 45).map(x => ({
+                e: dailyExpenses.slice(0, 20).map(x => [x.id, x.time, x.category, x.desc, x.amount]),
+                z: permanentZArchive.slice(0, 35).map(x => ({
                     id: x.id,
                     monthKey: x.monthKey,
                     closedAt: x.closedAt,
@@ -1561,15 +1573,17 @@
             }
             isCloudSyncing = true;
             hasUnsyncedLocalChanges = false;
-            updateCloudStatusUI('syncing', 'Gönderiliyor...', 'Veriler doğrudan bulut kanalına gönderiliyor...');
+            updateCloudStatusUI('syncing', 'Gönderiliyor...', 'Veriler bulut kanalına gönderiliyor...');
             try {
                 const nowTs = Math.max(Date.now(), lastKnownCloudTimestamp + 1);
                 lastKnownCloudTimestamp = nowTs;
                 localStorage.setItem('pos_cloud_last_ts', String(nowTs));
 
                 const compactJson = buildCompactSyncString(nowTs);
+                // ntfy.sh'ın mesajı ek dosyaya çevirmemesi için plain text olarak gönder
                 const res = await fetch(getCloudTopicUrl(cloudSyncRoom), {
                     method: 'POST',
+                    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
                     body: compactJson
                 });
 
@@ -1605,7 +1619,6 @@
                 localStorage.setItem('pos_cloud_sync_room', cloudSyncRoom);
             }
             if (!cloudSyncRoom || !navigator.onLine || isCloudSyncing) return false;
-            // Yerelde henüz buluta gönderilmemiş yeni işlem varsa eski bulut verisinin üzerine yazmasını engelle
             if (!manualTrigger && (hasUnsyncedLocalChanges || cloudPushDebounceTimer)) return false;
 
             isCloudSyncing = true;
@@ -1631,6 +1644,13 @@
                                 latestCompact = candidate;
                                 break;
                             }
+                        } else if (env && env.attachment && env.attachment.url) {
+                            const attRes = await fetch(env.attachment.url);
+                            const attJson = await attRes.json();
+                            if (attJson && attJson.u) {
+                                latestCompact = attJson;
+                                break;
+                            }
                         }
                     } catch (err) {}
                 }
@@ -1641,7 +1661,6 @@
                     return false;
                 }
 
-                // Yalnızca buluttaki kayıt yereldeki son işlemden gerçekten daha yeniyse (veya kullanıcı elle bastıysa) uygula
                 if (manualTrigger || (latestCompact.u > lastKnownCloudTimestamp && !hasUnsyncedLocalChanges)) {
                     const restored = restoreFromCompactSyncObj(latestCompact);
                     if (restored) {
@@ -1727,7 +1746,6 @@
             localStorage.setItem('pos_daily_expenses', JSON.stringify(dailyExpenses));
             localStorage.setItem('pos_permanent_z_archive', JSON.stringify(permanentZArchive));
 
-            // Yerel zaman damgasını hemen ileri al ki buluttan eski veri bu işlemin üzerine yazmasın
             lastKnownCloudTimestamp = Math.max(Date.now(), lastKnownCloudTimestamp + 1);
             localStorage.setItem('pos_cloud_last_ts', String(lastKnownCloudTimestamp));
 
