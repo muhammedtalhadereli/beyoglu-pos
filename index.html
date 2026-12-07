@@ -69,7 +69,7 @@
 </head>
 <body class="bg-slate-950 text-slate-100 h-[100dvh] flex flex-col overflow-hidden select-none">
 
-    <!-- ÜST BİLGİ ÇUBUĞU (MOBİLDE TEK SATIR KOMPAKT, MASAÜSTÜNDE GENİŞ) -->
+    <!-- ÜST BİLGİ ÇUBUĞU -->
     <header class="bg-slate-900 border-b border-slate-800 px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2 sm:gap-3 min-w-0">
             <div class="bg-emerald-500 text-slate-950 p-1.5 sm:p-2 rounded-xl font-bold text-lg sm:text-xl flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0" title="Beyoğlu Sandviç">
@@ -85,7 +85,7 @@
             </div>
         </div>
 
-        <!-- Masaüstü Navigasyon Sekmeleri (Mobilde Alt Çubukta Gösterilir) -->
+        <!-- Masaüstü Navigasyon Sekmeleri -->
         <nav class="hidden lg:flex items-center bg-slate-800/80 p-1 rounded-xl border border-slate-700/50">
             <button onclick="switchTab('tables')" id="tab-tables" class="nav-btn active px-3 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 bg-emerald-600 text-white shadow">
                 <i class="fa-solid fa-chair"></i> <span>Masalar</span>
@@ -132,7 +132,7 @@
     <!-- BİLDİRİM TOAST ALANI -->
     <div id="toast-container" class="fixed bottom-16 lg:bottom-4 right-3 sm:right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- ÖZEL GÜN, BAYRAM, CUMA, RAMAZAN & DOĞUM GÜNÜ KUTLAMA BANDI (SADECE GÜNÜ GELDİĞİNDE OTOMATİK AÇILIR) -->
+    <!-- ÖZEL GÜN, BAYRAM, CUMA, RAMAZAN & DOĞUM GÜNÜ KUTLAMA BANDI -->
     <div id="special-day-banner" class="hidden px-3 sm:px-4 py-2 border-b border-slate-800 bg-slate-900/70 transition-all shrink-0">
         <div class="max-w-7xl mx-auto flex items-center gap-2.5">
             <div id="special-day-icon" class="w-8 h-8 rounded-xl flex items-center justify-center text-base shrink-0 shadow bg-slate-800 text-emerald-400">📅</div>
@@ -581,7 +581,7 @@
                                     <th class="p-3">Kart</th>
                                     <th class="p-3">İskonto</th>
                                     <th class="p-3">Gider</th>
-                                    <th class="p-3">Net Ciro</th>
+                                    <th class="p-3">Toplam Ciro</th>
                                     <th class="p-3 text-right">İşlem</th>
                                 </tr>
                             </thead>
@@ -636,7 +636,7 @@
 
     </main>
 
-    <!-- MOBİL ALT NAVİGASYON ÇUBUĞU (TEK ELLE KOLAY ERİŞİM) -->
+    <!-- MOBİL ALT NAVİGASYON ÇUBUĞU -->
     <nav class="lg:hidden bg-slate-900 border-t border-slate-800 px-1 py-1 grid grid-cols-6 gap-0.5 shrink-0 z-20">
         <button onclick="switchTab('tables')" id="mob-tab-tables" class="mob-nav-btn active flex flex-col items-center justify-center py-1.5 rounded-xl bg-emerald-600 text-white text-[10px] font-bold">
             <i class="fa-solid fa-chair text-sm mb-0.5"></i>
@@ -664,7 +664,7 @@
         </button>
     </nav>
 
-    <!-- ÜRÜN SEÇİM MODALI (MASAYA ÜRÜN EKLEME) -->
+    <!-- ÜRÜN SEÇİM MODALI -->
     <div id="product-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2 sm:p-4">
         <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden shadow-2xl flex flex-col">
             <div class="p-3.5 sm:p-4 border-b border-slate-800 flex items-center justify-between">
@@ -715,7 +715,7 @@
         </div>
     </div>
 
-    <!-- BULUT ÇOKLU CİHAZ SENKRONİZASYON MODALI (MAC / WINDOWS / TELEFON) -->
+    <!-- BULUT ÇOKLU CİHAZ SENKRONİZASYON MODALI -->
     <div id="cloud-sync-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-slate-900 border border-indigo-500/40 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl flex flex-col">
             <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-indigo-950/30">
@@ -837,10 +837,14 @@
                         <input type="number" step="0.01" id="edit-z-card" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
                     </div>
                 </div>
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-3 gap-3">
                     <div>
-                        <label class="text-xs text-slate-400 block mb-1">Toplam İskonto (₺)</label>
+                        <label class="text-xs text-slate-400 block mb-1">İskonto (₺)</label>
                         <input type="number" step="0.01" id="edit-z-discount" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-1">Gider (₺)</label>
+                        <input type="number" step="0.01" id="edit-z-expense" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
                     </div>
                     <div>
                         <label class="text-xs text-slate-400 block mb-1">İşlem Adedi</label>
@@ -903,7 +907,7 @@
                         <span id="z-detail-expense" class="text-xs font-bold text-rose-400">0.00 ₺</span>
                     </div>
                     <div class="bg-slate-800/70 p-2.5 rounded-xl border border-slate-700/60">
-                        <span class="text-[10px] text-slate-400 block">NET TOPLAM</span>
+                        <span class="text-[10px] text-slate-400 block">TOPLAM CİRO</span>
                         <span id="z-detail-total" class="text-xs font-extrabold text-emerald-400">0.00 ₺</span>
                     </div>
                 </div>
@@ -927,7 +931,7 @@
         </div>
     </div>
 
-    <!-- FİŞ ÖNİZLEME VE YAZDIRMA MODALI (ZJIANG ZJ-5890K 58MM UYUMLU) -->
+    <!-- FİŞ ÖNİZLEME VE YAZDIRMA MODALI -->
     <div id="receipt-preview-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl flex flex-col">
             <div class="p-4 border-b border-slate-800 flex items-center justify-between">
@@ -982,11 +986,10 @@
         // ==========================================
         // 0. CANLI TARİH & SAAT VE OTOMATİK GÜNCELLEME YENİLEYİCİ
         // ==========================================
-        const APP_VERSION_TAG = '2026.12.07.7';
+        const APP_VERSION_TAG = '2026.12.07.9';
         let initialPageFingerprint = null;
         let isAutoReloadScheduled = false;
 
-        // Android APK WebView önbelleğini tek seferlik otomatik kır
         (function ensureFreshAppCacheOnce() {
             try {
                 const lastBootVer = sessionStorage.getItem('beyoglu_boot_ver');
@@ -1318,7 +1321,25 @@
             { id: 26, name: 'Su', category: 'İçecekler', price: 20 }
         ];
 
-        const EMBEDDED_Z_ARCHIVE_BACKUP = [];
+        // 1 Aralık 2026: 3500 Nakit + 1840 Kart + 970 Gider (340 Ekmek + 630 Gider) = 6310.00 TL Toplam Ciro
+        const EMBEDDED_Z_ARCHIVE_BACKUP = [
+            {
+                id: 1796000001001,
+                monthKey: '2026-12',
+                closedAt: '01.12.2026 22:00:00',
+                orderCount: 0,
+                cashRevenue: 3500,
+                cardRevenue: 1840,
+                discountTotal: 0,
+                expenseTotal: 970,
+                totalRevenue: 6310,
+                transactions: [],
+                expenses: [
+                    { id: 1796000001002, time: '14:00', category: 'Fırın / Ekmek', desc: 'Ekmek', amount: 340 },
+                    { id: 1796000001003, time: '18:00', category: 'Personel / Fatura / Diğer', desc: 'Genel Gider', amount: 630 }
+                ]
+            }
+        ];
 
         function loadProtectedMenu() {
             try {
@@ -1335,7 +1356,21 @@
                 if (Array.isArray(parsed)) stored = parsed;
             } catch (e) {}
 
-            return stored.filter(Boolean).sort((a, b) => b.id - a.id);
+            const deletedIds = JSON.parse(localStorage.getItem('pos_deleted_z_ids') || '[]');
+            const merged = [...stored];
+            EMBEDDED_Z_ARCHIVE_BACKUP.forEach(item => {
+                if (deletedIds.includes(item.id)) return;
+                const datePrefix = (item.closedAt || '').slice(0, 10);
+                const existingIdx = merged.findIndex(m => m && (m.id === item.id || (datePrefix && (m.closedAt || '').startsWith(datePrefix))));
+                if (existingIdx === -1) {
+                    merged.push(item);
+                } else if (merged[existingIdx].id === 1796000001001) {
+                    merged[existingIdx] = item;
+                }
+            });
+
+            localStorage.setItem('pos_permanent_z_archive', JSON.stringify(merged));
+            return merged.filter(Boolean).sort((a, b) => b.id - a.id);
         }
 
         function loadProtectedTables() {
@@ -1397,7 +1432,7 @@
         }
 
         // ==========================================
-        // ÇOKLU CİHAZ BULUT SENKRONİZASYON MOTORU (4KB SINIRINA TAKILMAYAN PARÇALI MİMARİ)
+        // ÇOKLU CİHAZ BULUT SENKRONİZASYON MOTORU
         // ==========================================
         let cloudSyncRoom = localStorage.getItem('pos_cloud_sync_room') || '';
         let lastKnownCloudTimestamp = Number(localStorage.getItem('pos_cloud_last_ts') || 0);
@@ -1584,7 +1619,6 @@
                 lastKnownCloudTimestamp = nowTs;
                 localStorage.setItem('pos_cloud_last_ts', String(nowTs));
 
-                // ntfy.sh 4096 bayt sınırına asla takılmaması için Base64'ü 2800 karakterlik parçalara böl
                 const b64Payload = encodeUnicodeBase64(buildCompactSyncString(nowTs));
                 const CHUNK_SIZE = 2800;
                 const totalChunks = Math.max(1, Math.ceil(b64Payload.length / CHUNK_SIZE));
@@ -1784,7 +1818,7 @@
         }
 
         // ==========================================
-        // GEMINI YAPAY ZEKA ALTYAPISI (API ANAHTARI İSTEMEZ)
+        // GEMINI YAPAY ZEKA ALTYAPISI
         // ==========================================
         function buildBusinessContextSummary() {
             const totalRev = salesHistory.reduce((s, i) => s + i.total, 0);
@@ -1917,7 +1951,6 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             const target = document.getElementById(`view-${tabName}`);
             if (target) target.classList.remove('hidden');
 
-            // Masaüstü sekme vurgusu
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 btn.classList.remove('active', 'bg-emerald-600', 'text-white', 'shadow');
                 btn.classList.add('text-slate-300');
@@ -1928,7 +1961,6 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                 activeBtn.classList.remove('text-slate-300');
             }
 
-            // Mobil alt sekme vurgusu
             document.querySelectorAll('.mob-nav-btn').forEach(btn => {
                 btn.classList.remove('active', 'bg-emerald-600', 'text-white', 'font-bold');
                 btn.classList.add('text-slate-400', 'font-medium');
@@ -2508,7 +2540,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
 
             grid.innerHTML = tables.map(table => {
                 const isOccupied = table.orders.length > 0;
-                const { finalTotal, discountAmount } = getTableFinancials(table);
+                const { finalTotal } = getTableFinancials(table);
                 const isSelected = selectedTableId === table.id;
 
                 return `
@@ -3242,7 +3274,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                             <td class="p-3 text-slate-300">${(z.cashRevenue || 0).toFixed(2)} ₺</td>
                             <td class="p-3 text-blue-400">${(z.cardRevenue || 0).toFixed(2)} ₺</td>
                             <td class="p-3 text-purple-400">-${(z.discountTotal || 0).toFixed(2)} ₺</td>
-                            <td class="p-3 text-rose-400">-${(z.expenseTotal || 0).toFixed(2)} ₺</td>
+                            <td class="p-3 text-rose-400">${(z.expenseTotal || 0).toFixed(2)} ₺</td>
                             <td class="p-3 font-extrabold text-emerald-400">${(z.totalRevenue || 0).toFixed(2)} ₺</td>
                             <td class="p-3 text-right space-x-1 whitespace-nowrap">
                                 <button onclick="openZDetailModal(${z.id})" class="text-indigo-400 hover:text-indigo-300 p-1.5 rounded-lg hover:bg-indigo-500/10 transition" title="Detay">
@@ -3417,6 +3449,8 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             document.getElementById('edit-z-cash').value = record.cashRevenue || 0;
             document.getElementById('edit-z-card').value = record.cardRevenue || 0;
             document.getElementById('edit-z-discount').value = record.discountTotal || 0;
+            const expInput = document.getElementById('edit-z-expense');
+            if (expInput) expInput.value = record.expenseTotal || 0;
             document.getElementById('edit-z-count').value = record.orderCount || 0;
             document.getElementById('edit-z-modal').classList.remove('hidden');
         }
@@ -3434,14 +3468,17 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             const cash = parseFloat(document.getElementById('edit-z-cash').value) || 0;
             const card = parseFloat(document.getElementById('edit-z-card').value) || 0;
             const discount = parseFloat(document.getElementById('edit-z-discount').value) || 0;
+            const expense = parseFloat(document.getElementById('edit-z-expense')?.value) || 0;
             const count = parseInt(document.getElementById('edit-z-count').value, 10) || 0;
 
             record.closedAt = closedAt || record.closedAt;
             record.cashRevenue = cash;
             record.cardRevenue = card;
             record.discountTotal = discount;
+            record.expenseTotal = expense;
             record.orderCount = count;
-            record.totalRevenue = cash + card;
+            // Gider dahil toplam ciro (Nakit + Kart + Gider)
+            record.totalRevenue = cash + card + expense;
 
             const m = record.closedAt.match(/(\d{2})\.(\d{2})\.(\d{4})/);
             if (m) record.monthKey = `${m[3]}-${m[2]}`;
@@ -3458,7 +3495,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             document.getElementById('delete-z-target-id').value = record.id;
             document.getElementById('delete-z-confirm-info').innerHTML = `
                 <span class="block text-slate-400">Kapanış Tarihi: <b class="text-white">${record.closedAt}</b></span>
-                <span class="block text-slate-400 mt-1">Net Gün Sonu Cirosu: <b class="text-emerald-400">${(record.totalRevenue || 0).toFixed(2)} ₺</b> (${record.orderCount} İşlem)</span>
+                <span class="block text-slate-400 mt-1">Toplam Gün Sonu Cirosu: <b class="text-emerald-400">${(record.totalRevenue || 0).toFixed(2)} ₺</b> (${record.orderCount} İşlem)</span>
             `;
             document.getElementById('delete-z-confirm-modal').classList.remove('hidden');
         }
