@@ -1407,7 +1407,7 @@
 
         function getCloudTopicUrl(roomCode) {
             const cleanCode = roomCode.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
-            return `https://ntfy.sh/beyoglu_sandvic_pos_v5_${cleanCode}`;
+            return `https://ntfy.sh/beyoglu_sandvic_pos_clean_v6_${cleanCode}`;
         }
 
         function encodeUnicodeBase64(str) {
@@ -2868,7 +2868,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                     <div class="bg-slate-800/80 border border-slate-700 p-3 rounded-xl flex items-center justify-between">
                         <div>
                             <p class="font-semibold text-xs text-white">${item.name}</p>
-                            <p class="text-[11px] text-slate-400">Mevcut: ${item.qty} adet • ${item.price.toFixed(2)} ₺</p>
+                            <p class="text-[11px] text-slate-400">Mevcut: ${item.qty} adet • ${Number(item.price || 0).toFixed(2)} ₺</p>
                         </div>
                         <div class="flex items-center gap-2">
                             <button onclick="changeSplitQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-slate-700 text-white font-bold text-xs">-</button>
@@ -2879,10 +2879,13 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                 `;
             }).join('');
 
-            let total = 0;
+            const { subtotal, discountAmount } = getTableFinancials(table);
+            let rawSelected = 0;
             table.orders.forEach((item, idx) => {
-                total += (splitSelection[idx] || 0) * item.price;
+                rawSelected += (splitSelection[idx] || 0) * Number(item.price || 0);
             });
+            const proportionalDiscount = subtotal > 0 ? (rawSelected / subtotal) * discountAmount : 0;
+            const total = Math.max(0, rawSelected - proportionalDiscount);
             document.getElementById('split-selected-total').innerText = `${total.toFixed(2)} ₺`;
         }
 
@@ -2899,23 +2902,31 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             const table = tables.find(t => t.id === selectedTableId);
             if (!table) return;
 
-            let paidTotal = 0;
+            const { subtotal, discountAmount } = getTableFinancials(table);
+            let rawPaidTotal = 0;
             const paidItems = [];
 
             for (let idx = table.orders.length - 1; idx >= 0; idx--) {
                 const selQty = splitSelection[idx] || 0;
                 if (selQty > 0) {
                     const item = table.orders[idx];
-                    paidTotal += selQty * item.price;
-                    paidItems.push({ name: item.name, price: item.price, qty: selQty });
+                    rawPaidTotal += selQty * Number(item.price || 0);
+                    paidItems.push({ name: item.name, price: Number(item.price || 0), qty: selQty });
                     item.qty -= selQty;
                     if (item.qty <= 0) table.orders.splice(idx, 1);
                 }
             }
 
-            if (paidTotal <= 0) {
+            if (rawPaidTotal <= 0) {
                 showToast('Ödeme almak için en az 1 ürün seçin.', 'info');
                 return;
+            }
+
+            const proportionalDiscount = subtotal > 0 ? (rawPaidTotal / subtotal) * discountAmount : 0;
+            const paidTotal = Math.max(0, rawPaidTotal - proportionalDiscount);
+
+            if (table.discount && table.discount.type === 'amount' && proportionalDiscount > 0) {
+                table.discount.value = Math.max(0, Number((table.discount.value - proportionalDiscount).toFixed(2)));
             }
 
             if (table.orders.length === 0) {
@@ -2928,7 +2939,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                 time: getTurkeyDateTime().toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' }),
                 source: `${table.name} (Parçalı)`,
                 method: method,
-                discountAmount: 0,
+                discountAmount: proportionalDiscount,
                 items: paidItems,
                 total: paidTotal
             });
