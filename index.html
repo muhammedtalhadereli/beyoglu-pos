@@ -1031,7 +1031,7 @@
         // ==========================================
         // 0. CANLI TARİH & SAAT VE OTOMATİK GÜNCELLEME YENİLEYİCİ
         // ==========================================
-        const APP_VERSION_TAG = '2026.12.08.03';
+        const APP_VERSION_TAG = '2026.12.08.04';
         let initialPageFingerprint = null;
         let isAutoReloadScheduled = false;
 
@@ -1554,6 +1554,29 @@
             await pushToCloud(true);
         }
 
+        function normalizeZRecordItems(z) {
+            if (!z) return z;
+            if ((!Array.isArray(z.itemsSummary) || z.itemsSummary.length === 0) && Array.isArray(z.it) && z.it.length > 0) {
+                z.itemsSummary = z.it.map(row => ({
+                    name: row[0],
+                    qty: Number(row[1] || 0),
+                    total: Number(row[2] || 0)
+                }));
+            }
+            if ((!Array.isArray(z.itemsSummary) || z.itemsSummary.length === 0) && Array.isArray(z.transactions) && z.transactions.length > 0) {
+                const map = {};
+                z.transactions.forEach(tx => {
+                    (tx.items || []).forEach(it => {
+                        if (!map[it.name]) map[it.name] = { name: it.name, qty: 0, total: 0 };
+                        map[it.name].qty += Number(it.qty || 0);
+                        map[it.name].total += Number(it.price || 0) * Number(it.qty || 0);
+                    });
+                });
+                z.itemsSummary = Object.values(map).sort((a, b) => b.qty - a.qty);
+            }
+            return z;
+        }
+
         function applySyncedPayload(parsed, ignoreDeletedCache = false) {
             if (!parsed) return;
             if (Array.isArray(parsed.menuItems)) menuItems = parsed.menuItems;
@@ -1563,25 +1586,25 @@
             if (Array.isArray(parsed.onlinePayouts)) onlinePayouts = parsed.onlinePayouts;
             if (Array.isArray(parsed.permanentZArchive)) {
                 const existingMap = new Map(permanentZArchive.map(z => [z.id, z]));
-                if (ignoreDeletedCache) {
-                    localStorage.removeItem('pos_deleted_z_ids');
-                    permanentZArchive = parsed.permanentZArchive.filter(Boolean).map(z => {
+                if (ignoreDeletedCache) localStorage.removeItem('pos_deleted_z_ids');
+                const deletedIds = ignoreDeletedCache ? [] : JSON.parse(localStorage.getItem('pos_deleted_z_ids') || '[]');
+
+                permanentZArchive = parsed.permanentZArchive
+                    .filter(z => z && !deletedIds.includes(z.id))
+                    .map(z => {
+                        normalizeZRecordItems(z);
                         const localMatch = existingMap.get(z.id);
-                        if ((!z.transactions || z.transactions.length === 0) && localMatch && Array.isArray(localMatch.transactions) && localMatch.transactions.length > 0) {
-                            z.transactions = localMatch.transactions;
+                        if (localMatch) {
+                            normalizeZRecordItems(localMatch);
+                            if ((!z.transactions || z.transactions.length === 0) && Array.isArray(localMatch.transactions) && localMatch.transactions.length > 0) {
+                                z.transactions = localMatch.transactions;
+                            }
+                            if ((!z.itemsSummary || z.itemsSummary.length === 0) && Array.isArray(localMatch.itemsSummary) && localMatch.itemsSummary.length > 0) {
+                                z.itemsSummary = localMatch.itemsSummary;
+                            }
                         }
                         return z;
                     });
-                } else {
-                    const deletedIds = JSON.parse(localStorage.getItem('pos_deleted_z_ids') || '[]');
-                    permanentZArchive = parsed.permanentZArchive.filter(z => z && !deletedIds.includes(z.id)).map(z => {
-                        const localMatch = existingMap.get(z.id);
-                        if ((!z.transactions || z.transactions.length === 0) && localMatch && Array.isArray(localMatch.transactions) && localMatch.transactions.length > 0) {
-                            z.transactions = localMatch.transactions;
-                        }
-                        return z;
-                    });
-                }
             }
 
             if (parsed.updatedAt) {
@@ -1603,18 +1626,11 @@
         }
 
         function summarizeZRecordItems(z) {
+            normalizeZRecordItems(z);
             if (Array.isArray(z.itemsSummary) && z.itemsSummary.length > 0) {
-                return z.itemsSummary.map(it => [it.name, it.qty, it.total]);
+                return z.itemsSummary.map(it => [it.name, Number(it.qty || 0), Number(it.total || 0)]);
             }
-            const map = {};
-            (z.transactions || []).forEach(tx => {
-                (tx.items || []).forEach(it => {
-                    if (!map[it.name]) map[it.name] = { name: it.name, qty: 0, total: 0 };
-                    map[it.name].qty += Number(it.qty || 0);
-                    map[it.name].total += Number(it.price || 0) * Number(it.qty || 0);
-                });
-            });
-            return Object.values(map).sort((a, b) => b.qty - a.qty).map(it => [it.name, it.qty, it.total]);
+            return [];
         }
 
         function buildCompactSyncString(nowTs) {
@@ -1682,9 +1698,9 @@
                 onlinePayouts: Array.isArray(c.p) ? c.p.map(x => ({
                     id: x[0], date: x[1], monthKey: x[2], platform: x[3], note: x[4], amount: x[5]
                 })) : onlinePayouts,
-                permanentZArchive: Array.isArray(c.z) ? c.z.map(z => ({
+                permanentZArchive: Array.isArray(c.z) ? c.z.map(z => normalizeZRecordItems({
                     ...z,
-                    itemsSummary: Array.isArray(z.it) ? z.it.map(row => ({ name: row[0], qty: row[1], total: row[2] })) : (z.itemsSummary || [])
+                    itemsSummary: Array.isArray(z.it) ? z.it.map(row => ({ name: row[0], qty: Number(row[1] || 0), total: Number(row[2] || 0) })) : (z.itemsSummary || [])
                 })) : permanentZArchive
             };
         }
@@ -1803,8 +1819,8 @@
                 });
 
                 if (!latestCompact) {
-                    updateCloudStatusUI('connected', 'Bulut Boş', `Bu kodda (${cloudSyncRoom}) kayıt bulunamadı. Önce MacBook'ta bu yeni sayfayı yenileyip "Buluta Gönder" basın.`);
-                    if (manualTrigger) showToast(`"${cloudSyncRoom}" kodunda henüz kayıt yok. Önce MacBook'ta sayfayı yenileyip "Buluta Gönder" butonuna basın.`, 'info');
+                    updateCloudStatusUI('connected', 'Bulut Boş', `Bu kodda (${cloudSyncRoom}) kayıt bulunamadı. Önce MacBook'ta "Buluta Gönder" basın.`);
+                    if (manualTrigger) showToast(`"${cloudSyncRoom}" kodunda henüz kayıt yok. Önce MacBook'ta "Buluta Gönder" butonuna basın.`, 'info');
                     return false;
                 }
 
@@ -1831,6 +1847,7 @@
         }
 
         function copyTransferCodeToClipboard() {
+            const normalizedArchive = permanentZArchive.map(z => normalizeZRecordItems({ ...z }));
             const payload = {
                 app: 'BEYOGLU_SANDVIC_POS',
                 updatedAt: Date.now(),
@@ -1839,7 +1856,7 @@
                 salesHistory,
                 dailyExpenses,
                 onlinePayouts,
-                permanentZArchive
+                permanentZArchive: normalizedArchive
             };
             const code = 'BEYOGLU_DATA:' + encodeUnicodeBase64(JSON.stringify(payload));
             const temp = document.createElement('textarea');
@@ -1916,9 +1933,15 @@
             const activeTables = tables.filter(t => t.orders.length > 0).map(t => `${t.name} (${t.orders.length} kalem)`);
 
             const productCounts = {};
-            [...salesHistory, ...permanentZArchive.flatMap(z => z.transactions || [])].forEach(s => {
+            salesHistory.forEach(s => {
                 (s.items || []).forEach(it => {
                     productCounts[it.name] = (productCounts[it.name] || 0) + it.qty;
+                });
+            });
+            permanentZArchive.forEach(z => {
+                normalizeZRecordItems(z);
+                (z.itemsSummary || []).forEach(it => {
+                    productCounts[it.name] = (productCounts[it.name] || 0) + Number(it.qty || 0);
                 });
             });
 
@@ -2011,9 +2034,15 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             const qLower = query.toLowerCase();
 
             const productCounts = {};
-            [...salesHistory, ...permanentZArchive.flatMap(z => z.transactions || [])].forEach(s => {
+            salesHistory.forEach(s => {
                 (s.items || []).forEach(it => {
                     productCounts[it.name] = (productCounts[it.name] || 0) + it.qty;
+                });
+            });
+            permanentZArchive.forEach(z => {
+                normalizeZRecordItems(z);
+                (z.itemsSummary || []).forEach(it => {
+                    productCounts[it.name] = (productCounts[it.name] || 0) + Number(it.qty || 0);
                 });
             });
             const topProducts = Object.entries(productCounts).sort((a, b) => b[1] - a[1]).slice(0, 3);
@@ -3542,7 +3571,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             const now = getTurkeyDateTime();
             const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 
-            permanentZArchive.unshift({
+            const newRecord = normalizeZRecordItems({
                 id: Date.now(),
                 monthKey: monthKey,
                 closedAt: formatLiveClockString(now),
@@ -3555,6 +3584,8 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                 transactions: [...salesHistory],
                 expenses: [...dailyExpenses]
             });
+
+            permanentZArchive.unshift(newRecord);
 
             salesHistory = [];
             dailyExpenses = [];
@@ -3693,6 +3724,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
         function openZDetailModal(zId) {
             const record = permanentZArchive.find(z => z.id === zId);
             if (!record) return;
+            normalizeZRecordItems(record);
 
             document.getElementById('z-detail-subtitle').innerText = `${record.closedAt} • Toplam ${record.orderCount} İşlem`;
             document.getElementById('z-detail-cash').innerText = `${(record.cashRevenue || 0).toFixed(2)} ₺`;
@@ -3741,6 +3773,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
         }
 
         function exportFullBackup() {
+            const normalizedArchive = permanentZArchive.map(z => normalizeZRecordItems({ ...z }));
             const backupPayload = {
                 app: 'BEYOGLU_SANDVIC_POS',
                 exportedAt: getTurkeyDateTime().toISOString(),
@@ -3749,7 +3782,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                 salesHistory,
                 dailyExpenses,
                 onlinePayouts,
-                permanentZArchive
+                permanentZArchive: normalizedArchive
             };
             const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -3791,7 +3824,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                     if (Array.isArray(data.dailyExpenses)) dailyExpenses = data.dailyExpenses;
                     if (Array.isArray(data.onlinePayouts)) onlinePayouts = data.onlinePayouts;
                     if (Array.isArray(data.permanentZArchive)) {
-                        permanentZArchive = data.permanentZArchive.filter(Boolean);
+                        permanentZArchive = data.permanentZArchive.filter(Boolean).map(z => normalizeZRecordItems(z));
                     }
 
                     saveData();
@@ -3840,9 +3873,3 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
     </script>
 </body>
 </html>
-```
-
-**Nasıl Güncellenir?**
-1. Bu güncel **`index.html`** dosyasını GitHub'a yükleyin (40 saniye bekleyin).
-2. **MacBook/PC'de** sayfayı yenileyin → **Bulut Eşitleme** → **"Buluta Gönder (Mac/PC)"** butonuna bir kez basın.
-3. **Telefonda** uygulamayı açtığınızda (veya **"Buluttan Çek"** dediğinizde) **08.12.2026** dahil tüm gün sonu kayıtlarının ürün dökümleri de artık görünecektir.
