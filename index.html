@@ -1031,7 +1031,7 @@
         // ==========================================
         // 0. CANLI TARİH & SAAT VE OTOMATİK GÜNCELLEME YENİLEYİCİ
         // ==========================================
-        const APP_VERSION_TAG = '2026.12.08.02';
+        const APP_VERSION_TAG = '2026.12.08.03';
         let initialPageFingerprint = null;
         let isAutoReloadScheduled = false;
 
@@ -1562,12 +1562,25 @@
             if (Array.isArray(parsed.dailyExpenses)) dailyExpenses = parsed.dailyExpenses;
             if (Array.isArray(parsed.onlinePayouts)) onlinePayouts = parsed.onlinePayouts;
             if (Array.isArray(parsed.permanentZArchive)) {
+                const existingMap = new Map(permanentZArchive.map(z => [z.id, z]));
                 if (ignoreDeletedCache) {
                     localStorage.removeItem('pos_deleted_z_ids');
-                    permanentZArchive = parsed.permanentZArchive.filter(Boolean);
+                    permanentZArchive = parsed.permanentZArchive.filter(Boolean).map(z => {
+                        const localMatch = existingMap.get(z.id);
+                        if ((!z.transactions || z.transactions.length === 0) && localMatch && Array.isArray(localMatch.transactions) && localMatch.transactions.length > 0) {
+                            z.transactions = localMatch.transactions;
+                        }
+                        return z;
+                    });
                 } else {
                     const deletedIds = JSON.parse(localStorage.getItem('pos_deleted_z_ids') || '[]');
-                    permanentZArchive = parsed.permanentZArchive.filter(z => z && !deletedIds.includes(z.id));
+                    permanentZArchive = parsed.permanentZArchive.filter(z => z && !deletedIds.includes(z.id)).map(z => {
+                        const localMatch = existingMap.get(z.id);
+                        if ((!z.transactions || z.transactions.length === 0) && localMatch && Array.isArray(localMatch.transactions) && localMatch.transactions.length > 0) {
+                            z.transactions = localMatch.transactions;
+                        }
+                        return z;
+                    });
                 }
             }
 
@@ -1587,6 +1600,21 @@
             renderMenuManagement();
             renderReports();
             if (selectedTableId) renderActiveTablePanel();
+        }
+
+        function summarizeZRecordItems(z) {
+            if (Array.isArray(z.itemsSummary) && z.itemsSummary.length > 0) {
+                return z.itemsSummary.map(it => [it.name, it.qty, it.total]);
+            }
+            const map = {};
+            (z.transactions || []).forEach(tx => {
+                (tx.items || []).forEach(it => {
+                    if (!map[it.name]) map[it.name] = { name: it.name, qty: 0, total: 0 };
+                    map[it.name].qty += Number(it.qty || 0);
+                    map[it.name].total += Number(it.price || 0) * Number(it.qty || 0);
+                });
+            });
+            return Object.values(map).sort((a, b) => b.qty - a.qty).map(it => [it.name, it.qty, it.total]);
         }
 
         function buildCompactSyncString(nowTs) {
@@ -1614,7 +1642,8 @@
                     cardRevenue: x.cardRevenue,
                     discountTotal: x.discountTotal,
                     expenseTotal: x.expenseTotal,
-                    totalRevenue: x.totalRevenue
+                    totalRevenue: x.totalRevenue,
+                    it: summarizeZRecordItems(x)
                 }))
             };
             return JSON.stringify(compact);
@@ -1653,7 +1682,10 @@
                 onlinePayouts: Array.isArray(c.p) ? c.p.map(x => ({
                     id: x[0], date: x[1], monthKey: x[2], platform: x[3], note: x[4], amount: x[5]
                 })) : onlinePayouts,
-                permanentZArchive: Array.isArray(c.z) ? c.z : permanentZArchive
+                permanentZArchive: Array.isArray(c.z) ? c.z.map(z => ({
+                    ...z,
+                    itemsSummary: Array.isArray(z.it) ? z.it.map(row => ({ name: row[0], qty: row[1], total: row[2] })) : (z.itemsSummary || [])
+                })) : permanentZArchive
             };
         }
 
@@ -3670,15 +3702,21 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             document.getElementById('z-detail-total').innerText = `${(record.totalRevenue || 0).toFixed(2)} ₺`;
 
             const itemMap = {};
-            (record.transactions || []).forEach(tx => {
-                (tx.items || []).forEach(it => {
-                    if (!itemMap[it.name]) {
-                        itemMap[it.name] = { name: it.name, qty: 0, total: 0 };
-                    }
-                    itemMap[it.name].qty += it.qty;
-                    itemMap[it.name].total += (it.price * it.qty);
+            if (Array.isArray(record.transactions) && record.transactions.length > 0) {
+                record.transactions.forEach(tx => {
+                    (tx.items || []).forEach(it => {
+                        if (!itemMap[it.name]) {
+                            itemMap[it.name] = { name: it.name, qty: 0, total: 0 };
+                        }
+                        itemMap[it.name].qty += Number(it.qty || 0);
+                        itemMap[it.name].total += (Number(it.price || 0) * Number(it.qty || 0));
+                    });
                 });
-            });
+            } else if (Array.isArray(record.itemsSummary) && record.itemsSummary.length > 0) {
+                record.itemsSummary.forEach(it => {
+                    itemMap[it.name] = { name: it.name, qty: Number(it.qty || 0), total: Number(it.total || 0) };
+                });
+            }
 
             const sortedItems = Object.values(itemMap).sort((a, b) => b.qty - a.qty);
             const listEl = document.getElementById('z-detail-items-list');
@@ -3802,3 +3840,9 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
     </script>
 </body>
 </html>
+```
+
+**Nasıl Güncellenir?**
+1. Bu güncel **`index.html`** dosyasını GitHub'a yükleyin (40 saniye bekleyin).
+2. **MacBook/PC'de** sayfayı yenileyin → **Bulut Eşitleme** → **"Buluta Gönder (Mac/PC)"** butonuna bir kez basın.
+3. **Telefonda** uygulamayı açtığınızda (veya **"Buluttan Çek"** dediğinizde) **08.12.2026** dahil tüm gün sonu kayıtlarının ürün dökümleri de artık görünecektir.
