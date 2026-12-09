@@ -1031,7 +1031,7 @@
         // ==========================================
         // 0. CANLI TARİH & SAAT VE OTOMATİK GÜNCELLEME YENİLEYİCİ
         // ==========================================
-        const APP_VERSION_TAG = '2026.12.08.04';
+        const APP_VERSION_TAG = '2026.12.09.01';
         let initialPageFingerprint = null;
         let isAutoReloadScheduled = false;
 
@@ -1603,6 +1603,9 @@
                                 z.itemsSummary = localMatch.itemsSummary;
                             }
                         }
+                        if (Array.isArray(z.itemsSummary) && z.itemsSummary.length > 0) {
+                            z.it = z.itemsSummary.map(it => [it.name, Number(it.qty || 0), Number(it.total || 0)]);
+                        }
                         return z;
                     });
             }
@@ -1824,7 +1827,12 @@
                     return false;
                 }
 
-                if (manualTrigger || (latestCompact.u > lastKnownCloudTimestamp && !hasUnsyncedLocalChanges)) {
+                const hasMissingLocalItemDetails = permanentZArchive.some(z => {
+                    normalizeZRecordItems(z);
+                    return !Array.isArray(z.itemsSummary) || z.itemsSummary.length === 0;
+                });
+
+                if (manualTrigger || hasMissingLocalItemDetails || (latestCompact.u > lastKnownCloudTimestamp && !hasUnsyncedLocalChanges)) {
                     const restored = restoreFromCompactSyncObj(latestCompact);
                     if (restored) {
                         applySyncedPayload(restored, manualTrigger);
