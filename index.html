@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" conatent="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -1031,7 +1031,7 @@
         // ==========================================
         // 0. CANLI TARİH & SAAT VE OTOMATİK GÜNCELLEME YENİLEYİCİ
         // ==========================================
-        const APP_VERSION_TAG = '2026.12.09.01';
+        const APP_VERSION_TAG = '2026.12.10.01';
         let initialPageFingerprint = null;
         let isAutoReloadScheduled = false;
 
@@ -1141,6 +1141,56 @@
             '11-10': { title: '10 Kasım Atatürk’ü Anma Günü', msg: 'Cumhuriyetimizin kurucusu Gazi Mustafa Kemal Atatürk’ü aramızdan ayrılışının yıl dönümünde saygı, sevgi ve özlemle anıyoruz.' }
         };
 
+        function checkFamilyBirthdayMatch(yearNum, mmdd) {
+            const familyBirthdays = [
+                {
+                    month: 1,
+                    day: 6,
+                    dateLabel: '6 Ocak',
+                    icon: '🎉',
+                    name: 'Nadir Dereli',
+                    message: 'BEYOĞLU Sandviç ailesi olarak Nadir Dereli’nin doğum gününü en içten dileklerimizle kutlar; sağlıklı, huzurlu ve başarı dolu nice güzel yaşlar dileriz!'
+                },
+                {
+                    month: 7,
+                    day: 4,
+                    dateLabel: '4 Temmuz',
+                    icon: '💐',
+                    name: 'Hediye Dereli',
+                    message: 'BEYOĞLU Sandviç ailesi olarak Hediye Dereli’nin doğum gününü en içten dileklerimizle kutlar; sağlık, mutluluk ve güzelliklerle dolu nice yıllar dileriz!'
+                }
+            ];
+
+            for (const b of familyBirthdays) {
+                const actualDate = new Date(yearNum, b.month - 1, b.day);
+                const actualMmdd = `${String(b.month).padStart(2, '0')}-${String(b.day).padStart(2, '0')}`;
+                const isSunday = actualDate.getDay() === 0;
+
+                if (isSunday) {
+                    const saturdayDate = new Date(yearNum, b.month - 1, b.day - 1);
+                    const satMmdd = `${String(saturdayDate.getMonth() + 1).padStart(2, '0')}-${String(saturdayDate.getDate()).padStart(2, '0')}`;
+                    if (mmdd === satMmdd) {
+                        return {
+                            theme: 'birthday',
+                            badge: `🎂 Erken Doğum Günü Kutlaması (${b.dateLabel} Pazar)`,
+                            icon: b.icon,
+                            title: `İyi ki Doğdun ${b.name}! Mutlu Yıllar!`,
+                            message: `Doğum günü yarın (${b.dateLabel} Pazar) olduğu için bugünden kutluyoruz: ${b.message}`
+                        };
+                    }
+                } else if (mmdd === actualMmdd) {
+                    return {
+                        theme: 'birthday',
+                        badge: '🎂 Doğum Günü Kutlaması',
+                        icon: b.icon,
+                        title: `İyi ki Doğdun ${b.name}! Mutlu Yıllar!`,
+                        message: b.message
+                    };
+                }
+            }
+            return null;
+        }
+
         function getActiveSpecialDayInfo() {
             const now = getTurkeyDateTime();
             const trParts = new Intl.DateTimeFormat('en-CA', {
@@ -1157,24 +1207,8 @@
             const mmdd = `${month}-${day}`;
             const dayOfWeek = now.getDay();
 
-            if (mmdd === '01-08') {
-                return {
-                    theme: 'birthday',
-                    badge: '🎂 Doğum Günü Kutlaması',
-                    icon: '🎉',
-                    title: 'İyi ki Doğdun Nadir Dereli! Mutlu Yıllar!',
-                    message: 'BEYOĞLU Sandviç ailesi olarak Nadir Dereli’nin doğum gününü en içten dileklerimizle kutlar; sağlıklı, huzurlu ve başarı dolu nice güzel yaşlar dileriz!'
-                };
-            }
-            if (mmdd === '07-04') {
-                return {
-                    theme: 'birthday',
-                    badge: '🎂 Doğum Günü Kutlaması',
-                    icon: '💐',
-                    title: 'İyi ki Doğdun Hediye Dereli! Mutlu Yıllar!',
-                    message: 'BEYOĞLU Sandviç ailesi olarak Hediye Dereli’nin doğum gününü en içten dileklerimizle kutlar; sağlık, mutluluk ve güzelliklerle dolu nice yıllar dileriz!'
-                };
-            }
+            const birthdayMatch = checkFamilyBirthdayMatch(Number(year), mmdd);
+            if (birthdayMatch) return birthdayMatch;
 
             if (NATIONAL_HOLIDAYS[mmdd]) {
                 return {
