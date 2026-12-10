@@ -512,8 +512,9 @@
                         <p id="stat-discount-sub" class="text-[10px] text-purple-400 mt-0.5">İskonto: 0.00 ₺</p>
                     </div>
                     <div class="col-span-2 sm:col-span-1 bg-slate-900 p-3.5 sm:p-5 rounded-2xl border border-slate-800">
-                        <span class="text-[10px] sm:text-xs text-slate-400 font-medium">TAMAMLANAN İŞLEM</span>
-                        <p id="stat-order-count" class="text-lg sm:text-2xl font-bold text-amber-400 mt-1">0 Adet</p>
+                        <span class="text-[10px] sm:text-xs text-slate-400 font-medium">GÜNLÜK ORTALAMA CİRO</span>
+                        <p id="stat-daily-avg-revenue" class="text-lg sm:text-2xl font-bold text-amber-400 mt-1">0.00 ₺</p>
+                        <p id="stat-order-count" class="text-[10px] text-slate-400 mt-0.5">Bugün: 0 İşlem</p>
                     </div>
                 </div>
 
@@ -597,14 +598,19 @@
                     </div>
                 </div>
 
-                <!-- AY SONU TOPLAM CİRO KARTI -->
-                <div class="bg-gradient-to-r from-emerald-950/50 to-slate-900 p-4 sm:p-5 rounded-2xl border border-emerald-500/30 flex flex-wrap items-center justify-between gap-3">
+                <!-- AY SONU TOPLAM CİRO & GÜNLÜK ORTALAMA KARTI -->
+                <div class="bg-gradient-to-r from-emerald-950/50 to-slate-900 p-4 sm:p-5 rounded-2xl border border-emerald-500/30 flex flex-wrap items-center justify-between gap-4">
                     <div>
                         <span id="monthly-period-label" class="text-xs font-bold uppercase tracking-wider text-emerald-400">Ay Sonu Toplam Cirosu</span>
                         <p id="stat-monthly-revenue" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">0.00 ₺</p>
                         <p id="stat-monthly-breakdown" class="text-[11px] sm:text-xs text-slate-400 mt-1">Nakit: 0.00 ₺ • Kart: 0.00 ₺ • Trendyol/Online: 0.00 ₺</p>
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="bg-slate-900/90 border border-amber-500/30 px-4 py-2.5 rounded-xl">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400 block">Günlük Ortalama Ciro</span>
+                            <span id="stat-monthly-daily-avg" class="text-lg sm:text-xl font-extrabold text-white">0.00 ₺</span>
+                            <span id="stat-monthly-avg-days" class="text-[10px] text-slate-400 block">0 Gün Ortalaması</span>
+                        </div>
                         <input type="month" id="report-month-filter" onchange="renderReports()" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
                     </div>
                 </div>
@@ -1034,7 +1040,7 @@
         // ==========================================
         // 0. CANLI TARİH & SAAT VE OTOMATİK GÜNCELLEME YENİLEYİCİ
         // ==========================================
-        const APP_VERSION_TAG = '2026.12.10.01';
+        const APP_VERSION_TAG = '2026.12.10.02';
         let initialPageFingerprint = null;
         let isAutoReloadScheduled = false;
 
@@ -3459,7 +3465,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             document.getElementById('stat-expense-total').innerText = `${totalExp.toFixed(2)} ₺`;
             const discSub = document.getElementById('stat-discount-sub');
             if (discSub) discSub.innerText = `İskonto: ${totalDisc.toFixed(2)} ₺`;
-            document.getElementById('stat-order-count').innerText = `${salesHistory.length} Adet`;
+            document.getElementById('stat-order-count').innerText = `Bugün: ${salesHistory.length} İşlem`;
 
             renderDailyExpensesList();
 
@@ -3498,6 +3504,18 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                 monthlyExp += totalExp;
                 monthlyTotal += totalRev;
             }
+
+            const activeDayIncluded = (selectedMonth === currentMonthKey && totalRev > 0) ? 1 : 0;
+            const totalActiveDaysCount = filteredArchive.length + activeDayIncluded;
+            const dailyAvgRevenue = totalActiveDaysCount > 0 ? (monthlyTotal / totalActiveDaysCount) : 0;
+
+            const topDailyAvgEl = document.getElementById('stat-daily-avg-revenue');
+            if (topDailyAvgEl) topDailyAvgEl.innerText = `${dailyAvgRevenue.toFixed(2)} ₺`;
+
+            const monthlyDailyAvgEl = document.getElementById('stat-monthly-daily-avg');
+            const monthlyAvgDaysEl = document.getElementById('stat-monthly-avg-days');
+            if (monthlyDailyAvgEl) monthlyDailyAvgEl.innerText = `${dailyAvgRevenue.toFixed(2)} ₺`;
+            if (monthlyAvgDaysEl) monthlyAvgDaysEl.innerText = `${totalActiveDaysCount} Çalışma Günü Ortalaması`;
 
             const monthlyTotalEl = document.getElementById('stat-monthly-revenue');
             const monthlyBreakEl = document.getElementById('stat-monthly-breakdown');
