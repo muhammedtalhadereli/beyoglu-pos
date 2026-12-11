@@ -26,7 +26,7 @@
         ::-webkit-scrollbar-thumb:hover { background: #64748b; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        
+
         @page {
             size: 48mm 210mm;
             margin: 0mm;
@@ -367,7 +367,7 @@
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col items-center justify-center relative overflow-hidden min-h-[260px]">
                         <video id="mood-video" autoplay playsinline class="hidden w-full h-60 object-cover rounded-xl bg-black border border-slate-700"></video>
                         <canvas id="mood-canvas" class="hidden"></canvas>
-                        
+
                         <div id="cam-placeholder" class="text-center p-4 text-slate-500">
                             <i class="fa-solid fa-camera text-4xl mb-2 text-slate-700"></i>
                             <p class="text-sm font-medium text-slate-400">Kamera Kapalı</p>
@@ -1004,7 +1004,7 @@
                 </div>
                 <button onclick="closeReceiptModal()" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
-            
+
             <div class="p-5 bg-slate-950 flex justify-center overflow-y-auto max-h-[60vh]">
                 <div id="visual-receipt-paper" class="bg-white text-slate-900 w-[215px] p-3 rounded shadow-lg font-mono text-[11px] leading-snug"></div>
             </div>
@@ -1046,34 +1046,210 @@
 
     <script>
         // ==========================================
-        // TEMEL DEĞİŞKENLER, SAAT, PWA VE ÖZEL GÜNLER
+        // GÖMÜLÜ YEDEK VERİ (Beyoglu_Sandvic_POS_Yedek_2026-12-11.json)
         // ==========================================
-        const DEFAULT_MENU_ITEMS = [
-            { id: 1, name: 'Karışık Sandviç', category: 'Sandviçler', price: 230 },
-            { id: 2, name: 'Kavurmalı Sandviç', category: 'Sandviçler', price: 290 },
-            { id: 3, name: 'Etli Karışık Sandviç', category: 'Sandviçler', price: 340 },
-            { id: 4, name: 'Sucuk Kaşar Sandviç', category: 'Sandviçler', price: 220 },
-            { id: 5, name: 'Salam Kaşar Sandviç', category: 'Sandviçler', price: 190 },
-            { id: 6, name: 'Kaşarlı Sandviç', category: 'Sandviçler', price: 170 },
-            { id: 7, name: 'Sucuk Kaşar Tost', category: 'Tostlar', price: 220 },
-            { id: 8, name: 'Kavurma Kaşar Tost', category: 'Tostlar', price: 250 },
-            { id: 9, name: 'Mega Karışık Tost', category: 'Tostlar', price: 320 },
-            { id: 10, name: 'Kaşarlı Tost', category: 'Tostlar', price: 170 },
-            { id: 11, name: 'Beyaz Peynirli Tost', category: 'Tostlar', price: 160 },
-            { id: 12, name: 'Kahvaltı Tabağı', category: 'Tabak', price: 260 },
-            { id: 13, name: 'Menemen', category: 'Yumurta Çeşitleri', price: 210 },
-            { id: 14, name: 'Sucuklu Yumurta', category: 'Yumurta Çeşitleri', price: 220 },
-            { id: 15, name: 'Kavurmalı Yumurta', category: 'Yumurta Çeşitleri', price: 260 },
-            { id: 16, name: 'Sahanda Yumurta', category: 'Yumurta Çeşitleri', price: 150 },
-            { id: 17, name: 'Küçük Çay', category: 'İçecekler', price: 20 },
-            { id: 18, name: 'Büyük Çay', category: 'İçecekler', price: 30 },
-            { id: 19, name: 'Coca Cola', category: 'İçecekler', price: 80 },
-            { id: 20, name: 'Teneke İçecekler', category: 'İçecekler', price: 80 },
-            { id: 21, name: 'Gazoz', category: 'İçecekler', price: 60 },
-            { id: 22, name: 'Soda', category: 'İçecekler', price: 40 },
-            { id: 23, name: 'Ayran', category: 'İçecekler', price: 45 },
-            { id: 24, name: 'Su', category: 'İçecekler', price: 20 }
-        ];
+        const EMBEDDED_BACKUP_DATA = {
+          "app": "BEYOGLU_SANDVIC_POS",
+          "exportedAt": "2026-12-11T11:36:51.984Z",
+          "menuItems": [
+            { "id": 1, "name": "Karışık Sandviç", "category": "Sandviçler", "price": 230 },
+            { "id": 2, "name": "Etli Karışık Sandviç", "category": "Sandviçler", "price": 340 },
+            { "id": 3, "name": "Kavurmalı Sandviç", "category": "Sandviçler", "price": 290 },
+            { "id": 4, "name": "Ton Balıklı Sandviç", "category": "Sandviçler", "price": 290 },
+            { "id": 5, "name": "Tatlı Sandviç", "category": "Sandviçler", "price": 230 },
+            { "id": 6, "name": "Sucuk Kaşar Tost", "category": "Tostlar", "price": 220 },
+            { "id": 7, "name": "Kavurma Kaşar Tost", "category": "Tostlar", "price": 250 },
+            { "id": 8, "name": "Kaşarlı Tost", "category": "Tostlar", "price": 180 },
+            { "id": 9, "name": "Sucuk Kaşar Kavurma Tost", "category": "Tostlar", "price": 290 },
+            { "id": 10, "name": "Mega Karışık Tost", "category": "Tostlar", "price": 320 },
+            { "id": 11, "name": "Menemen", "category": "Yumurta Çeşitleri", "price": 210 },
+            { "id": 12, "name": "Sucuklu Yumurta", "category": "Yumurta Çeşitleri", "price": 200 },
+            { "id": 13, "name": "Sade Omlet", "category": "Yumurta Çeşitleri", "price": 150 },
+            { "id": 14, "name": "Kavurmalı Yumurta", "category": "Yumurta Çeşitleri", "price": 220 },
+            { "id": 1796283357513, "name": "peynirli yumurta", "category": "Yumurta Çeşitleri", "price": 180 },
+            { "id": 1796203782126, "name": "Haşlanmış Yumurta", "category": "Yumurta Çeşitleri", "price": 20 },
+            { "id": 15, "name": "Gazoz", "category": "İçecekler", "price": 60 },
+            { "id": 20, "name": "Coca Cola", "category": "İçecekler", "price": 80 },
+            { "id": 21, "name": "Teneke İçecekler", "category": "İçecekler", "price": 80 },
+            { "id": 22, "name": "Kutu İçecekler", "category": "İçecekler", "price": 30 },
+            { "id": 23, "name": "Türk Kahvesi", "category": "İçecekler", "price": 70 },
+            { "id": 24, "name": "Soda", "category": "İçecekler", "price": 30 },
+            { "id": 25, "name": "Büyük Çay", "category": "İçecekler", "price": 30 },
+            { "id": 26, "name": "Küçük Çay", "category": "İçecekler", "price": 20 },
+            { "id": 1796198210156, "name": "su", "category": "İçecekler", "price": 20 },
+            { "id": 1796292154039, "name": "Küçük Tabak", "category": "Tabak", "price": 150 },
+            { "id": 1796366107233, "name": "bal kaymak", "category": "Tabak", "price": 60 },
+            { "id": 1796381815182, "name": "peynir tabağı", "category": "Tabak", "price": 60 },
+            { "id": 1796455876862, "name": "kahvaltı tabağı", "category": "Tabak", "price": 250 },
+            { "id": 1796981859814, "name": "Küçük sandviç", "category": "Sandviçler", "price": 200 }
+          ],
+          "tables": [
+            { "id": 1, "name": "Masa 1", "orders": [], "openedAt": null, "discount": { "type": "percent", "value": 0 } },
+            { "id": 2, "name": "Masa 2", "orders": [], "openedAt": null, "discount": { "type": "percent", "value": 0 } },
+            { "id": 3, "name": "Masa 3", "orders": [], "openedAt": null, "discount": { "type": "percent", "value": 0 } },
+            { "id": 4, "name": "Masa 4", "orders": [], "openedAt": null, "discount": { "type": "percent", "value": 0 } },
+            { "id": 5, "name": "Masa 5", "orders": [], "openedAt": null, "discount": { "type": "percent", "value": 0 } },
+            { "id": 6, "name": "Masa 6", "orders": [], "openedAt": null, "discount": { "type": "percent", "value": 0 } },
+            { "id": 7, "name": "Masa 7", "orders": [], "openedAt": null, "discount": { "type": "percent", "value": 0 } },
+            { "id": 8, "name": "Masa 8", "orders": [], "openedAt": null, "discount": { "type": "percent", "value": 0 } },
+            { "id": 9, "name": "Masa 9", "orders": [], "openedAt": null, "discount": { "type": "percent", "value": 0 } },
+            { "id": 10, "name": "Masa 10", "orders": [], "openedAt": null, "discount": { "type": "percent", "value": 0 } },
+            { "id": 11, "name": "Masa 11", "orders": [], "openedAt": null, "discount": { "type": "percent", "value": 0 } },
+            { "id": 12, "name": "Masa 12", "orders": [], "openedAt": null, "discount": { "type": "percent", "value": 0 } },
+            { "id": 13, "name": "Masa 13", "orders": [], "openedAt": null, "discount": { "type": "percent", "value": 0 } },
+            { "id": 14, "name": "Masa 14", "orders": [], "openedAt": null, "discount": { "type": "percent", "value": 0 } },
+            {
+              "id": 15,
+              "name": "Masa 15",
+              "orders": [{ "id": 26, "name": "Küçük Çay", "category": "İçecekler", "price": 20, "qty": 13, "note": "" }],
+              "openedAt": "08:04",
+              "discount": { "type": "percent", "value": 0 }
+            }
+          ],
+          "salesHistory": [
+            { "id": 1796988922591, "time": "14:35", "tableName": "Gel-Al / Tezgah", "method": "Nakit", "discount": 0, "items": [{ "name": "Karışık Sandviç", "price": 230, "qty": 1 }, { "name": "Kutu İçecekler", "price": 30, "qty": 1 }], "total": 260 },
+            { "id": 1796988863313, "time": "14:34", "tableName": "Gel-Al / Tezgah", "method": "Nakit", "discount": 0, "items": [{ "name": "Karışık Sandviç", "price": 230, "qty": 1 }], "total": 230 },
+            { "id": 1796988207326, "time": "14:23", "tableName": "Masa 1", "method": "Kredi Kartı", "discount": 0, "items": [{ "name": "Menemen", "price": 210, "qty": 3 }, { "name": "Sucuklu Yumurta", "price": 200, "qty": 1 }, { "name": "Karışık Sandviç", "price": 230, "qty": 5 }, { "name": "Büyük Çay", "price": 30, "qty": 5 }], "total": 2130 },
+            { "id": 1796986954913, "time": "14:02", "tableName": "Masa 1", "method": "Nakit", "discount": 0, "items": [{ "name": "kahvaltı tabağı", "price": 250, "qty": 1 }], "total": 250 },
+            { "id": 1796985645632, "time": "13:40", "tableName": "Masa 3", "method": "Kredi Kartı", "discount": 0, "items": [{ "name": "Sade Omlet", "price": 150, "qty": 1 }], "total": 150 },
+            { "id": 1796985384285, "time": "13:36", "tableName": "Gel-Al / Tezgah", "method": "Nakit", "discount": 0, "items": [{ "name": "Sucuk Kaşar Tost", "price": 220, "qty": 1 }], "total": 220 },
+            { "id": 1796984524393, "time": "13:22", "tableName": "Gel-Al / Tezgah", "method": "Nakit", "discount": 0, "items": [{ "name": "Kavurma Kaşar Tost", "price": 250, "qty": 1 }], "total": 250 },
+            { "id": 1796984514579, "time": "13:21", "tableName": "Gel-Al / Tezgah", "method": "Nakit", "discount": 0, "items": [{ "name": "Kavurmalı Sandviç", "price": 290, "qty": 1 }], "total": 290 },
+            { "id": 1796981598891, "time": "12:33", "tableName": "Masa 3", "method": "Kredi Kartı", "discount": 0, "items": [{ "name": "Karışık Sandviç", "price": 230, "qty": 1 }, { "name": "Büyük Çay", "price": 30, "qty": 1 }], "total": 260 },
+            { "id": 1796981579020, "time": "12:32", "tableName": "Masa 3 (Parçalı)", "method": "Kredi Kartı", "discount": 0, "items": [{ "name": "Büyük Çay", "price": 30, "qty": 1 }, { "name": "Karışık Sandviç", "price": 230, "qty": 1 }], "total": 260 },
+            { "id": 1796980984365, "time": "12:23", "tableName": "Gel-Al / Tezgah", "method": "Kredi Kartı", "discount": 0, "items": [{ "name": "Karışık Sandviç", "price": 230, "qty": 1 }, { "name": "Büyük Çay", "price": 30, "qty": 1 }], "total": 260 },
+            { "id": 1796980890453, "time": "12:21", "tableName": "Masa 1", "method": "Kredi Kartı", "discount": 0, "items": [{ "name": "Karışık Sandviç", "price": 230, "qty": 1 }, { "name": "Büyük Çay", "price": 30, "qty": 3 }], "total": 320 },
+            { "id": 1796980841772, "time": "12:20", "tableName": "Masa 1 (Parçalı)", "method": "Kredi Kartı", "discount": 0, "items": [{ "name": "Büyük Çay", "price": 30, "qty": 3 }, { "name": "Karışık Sandviç", "price": 230, "qty": 1 }], "total": 320 },
+            { "id": 1796980826537, "time": "12:20", "tableName": "Masa 1 (Parçalı)", "method": "Kredi Kartı", "discount": 0, "items": [{ "name": "peynir tabağı", "price": 60, "qty": 2 }, { "name": "Teneke İçecekler", "price": 80, "qty": 1 }, { "name": "Büyük Çay", "price": 30, "qty": 3 }, { "name": "Karışık Sandviç", "price": 230, "qty": 1 }], "total": 520 },
+            { "id": 1796980403653, "time": "12:13", "tableName": "Masa 2", "method": "Kredi Kartı", "discount": 0, "items": [{ "name": "Gazoz", "price": 60, "qty": 1 }, { "name": "Karışık Sandviç", "price": 230, "qty": 1 }], "total": 290 },
+            { "id": 1796979700231, "time": "12:01", "tableName": "Masa 2", "method": "Kredi Kartı", "discount": 0, "items": [{ "name": "Büyük Çay", "price": 30, "qty": 4 }, { "name": "Kavurmalı Sandviç", "price": 290, "qty": 1 }, { "name": "Karışık Sandviç", "price": 230, "qty": 1 }, { "name": "Küçük Çay", "price": 20, "qty": 2 }, { "name": "Tatlı Sandviç", "price": 230, "qty": 1 }], "total": 910 },
+            { "id": 1796976993572, "time": "11:16", "tableName": "Masa 1", "method": "Nakit", "discount": 0, "items": [{ "name": "Tatlı Sandviç", "price": 230, "qty": 1 }, { "name": "Kutu İçecekler", "price": 30, "qty": 1 }, { "name": "Büyük Çay", "price": 30, "qty": 1 }], "total": 290 },
+            { "id": 1796974752953, "time": "10:39", "tableName": "Gel-Al / Tezgah", "method": "Kredi Kartı", "discount": 10, "items": [{ "name": "Karışık Sandviç", "price": 230, "qty": 1 }, { "name": "Kavurmalı Sandviç", "price": 290, "qty": 2 }, { "name": "Coca Cola", "price": 80, "qty": 1 }, { "name": "su", "price": 20, "qty": 1 }], "total": 900 },
+            { "id": 1796974636303, "time": "10:37", "tableName": "Gel-Al / Tezgah", "method": "Nakit", "discount": 0, "items": [{ "name": "Etli Karışık Sandviç", "price": 340, "qty": 1 }, { "name": "su", "price": 20, "qty": 1 }], "total": 360 },
+            { "id": 1796974599574, "time": "10:36", "tableName": "Gel-Al / Tezgah", "method": "Kredi Kartı", "discount": 0, "items": [{ "name": "Karışık Sandviç", "price": 230, "qty": 3 }, { "name": "su", "price": 20, "qty": 1 }], "total": 710 },
+            { "id": 1796974080985, "time": "10:28", "tableName": "Masa 1", "method": "Nakit", "discount": 0, "items": [{ "name": "Menemen", "price": 210, "qty": 1 }, { "name": "Büyük Çay", "price": 30, "qty": 1 }], "total": 240 },
+            { "id": 1796973253604, "time": "10:14", "tableName": "Gel-Al / Tezgah", "method": "Kredi Kartı", "discount": 0, "items": [{ "name": "Karışık Sandviç", "price": 230, "qty": 2 }], "total": 460 },
+            { "id": 1796971734050, "time": "09:48", "tableName": "Gel-Al / Tezgah", "method": "Kredi Kartı", "discount": 0, "items": [{ "name": "Kavurmalı Sandviç", "price": 290, "qty": 2 }], "total": 580 },
+            { "id": 1796969702204, "time": "09:15", "tableName": "Masa 1", "method": "Kredi Kartı", "discount": 0, "items": [{ "name": "Kavurmalı Yumurta", "price": 220, "qty": 2 }, { "name": "Gazoz", "price": 60, "qty": 2 }], "total": 560 },
+            { "id": 1796968309309, "time": "08:51", "tableName": "Gel-Al / Tezgah", "method": "Kredi Kartı", "discount": 0, "items": [{ "name": "su", "price": 20, "qty": 1 }], "total": 20 },
+            { "id": 1796967468561, "time": "08:37", "tableName": "Masa 1", "method": "Kredi Kartı", "discount": 0, "items": [{ "name": "Karışık Sandviç", "price": 230, "qty": 2 }, { "name": "Büyük Çay", "price": 30, "qty": 3 }], "total": 550 },
+            { "id": 1796967061618, "time": "08:31", "tableName": "Masa 3", "method": "Nakit", "discount": 0, "items": [{ "name": "Büyük Çay", "price": 30, "qty": 1 }, { "name": "Etli Karışık Sandviç", "price": 340, "qty": 1 }], "total": 370 },
+            { "id": 1796966518806, "time": "08:21", "tableName": "Gel-Al / Tezgah", "method": "Kredi Kartı", "discount": 0, "items": [{ "name": "Karışık Sandviç", "price": 230, "qty": 3 }], "total": 690 },
+            { "id": 1796965393788, "time": "08:03", "tableName": "Gel-Al / Tezgah", "method": "Nakit", "discount": 0, "items": [{ "name": "Sucuk Kaşar Tost", "price": 220, "qty": 1 }], "total": 220 },
+            { "id": 1796965140713, "time": "07:59", "tableName": "Gel-Al / Tezgah", "method": "Kredi Kartı", "discount": 0, "items": [{ "name": "Karışık Sandviç", "price": 230, "qty": 3 }], "total": 690 },
+            { "id": 1796964794593, "time": "07:53", "tableName": "Masa 1", "method": "Kredi Kartı", "discount": 0, "items": [{ "name": "Menemen", "price": 210, "qty": 4 }, { "name": "Büyük Çay", "price": 30, "qty": 4 }, { "name": "Küçük Çay", "price": 20, "qty": 4 }, { "name": "Karışık Sandviç", "price": 230, "qty": 1 }], "total": 1270 },
+            { "id": 1796964686326, "time": "07:51", "tableName": "Masa 3", "method": "Nakit", "discount": 0, "items": [{ "name": "Karışık Sandviç", "price": 230, "qty": 1 }, { "name": "Küçük Çay", "price": 20, "qty": 1 }], "total": 250 },
+            { "id": 1796964560907, "time": "07:49", "tableName": "Gel-Al / Tezgah", "method": "Nakit", "discount": 30, "items": [{ "name": "Karışık Sandviç", "price": 230, "qty": 1 }], "total": 200 },
+            { "id": 1796964533949, "time": "07:48", "tableName": "Gel-Al / Tezgah", "method": "Nakit", "discount": 0, "items": [{ "name": "Sucuk Kaşar Tost", "price": 220, "qty": 1 }], "total": 220 },
+            { "id": 1796962404395, "time": "07:13", "tableName": "Masa 1", "method": "Nakit", "discount": 0, "items": [{ "name": "Karışık Sandviç", "price": 230, "qty": 1 }, { "name": "Küçük Çay", "price": 20, "qty": 1 }], "total": 250 },
+            { "id": 1796962298026, "time": "07:11", "tableName": "Gel-Al / Tezgah", "method": "Kredi Kartı", "discount": 0, "items": [{ "name": "Kavurmalı Sandviç", "price": 290, "qty": 1 }], "total": 290 }
+          ],
+          "dailyExpenses": [
+            { "id": 1796987907233, "time": "14:18", "category": "Fırın / Ekmek", "desc": "Ekmek", "amount": 180 },
+            { "id": 1796987872370, "time": "14:17", "category": "Toptancı / Şarküteri", "desc": "Pazar", "amount": 1610 },
+            { "id": 1796975276127, "time": "10:47", "category": "Fırın / Ekmek", "desc": "ekmek", "amount": 400 }
+          ],
+          "onlinePayouts": [
+            { "id": 1796805515836, "date": "09.12.2026", "rawDate": "2026-12-09", "monthKey": "2026-12", "platform": "Yemeksepeti", "note": "Haftalık Hakediş Ödemesi", "amount": 470 },
+            { "id": 1796648488881, "date": "07.12.2026", "rawDate": "2026-12-07", "monthKey": "2026-12", "platform": "Trendyol Yemek", "note": "Haftalık Hakediş Ödemesi", "amount": 460 }
+          ],
+          "permanentZArchive": [
+            {
+              "id": 1796903214379,
+              "monthKey": "2026-12",
+              "date": "10.12.2026 14:46:54",
+              "orderCount": 26,
+              "cashTotal": 3880,
+              "cardTotal": 4630,
+              "discountTotal": 80,
+              "expenseTotal": 1320,
+              "grandTotal": 8510,
+              "itemsSummary": [
+                { "name": "Karışık Sandviç", "qty": 16, "total": 3680 },
+                { "name": "Büyük Çay", "qty": 12, "total": 360 },
+                { "name": "Küçük Çay", "qty": 4, "total": 80 },
+                { "name": "su", "qty": 4, "total": 80 },
+                { "name": "Menemen", "qty": 3, "total": 630 },
+                { "name": "Etli Karışık Sandviç", "qty": 3, "total": 1020 },
+                { "name": "Kavurmalı Sandviç", "qty": 3, "total": 870 },
+                { "name": "Coca Cola", "qty": 2, "total": 160 },
+                { "name": "Sade Omlet", "qty": 2, "total": 300 },
+                { "name": "Gazoz", "qty": 2, "total": 120 },
+                { "name": "Teneke İçecekler", "qty": 1, "total": 80 },
+                { "name": "kahvaltı tabağı", "qty": 1, "total": 250 },
+                { "name": "Tatlı Sandviç", "qty": 1, "total": 230 },
+                { "name": "Kavurmalı Yumurta", "qty": 1, "total": 220 },
+                { "name": "Sucuklu Yumurta", "qty": 1, "total": 200 },
+                { "name": "peynir tabağı", "qty": 1, "total": 60 },
+                { "name": "Kavurma Kaşar Tost", "qty": 1, "total": 250 }
+              ]
+            },
+            {
+              "id": 1796817223780,
+              "monthKey": "2026-12",
+              "date": "09.12.2026 14:53:43",
+              "orderCount": 24,
+              "cashTotal": 2570,
+              "cardTotal": 6860,
+              "discountTotal": 110,
+              "expenseTotal": 380,
+              "grandTotal": 9430,
+              "itemsSummary": [
+                { "name": "Karışık Sandviç", "qty": 25, "total": 5750 },
+                { "name": "Büyük Çay", "qty": 11, "total": 330 },
+                { "name": "Küçük Çay", "qty": 5, "total": 100 },
+                { "name": "Sucuk Kaşar Tost", "qty": 4, "total": 880 },
+                { "name": "Kutu İçecekler", "qty": 4, "total": 120 },
+                { "name": "Teneke İçecekler", "qty": 3, "total": 240 },
+                { "name": "Etli Karışık Sandviç", "qty": 2, "total": 680 },
+                { "name": "Kavurma Kaşar Tost", "qty": 2, "total": 500 },
+                { "name": "Gazoz", "qty": 1, "total": 60 },
+                { "name": "Tatlı Sandviç", "qty": 1, "total": 230 },
+                { "name": "Kavurmalı Sandviç", "qty": 1, "total": 290 },
+                { "name": "Sucuklu Yumurta", "qty": 1, "total": 200 },
+                { "name": "peynir tabağı", "qty": 1, "total": 60 },
+                { "name": "Coca Cola", "qty": 1, "total": 80 },
+                { "name": "su", "qty": 1, "total": 20 }
+              ]
+            },
+            {
+              "id": 1796733251211,
+              "monthKey": "2026-12",
+              "date": "08.12.2026 15:34:11",
+              "orderCount": 19,
+              "cashTotal": 4640,
+              "cardTotal": 2670,
+              "discountTotal": 40,
+              "expenseTotal": 340,
+              "grandTotal": 7310,
+              "itemsSummary": [
+                { "name": "Karışık Sandviç", "qty": 15, "total": 3450 },
+                { "name": "Büyük Çay", "qty": 12, "total": 360 },
+                { "name": "Küçük Çay", "qty": 8, "total": 160 },
+                { "name": "su", "qty": 4, "total": 80 },
+                { "name": "Kavurmalı Sandviç", "qty": 3, "total": 870 },
+                { "name": "Kavurma Kaşar Tost", "qty": 2, "total": 500 },
+                { "name": "Menemen", "qty": 2, "total": 420 },
+                { "name": "Teneke İçecekler", "qty": 2, "total": 160 },
+                { "name": "Etli Karışık Sandviç", "qty": 1, "total": 340 },
+                { "name": "Gazoz", "qty": 1, "total": 60 },
+                { "name": "Tatlı Sandviç", "qty": 1, "total": 230 },
+                { "name": "peynirli yumurta", "qty": 1, "total": 180 },
+                { "name": "Sucuk Kaşar Tost", "qty": 1, "total": 220 },
+                { "name": "Ton Balıklı Sandviç", "qty": 1, "total": 290 },
+                { "name": "Soda", "qty": 1, "total": 30 }
+              ]
+            },
+            { "id": 1796645313932, "monthKey": "2026-12", "date": "07.12.2026 15:08:33", "orderCount": 27, "cashTotal": 2970, "cardTotal": 6380, "discountTotal": 40, "expenseTotal": 460, "grandTotal": 9350, "itemsSummary": [] },
+            { "id": 1796473052499, "monthKey": "2026-12", "date": "5.12.2026 15:17:32", "orderCount": 31, "cashTotal": 8080, "cardTotal": 3170, "discountTotal": 50, "expenseTotal": 380, "grandTotal": 11250, "itemsSummary": [] },
+            { "id": 1796387067296, "monthKey": "2026-12", "date": "4.12.2026 15:24:27", "orderCount": 33, "cashTotal": 8530, "cardTotal": 9620, "discountTotal": 35, "expenseTotal": 3210, "grandTotal": 18150, "itemsSummary": [] },
+            { "id": 1796299238887, "monthKey": "2026-12", "date": "3.12.2026 15:00:38", "orderCount": 21, "cashTotal": 4370, "cardTotal": 3240, "discountTotal": 10, "expenseTotal": 340, "grandTotal": 7610, "itemsSummary": [] },
+            { "id": 1796213033065, "monthKey": "2026-12", "date": "2.12.2026 15:03:53", "orderCount": 25, "cashTotal": 3940, "cardTotal": 4860, "discountTotal": 110, "expenseTotal": 420, "grandTotal": 8800, "itemsSummary": [] },
+            { "id": 1796000001001, "monthKey": "2026-12", "date": "01.12.2026 22:00:00", "orderCount": 0, "cashTotal": 3500, "cardTotal": 1840, "discountTotal": 0, "expenseTotal": 970, "grandTotal": 6310, "itemsSummary": [] }
+          ]
+        };
+
+        const DEFAULT_MENU_ITEMS = EMBEDDED_BACKUP_DATA.menuItems;
 
         function safeLoadJSON(key, fallback) {
             try {
@@ -1086,31 +1262,39 @@
             }
         }
 
-        let menuItems = safeLoadJSON('pos_menu_items', DEFAULT_MENU_ITEMS);
-        if (!Array.isArray(menuItems) || menuItems.length === 0) menuItems = [...DEFAULT_MENU_ITEMS];
+        function seedEmbeddedBackupIfEmpty() {
+            const seededFlag = localStorage.getItem('pos_embedded_20261211_seeded');
+            if (!seededFlag) {
+                localStorage.setItem('pos_menu_items', JSON.stringify(EMBEDDED_BACKUP_DATA.menuItems));
+                localStorage.setItem('pos_tables', JSON.stringify(EMBEDDED_BACKUP_DATA.tables));
+                localStorage.setItem('pos_sales_history', JSON.stringify(EMBEDDED_BACKUP_DATA.salesHistory));
+                localStorage.setItem('pos_daily_expenses', JSON.stringify(EMBEDDED_BACKUP_DATA.dailyExpenses));
+                localStorage.setItem('pos_online_payouts', JSON.stringify(EMBEDDED_BACKUP_DATA.onlinePayouts));
+                localStorage.setItem('pos_permanent_z_archive', JSON.stringify(EMBEDDED_BACKUP_DATA.permanentZArchive));
+                localStorage.setItem('pos_embedded_20261211_seeded', '1');
+            }
+        }
+        seedEmbeddedBackupIfEmpty();
 
-        let tables = safeLoadJSON('pos_tables', null);
+        let menuItems = safeLoadJSON('pos_menu_items', EMBEDDED_BACKUP_DATA.menuItems);
+        if (!Array.isArray(menuItems) || menuItems.length === 0) menuItems = [...EMBEDDED_BACKUP_DATA.menuItems];
+
+        let tables = safeLoadJSON('pos_tables', EMBEDDED_BACKUP_DATA.tables);
         if (!Array.isArray(tables) || tables.length === 0) {
-            tables = Array.from({ length: 15 }, (_, i) => ({
-                id: i + 1,
-                name: `Masa ${i + 1}`,
-                orders: [],
-                openedAt: null,
-                discount: { type: 'percent', value: 0 }
-            }));
+            tables = JSON.parse(JSON.stringify(EMBEDDED_BACKUP_DATA.tables));
         }
 
-        let salesHistory = safeLoadJSON('pos_sales_history', []);
-        if (!Array.isArray(salesHistory)) salesHistory = [];
+        let salesHistory = safeLoadJSON('pos_sales_history', EMBEDDED_BACKUP_DATA.salesHistory);
+        if (!Array.isArray(salesHistory)) salesHistory = [...EMBEDDED_BACKUP_DATA.salesHistory];
 
-        let dailyExpenses = safeLoadJSON('pos_daily_expenses', []);
-        if (!Array.isArray(dailyExpenses)) dailyExpenses = [];
+        let dailyExpenses = safeLoadJSON('pos_daily_expenses', EMBEDDED_BACKUP_DATA.dailyExpenses);
+        if (!Array.isArray(dailyExpenses)) dailyExpenses = [...EMBEDDED_BACKUP_DATA.dailyExpenses];
 
-        let onlinePayouts = safeLoadJSON('pos_online_payouts', []);
-        if (!Array.isArray(onlinePayouts)) onlinePayouts = [];
+        let onlinePayouts = safeLoadJSON('pos_online_payouts', EMBEDDED_BACKUP_DATA.onlinePayouts);
+        if (!Array.isArray(onlinePayouts)) onlinePayouts = [...EMBEDDED_BACKUP_DATA.onlinePayouts];
 
-        let permanentZArchive = safeLoadJSON('pos_permanent_z_archive', []);
-        if (!Array.isArray(permanentZArchive)) permanentZArchive = [];
+        let permanentZArchive = safeLoadJSON('pos_permanent_z_archive', EMBEDDED_BACKUP_DATA.permanentZArchive);
+        if (!Array.isArray(permanentZArchive)) permanentZArchive = [...EMBEDDED_BACKUP_DATA.permanentZArchive];
 
         let selectedTableId = null;
         let activeModalCategory = 'Tümü';
@@ -1589,7 +1773,6 @@
             let successCount = 0;
             let lastErrorDetail = '';
 
-            // 1. textdb.dev tek parça
             try {
                 const res = await fetch(`https://textdb.dev/api/data/beyoglu_pos_${getCleanRoomCode(cloudSyncRoom)}`, {
                     method: 'POST',
@@ -1601,7 +1784,6 @@
                 lastErrorDetail = `textdb: ${e.message || 'engelli'}`;
             }
 
-            // 2. ntfy.sh parçalı gönderim
             try {
                 const chunkSize = 2500;
                 const totalChunks = Math.max(1, Math.ceil(compressed.length / chunkSize));
@@ -1653,7 +1835,6 @@
             let hadNetworkSuccess = false;
             let lastErr = '';
 
-            // 1. textdb.dev
             try {
                 const res = await fetch(`https://textdb.dev/api/data/beyoglu_pos_${getCleanRoomCode(cloudSyncRoom)}?_t=${Date.now()}`, {
                     method: 'GET',
@@ -1676,7 +1857,6 @@
                 lastErr = `textdb: ${e.message || 'hata'}`;
             }
 
-            // 2. ntfy.sh
             try {
                 const nRes = await fetch(`https://ntfy.sh/beyoglu_pos_v18_${getCleanRoomCode(cloudSyncRoom)}/json?poll=1&since=24h&_t=${Date.now()}`, {
                     method: 'GET',
@@ -1841,7 +2021,7 @@
             document.getElementById(`view-${tabName}`).classList.remove('hidden');
             const activeBtn = document.getElementById(`tab-${tabName}`);
             if (activeBtn) activeBtn.className = 'nav-btn active px-3 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 bg-emerald-600 text-white shadow';
-            
+
             const activeMobBtn = document.getElementById(`mob-tab-${tabName}`);
             if (activeMobBtn) activeMobBtn.className = 'mob-nav-btn active flex flex-col items-center justify-center py-1.5 rounded-xl bg-emerald-600 text-white text-[10px] font-bold shadow';
 
@@ -1959,7 +2139,7 @@
             document.getElementById('counter-cart-total').innerText = `${grandTotal.toFixed(2)} ₺`;
             const discLabel = document.getElementById('counter-discount-label');
             if (discLabel) {
-                discLabel.innerText = discountAmount > 0 
+                discLabel.innerText = discountAmount > 0
                     ? `İskonto (${counterDiscount.type === 'percent' ? '%' + counterDiscount.value : counterDiscount.value + ' ₺'})`
                     : 'İskonto Ekle / Düzenle';
             }
@@ -1972,7 +2152,7 @@
             }
             const { discountAmount, grandTotal } = getCounterTotals();
             const nowStr = getTurkeyDateTime().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-            
+
             salesHistory.unshift({
                 id: Date.now(),
                 time: nowStr,
@@ -2065,7 +2245,7 @@
                 const isSelected = table.id === selectedTableId;
                 return `
                     <div onclick="selectTable(${table.id})" class="cursor-pointer rounded-2xl p-3 sm:p-4 border transition-all duration-200 flex flex-col justify-between min-h-[100px] sm:min-h-[130px] active:scale-95
-                        ${isSelected ? 'ring-2 ring-emerald-400 border-emerald-500 bg-slate-800' : 
+                        ${isSelected ? 'ring-2 ring-emerald-400 border-emerald-500 bg-slate-800' :
                           isOccupied ? 'bg-emerald-950/30 border-emerald-500/40 hover:border-emerald-400' : 'bg-slate-900 border-slate-800 hover:border-slate-700'}">
                         <div class="flex items-center justify-between gap-1">
                             <span class="font-bold text-sm sm:text-lg ${isOccupied ? 'text-white' : 'text-slate-400'}">${table.name}</span>
@@ -2095,7 +2275,7 @@
         function selectTable(tableId) {
             selectedTableId = tableId;
             renderTables();
-            
+
             const panel = document.getElementById('table-order-panel');
             if (panel) panel.classList.remove('hidden');
 
@@ -2140,7 +2320,7 @@
             document.getElementById('order-subtotal').innerText = `${subtotal.toFixed(2)} ₺`;
             document.getElementById('order-discount').innerText = `-${discountAmount.toFixed(2)} ₺`;
             document.getElementById('order-total').innerText = `${grandTotal.toFixed(2)} ₺`;
-            document.getElementById('discount-label').innerText = discountAmount > 0 
+            document.getElementById('discount-label').innerText = discountAmount > 0
                 ? `İskonto (${table.discount.type === 'percent' ? '%' + table.discount.value : table.discount.value + ' ₺'})`
                 : 'İskonto Ekle / Düzenle';
         }
@@ -2301,7 +2481,7 @@
 
             const { discountAmount, grandTotal } = getTableTotals(table);
             const nowStr = getTurkeyDateTime().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-            
+
             salesHistory.unshift({
                 id: Date.now(),
                 time: nowStr,
@@ -2328,7 +2508,7 @@
             const now = getTurkeyDateTime();
             const dateStr = now.toLocaleDateString('tr-TR') + ' ' + now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
             const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-            
+
             const cashTotal = salesHistory.filter(s => s.method === 'Nakit').reduce((a, b) => a + b.total, 0);
             const cardTotal = salesHistory.filter(s => s.method !== 'Nakit').reduce((a, b) => a + b.total, 0);
             const discountTotal = salesHistory.reduce((a, b) => a + (b.discount || 0), 0);
@@ -2766,7 +2946,7 @@
             const archivedCash = filteredArchives.reduce((sum, z) => sum + (z.cashTotal || 0), 0);
             const archivedCard = filteredArchives.reduce((sum, z) => sum + (z.cardTotal || 0), 0);
             const archivedTotal = filteredArchives.reduce((sum, z) => sum + z.grandTotal, 0);
-            
+
             const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
             const includeActiveToday = selectedMonth === currentMonthKey;
             const monthlyTotal = archivedTotal + periodOnlineTotal + (includeActiveToday ? totalRev : 0);
@@ -3548,7 +3728,7 @@
             }).toDestination();
             synth.volume.value = -10;
 
-            const chords = mode === 'relax' 
+            const chords = mode === 'relax'
                 ? [["C4", "E4", "G4", "B4"], ["A3", "C4", "E4", "G4"], ["F3", "A3", "C4", "E4"], ["G3", "B3", "D4", "F4"]]
                 : [["C4", "G4", "E5"], ["G4", "D5", "B4"], ["A4", "E5", "C5"], ["F4", "C5", "A4"]];
 
