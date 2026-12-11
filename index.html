@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#0f172a">
+    <meta name="theme-color" content="#090d16">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>BEYOĞLU Sandviç POS & Adisyon Sistemi</title>
@@ -14,450 +14,469 @@
     <style>
         body {
             font-family: 'Inter', sans-serif;
+            background-color: #090d16;
             -webkit-tap-highlight-color: transparent;
         }
-        /* Özel Kaydırma Çubuğu */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #0f172a;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #334155;
-            border-radius: 9999px;
-        }
-        /* 58mm Termal Yazıcı Ayarı */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: #090d16; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
         @media print {
-            @page {
-                size: 48mm 210mm;
-                margin: 0;
-            }
-            body * {
-                visibility: hidden;
-            }
-            #thermal-receipt-area, #thermal-receipt-area * {
-                visibility: visible;
-            }
+            @page { size: 48mm 210mm; margin: 0; }
+            body * { visibility: hidden; }
+            #thermal-receipt-area, #thermal-receipt-area * { visibility: visible; }
             #thermal-receipt-area {
-                position: fixed;
-                left: 0;
-                top: 0;
-                width: 48mm;
-                padding: 2mm;
-                background: #fff !important;
-                color: #000 !important;
-                font-family: monospace;
-                font-size: 11px;
-                line-height: 1.3;
+                position: fixed; left: 0; top: 0; width: 48mm; padding: 2mm;
+                background: #fff !important; color: #000 !important;
+                font-family: monospace; font-size: 11px; line-height: 1.3;
             }
         }
     </style>
 </head>
-<body class="bg-gradient-to-br from-slate-950 via-[#0b1120] to-indigo-950/90 text-slate-100 min-h-screen flex flex-col select-none">
+<body class="bg-[#090d16] text-slate-100 min-h-screen flex flex-col pb-24 select-none">
 
-    <!-- Üst Özel Gün / Doğum Günü Kutlama Bandı -->
-    <div id="special-day-banner" class="hidden bg-gradient-to-r from-amber-600 via-orange-500 to-rose-600 text-white px-4 py-2.5 text-center text-xs sm:text-sm font-extrabold tracking-wide shadow-xl border-b border-white/20"></div>
-
-    <!-- Üst Header -->
-    <header class="bg-slate-900/75 backdrop-blur-xl border-b border-slate-700/60 px-3 sm:px-6 py-3 sticky top-0 z-30 shadow-lg shadow-black/30">
-        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-            <!-- Marka & Canlı Saat -->
+    <!-- Üst Header (Orijinal BEYOĞLU Sandviç POS Tasarımı) -->
+    <header class="bg-[#0e1422] border-b border-slate-800/80 px-3 sm:px-6 py-3 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+            <!-- Sol: Zümrüt Sandviç Logosu + Başlık + Tarih/Saat -->
             <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/30 border border-amber-200/40 shrink-0">
-                    <!-- Özel Sandviç SVG Logosu -->
-                    <svg viewBox="0 0 64 64" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Beyoğlu Sandviç Logo">
-                        <!-- Üst Ekmek -->
-                        <path d="M10 26C10 16 20 11 32 11C44 11 54 16 54 26C54 28.5 52 30 49.5 30H14.5C12 30 10 28.5 10 26Z" fill="#78350F"/>
-                        <path d="M12 25C12 17 21 13 32 13C43 13 52 17 52 25H12Z" fill="#B45309"/>
-                        <!-- Susam Taneleri -->
-                        <ellipse cx="24" cy="18" rx="2" ry="1.1" transform="rotate(-15 24 18)" fill="#FEF3C7"/>
-                        <ellipse cx="32" cy="16.5" rx="2" ry="1.1" fill="#FEF3C7"/>
-                        <ellipse cx="40" cy="18.5" rx="2" ry="1.1" transform="rotate(15 40 18.5)" fill="#FEF3C7"/>
-                        <!-- Marul Dalgalı Katman -->
-                        <path d="M8 33C11 30 14 36 17 33C20 30 23 36 26 33C29 30 32 36 35 33C38 30 41 36 44 33C47 30 50 36 53 33C55 31 56 33 56 34.5C56 36.5 53 38 50 37C47 36 44 39 41 37C38 35 35 39 32 37C29 35 26 39 23 37C20 35 17 39 14 37C11 35 8 37 8 34.5V33Z" fill="#16A34A"/>
-                        <!-- Domates & Kaşar Peyniri -->
-                        <rect x="11" y="37" width="42" height="4" rx="2" fill="#DC2626"/>
-                        <path d="M12 41H52L46 46L39 41L32 45.5L25 41L18 46L12 41Z" fill="#FACC15"/>
-                        <!-- Alt Ekmek -->
-                        <path d="M11 45H53C53 50 48 53 42 53H22C16 53 11 50 11 45Z" fill="#92400E"/>
+                <div class="w-11 h-11 rounded-2xl bg-emerald-500 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
+                    <svg viewBox="0 0 24 24" class="w-6 h-6 text-slate-950" fill="currentColor">
+                        <path d="M12 4C7.5 4 4 6.5 4 9.5C4 10.3 4.7 11 5.5 11H18.5C19.3 11 20 10.3 20 9.5C20 6.5 16.5 4 12 4ZM3.5 13C2.7 13 2 13.7 2 14.5C2 15.3 2.7 16 3.5 16H20.5C21.3 16 22 15.3 22 14.5C22 13.7 21.3 13 20.5 13H3.5ZM4 18C4 19.7 5.3 21 7 21H17C18.7 21 20 19.7 20 18H4Z"/>
                     </svg>
                 </div>
                 <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="font-extrabold text-base sm:text-lg tracking-tight text-white">BEYOĞLU SANDVİÇ</h1>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">POS</span>
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-white">BEYOĞLU <span class="text-emerald-400">Sandviç</span></h1>
+                        <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-600 text-white">POS</span>
                     </div>
-                    <p id="live-clock" class="text-[11px] text-slate-300 font-medium">Yükleniyor...</p>
+                    <div class="mt-0.5 inline-block bg-emerald-950/80 border border-emerald-500/30 rounded-md px-2 py-0.5">
+                        <p id="live-clock" class="text-[11px] font-mono font-bold text-emerald-400">11.12.2026 20:05:00</p>
+                    </div>
                 </div>
             </div>
 
-            <!-- Ana Navigasyon Sekmeleri -->
-            <nav class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                <button onclick="switchTab('tables')" id="nav-tables" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-md shadow-amber-500/20 transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-utensils"></i> <span>Masalar</span>
+            <!-- Sağ: Bulut Güncel, Tam Ekran, Sesli Sipariş, İnternet Bağlı -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button onclick="openCloudSyncModal()" class="px-2.5 sm:px-3 py-1.5 rounded-full bg-emerald-950/70 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold hover:bg-emerald-900/60 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-cloud text-emerald-400"></i>
+                    <span class="hidden sm:inline" id="header-cloud-label">Bulut Güncel</span>
                 </button>
-                <button onclick="switchTab('takeaway')" id="nav-takeaway" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800/80 text-slate-200 border border-slate-700/60 hover:bg-slate-700/80 transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-bag-shopping"></i> <span>Gel-Al</span>
+                <button onclick="toggleFullScreen()" title="Tam Ekran" class="hidden sm:flex w-8 h-8 rounded-full bg-slate-800/90 border border-slate-700 text-slate-300 items-center justify-center text-xs hover:text-white">
+                    <i class="fa-solid fa-expand"></i>
                 </button>
-                <button onclick="switchTab('reports')" id="nav-reports" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800/80 text-slate-200 border border-slate-700/60 hover:bg-slate-700/80 transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-cash-register"></i> <span>Kasa</span>
+                <button onclick="startVoiceOrder()" class="px-2.5 sm:px-3 py-1.5 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold shadow-md shadow-rose-600/20 flex items-center gap-1.5">
+                    <i class="fa-solid fa-microphone"></i>
+                    <span class="hidden sm:inline">Sesli Sipariş</span>
                 </button>
-                <button onclick="switchTab('menu')" id="nav-menu" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800/80 text-slate-200 border border-slate-700/60 hover:bg-slate-700/80 transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-book-open"></i> <span>Menü</span>
-                </button>
-                <button onclick="openCloudSyncModal()" id="cloud-sync-btn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600/25 text-indigo-300 border border-indigo-500/40 hover:bg-indigo-600/35 transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-cloud"></i> <span class="hidden sm:inline">Bulut</span>
-                </button>
-            </nav>
+                <div id="network-status-pill" class="px-2.5 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-[11px] font-bold text-slate-300 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span class="hidden md:inline">İnternet Bağlı</span>
+                </div>
+            </div>
         </div>
     </header>
+
+    <!-- Özel Gün / Kandil / Doğum Günü Bandı (Orijinal Şerit Tasarımı) -->
+    <div id="special-day-banner" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 pt-3">
+        <div id="special-day-inner" class="bg-gradient-to-r from-[#0d2622] via-[#112d27] to-[#0d2622] border border-emerald-500/30 rounded-2xl px-4 py-2.5 flex items-center gap-3 shadow-lg">
+            <div class="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                <i id="special-day-icon" class="fa-solid fa-sparkles"></i>
+            </div>
+            <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span id="special-day-badge" class="text-[9px] font-extrabold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 uppercase">ÖZEL GÜN</span>
+                    <span id="special-day-title" class="text-xs sm:text-sm font-extrabold text-white"></span>
+                </div>
+                <p id="special-day-sub" class="text-[11px] text-slate-300 mt-0.5"></p>
+            </div>
+        </div>
+    </div>
 
     <!-- Ana İçerik Alanı -->
     <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6">
 
         <!-- 1. MASALAR SEKMESİ -->
         <section id="tab-tables" class="space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/70 backdrop-blur-md border border-slate-700/60 rounded-2xl p-3.5 sm:p-4 shadow-lg">
+            <div class="flex items-center justify-between gap-2">
                 <div>
-                    <h2 class="text-base sm:text-lg font-bold text-white">Salon & Masa Durumu</h2>
-                    <p class="text-xs text-slate-400">Sipariş eklemek veya hesap kapatmak için masaya dokunun</p>
+                    <h2 class="text-base sm:text-lg font-extrabold text-white">Salon & Masa Durumu</h2>
+                    <p class="text-xs text-slate-400">Adisyon açmak veya düzenlemek için bir masaya tıklayın.</p>
                 </div>
-                <div class="flex items-center gap-3 text-xs">
-                    <span class="flex items-center gap-1.5 text-emerald-400 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Boş</span>
-                    <span class="flex items-center gap-1.5 text-amber-400 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span> Dolu</span>
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-full bg-[#111827] border border-slate-800 text-[11px] font-bold text-slate-400 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-slate-500"></span> Boş
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full bg-[#111827] border border-emerald-500/30 text-[11px] font-bold text-emerald-400 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Dolu
+                    </span>
                 </div>
             </div>
-            <div id="tables-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4"></div>
+            <div id="tables-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4"></div>
         </section>
 
-        <!-- 2. GEL-AL / TEZGAH SEKMESİ -->
+        <!-- 2. GEL-AL SEKMESİ -->
         <section id="tab-takeaway" class="hidden">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                <!-- Sol: Menü Seçimi -->
-                <div class="lg:col-span-7 bg-slate-900/75 backdrop-blur-md border border-slate-700/60 rounded-2xl p-3.5 sm:p-4 space-y-3 shadow-xl">
-                    <div class="flex items-center justify-between">
-                        <h2 class="font-bold text-base text-white"><i class="fa-solid fa-bolt text-amber-400 mr-1.5"></i>Hızlı Gel-Al / Tezgah Satışı</h2>
-                    </div>
+                <div class="lg:col-span-7 bg-[#0e1422] border border-slate-800/80 rounded-2xl p-4 space-y-3">
+                    <h2 class="font-bold text-base text-white"><i class="fa-solid fa-bag-shopping text-emerald-400 mr-1.5"></i>Hızlı Gel-Al / Tezgah Satışı</h2>
                     <div id="takeaway-categories" class="flex gap-1.5 overflow-x-auto pb-1"></div>
-                    <div id="takeaway-menu-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[60vh] overflow-y-auto pr-1"></div>
+                    <div id="takeaway-menu-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[58vh] overflow-y-auto pr-1"></div>
                 </div>
-
-                <!-- Sağ: Gel-Al Sepeti -->
-                <div class="lg:col-span-5 bg-slate-900/75 backdrop-blur-md border border-slate-700/60 rounded-2xl p-4 flex flex-col justify-between space-y-4 shadow-xl">
+                <div class="lg:col-span-5 bg-[#0e1422] border border-slate-800/80 rounded-2xl p-4 flex flex-col justify-between space-y-4">
                     <div>
-                        <div class="flex items-center justify-between border-b border-slate-700/70 pb-3">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                             <h3 class="font-bold text-white">Tezgah Sepeti</h3>
-                            <button onclick="clearTakeawayCart()" class="text-xs text-rose-400 hover:text-rose-300 font-semibold">Temizle</button>
+                            <button onclick="clearTakeawayCart()" class="text-xs text-rose-400 hover:text-rose-300 font-bold">Temizle</button>
                         </div>
-                        <div id="takeaway-cart-list" class="divide-y divide-slate-800/80 max-h-[38vh] overflow-y-auto my-2"></div>
+                        <div id="takeaway-cart-list" class="divide-y divide-slate-800/80 max-h-[36vh] overflow-y-auto my-2"></div>
                     </div>
-
-                    <div class="space-y-3 border-t border-slate-700/70 pt-3">
+                    <div class="space-y-3 border-t border-slate-800 pt-3">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-xs text-slate-400 font-semibold">İndirim (₺):</span>
-                            <input type="number" id="takeaway-discount" value="0" min="0" oninput="renderTakeawayCart()" class="w-24 bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-1.5 text-right text-sm font-bold text-amber-400">
+                            <input type="number" id="takeaway-discount" value="0" min="0" oninput="renderTakeawayCart()" class="w-24 bg-[#141c2e] border border-slate-700 rounded-xl px-3 py-1.5 text-right text-sm font-bold text-emerald-400">
                         </div>
                         <div class="flex items-center justify-between text-lg font-extrabold">
                             <span class="text-slate-300">TOPLAM</span>
                             <span id="takeaway-total" class="text-emerald-400">0.00 ₺</span>
                         </div>
                         <div class="grid grid-cols-2 gap-2.5">
-                            <button onclick="checkoutTakeaway('Nakit')" class="py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-1.5">
-                                <i class="fa-solid fa-money-bill-wave"></i> Nakit Kapat
-                            </button>
-                            <button onclick="checkoutTakeaway('Kredi Kartı')" class="py-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-blue-600/20 transition flex items-center justify-center gap-1.5">
-                                <i class="fa-solid fa-credit-card"></i> Kart Kapat
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 3. KASA & RAPORLAR SEKMESİ -->
-        <section id="tab-reports" class="hidden space-y-5">
-            <!-- Üst Özet Kartları -->
-            <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
-                <div class="bg-slate-900/75 backdrop-blur-md border border-slate-700/60 rounded-2xl p-4 shadow-lg">
-                    <p class="text-xs text-slate-400 font-semibold">Günlük Brüt Ciro</p>
-                    <p id="rep-gross" class="text-xl sm:text-2xl font-extrabold text-white mt-1">0.00 ₺</p>
-                </div>
-                <div class="bg-slate-900/75 backdrop-blur-md border border-emerald-500/25 rounded-2xl p-4 shadow-lg">
-                    <p class="text-xs text-slate-400 font-semibold">Nakit Tahsilat</p>
-                    <p id="rep-cash" class="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-1">0.00 ₺</p>
-                </div>
-                <div class="bg-slate-900/75 backdrop-blur-md border border-blue-500/25 rounded-2xl p-4 shadow-lg">
-                    <p class="text-xs text-slate-400 font-semibold">Kredi Kartı</p>
-                    <p id="rep-card" class="text-xl sm:text-2xl font-extrabold text-blue-400 mt-1">0.00 ₺</p>
-                </div>
-                <div class="bg-slate-900/75 backdrop-blur-md border border-rose-500/25 rounded-2xl p-4 shadow-lg">
-                    <p class="text-xs text-slate-400 font-semibold">Günlük Giderler</p>
-                    <p id="rep-expense" class="text-xl sm:text-2xl font-extrabold text-rose-400 mt-1">0.00 ₺</p>
-                </div>
-                <div class="col-span-2 lg:col-span-1 bg-gradient-to-br from-amber-500/25 via-orange-500/20 to-amber-600/15 backdrop-blur-md border border-amber-500/40 rounded-2xl p-4 shadow-lg">
-                    <p class="text-xs text-amber-200 font-semibold">Net Kasa (Nakit - Gider)</p>
-                    <p id="rep-net" class="text-xl sm:text-2xl font-extrabold text-amber-400 mt-1">0.00 ₺</p>
-                </div>
-            </div>
-
-            <!-- Kasa İşlem Butonları -->
-            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/75 backdrop-blur-md border border-slate-700/60 rounded-2xl p-3.5 sm:p-4 shadow-lg">
-                <div class="flex flex-wrap gap-2">
-                    <button onclick="openExpenseModal()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md">
-                        <i class="fa-solid fa-minus-circle"></i> Gider Ekle
-                    </button>
-                    <button onclick="openOnlinePayoutModal()" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md">
-                        <i class="fa-solid fa-motorcycle"></i> Online Hakediş Ekle
-                    </button>
-                    <button onclick="closeDayZReport()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 text-xs font-extrabold flex items-center gap-1.5 shadow-md">
-                        <i class="fa-solid fa-lock"></i> Gün Sonu Z-Raporu Al
-                    </button>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    <button onclick="exportBackupJSON()" class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1.5 border border-slate-700">
-                        <i class="fa-solid fa-download text-emerald-400"></i> Yedekle
-                    </button>
-                    <label class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1.5 border border-slate-700 cursor-pointer">
-                        <i class="fa-solid fa-upload text-indigo-400"></i> Yükle
-                        <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
-                    </label>
-                </div>
-            </div>
-
-            <!-- Aktif Gün Satışları ve Giderler -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <!-- Kapanan Hesaplar -->
-                <div class="lg:col-span-2 bg-slate-900/75 backdrop-blur-md border border-slate-700/60 rounded-2xl p-4 space-y-3 shadow-xl">
-                    <div class="flex items-center justify-between">
-                        <h3 class="font-bold text-white text-sm sm:text-base">Aktif Gün Satış Geçmişi (<span id="rep-sales-count">0</span>)</h3>
-                    </div>
-                    <div id="rep-sales-list" class="divide-y divide-slate-800/80 max-h-96 overflow-y-auto"></div>
-                </div>
-
-                <!-- Giderler ve Online Hakedişler -->
-                <div class="space-y-4">
-                    <div class="bg-slate-900/75 backdrop-blur-md border border-slate-700/60 rounded-2xl p-4 space-y-3 shadow-xl">
-                        <h3 class="font-bold text-white text-sm">Bugünkü Giderler</h3>
-                        <div id="rep-expenses-list" class="divide-y divide-slate-800/80 max-h-44 overflow-y-auto"></div>
-                    </div>
-                    <div class="bg-slate-900/75 backdrop-blur-md border border-slate-700/60 rounded-2xl p-4 space-y-3 shadow-xl">
-                        <h3 class="font-bold text-white text-sm">Online Platform Hakedişleri</h3>
-                        <div id="rep-online-list" class="divide-y divide-slate-800/80 max-h-44 overflow-y-auto"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Kalıcı Z-Raporu Arşivi -->
-            <div class="bg-slate-900/75 backdrop-blur-md border border-slate-700/60 rounded-2xl p-4 space-y-3 shadow-xl">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <h3 class="font-bold text-white text-base"><i class="fa-solid fa-vault text-amber-400 mr-1.5"></i>Kalıcı Gün Sonu Z-Raporu Arşivi</h3>
-                        <p id="rep-monthly-summary" class="text-xs text-slate-400 mt-0.5"></p>
-                    </div>
-                </div>
-                <div id="rep-z-archive-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-            </div>
-        </section>
-
-        <!-- 4. MENÜ YÖNETİMİ SEKMESİ -->
-        <section id="tab-menu" class="hidden space-y-4">
-            <div class="bg-slate-900/75 backdrop-blur-md border border-slate-700/60 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-xl">
-                <div>
-                    <h2 class="font-bold text-white text-base sm:text-lg">Menü & Fiyat Yönetimi</h2>
-                    <p class="text-xs text-slate-400">Yeni ürün ekleyin veya mevcut fiyatları anında güncelleyin</p>
-                </div>
-                <form onsubmit="addMenuItem(event)" class="flex flex-wrap items-center gap-2">
-                    <input type="text" id="new-item-name" placeholder="Ürün adı" required class="bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
-                    <select id="new-item-cat" class="bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
-                        <option value="Sandviçler">Sandviçler</option>
-                        <option value="Tostlar">Tostlar</option>
-                        <option value="Yumurta Çeşitleri">Yumurta Çeşitleri</option>
-                        <option value="Tabak">Tabak</option>
-                        <option value="İçecekler">İçecekler</option>
-                    </select>
-                    <input type="number" id="new-item-price" placeholder="Fiyat (₺)" required min="1" class="w-24 bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
-                        <i class="fa-solid fa-plus mr-1"></i> Ekle
-                    </button>
-                </form>
-            </div>
-            <div id="menu-manage-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-        </section>
-    </main>
-
-    <!-- MASA SİPARİŞ & ÖDEME MODALI -->
-    <div id="table-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-40 flex items-center justify-center p-2 sm:p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-5xl w-full max-h-[94vh] flex flex-col overflow-hidden shadow-2xl">
-            <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-950/60">
-                <div>
-                    <h3 id="modal-table-title" class="font-extrabold text-base sm:text-lg text-white">Masa 1</h3>
-                    <p id="modal-table-time" class="text-[11px] text-amber-400 font-semibold"></p>
-                </div>
-                <button onclick="closeTableModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-12 flex-1 overflow-y-auto">
-                <!-- Sol: Ürün Ekle -->
-                <div class="lg:col-span-7 p-3 sm:p-4 border-b lg:border-b-0 lg:border-r border-slate-800 space-y-3">
-                    <div id="modal-categories" class="flex gap-1.5 overflow-x-auto pb-1"></div>
-                    <div id="modal-menu-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[45vh] lg:max-h-[62vh] overflow-y-auto pr-1"></div>
-                </div>
-
-                <!-- Sağ: Masa Adisyonu -->
-                <div class="lg:col-span-5 p-3 sm:p-4 flex flex-col justify-between space-y-3 bg-slate-950/30">
-                    <div>
-                        <div class="flex items-center justify-between pb-2 border-b border-slate-800">
-                            <span class="text-xs font-bold text-slate-400">ADİSYON DETAYI</span>
-                            <button onclick="printTableReceipt()" class="text-xs text-indigo-400 hover:text-indigo-300 font-bold flex items-center gap-1">
-                                <i class="fa-solid fa-print"></i> Fiş Yazdır
-                            </button>
-                        </div>
-                        <div id="modal-order-list" class="divide-y divide-slate-800/80 max-h-[34vh] overflow-y-auto my-2"></div>
-                    </div>
-
-                    <div class="space-y-2.5 border-t border-slate-800 pt-3">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs text-slate-400 font-semibold">İndirim (₺):</span>
-                            <input type="number" id="modal-discount-input" value="0" min="0" oninput="updateTableDiscount()" class="w-24 bg-slate-800 border border-slate-700 rounded-xl px-3 py-1 text-right text-sm font-bold text-amber-400">
-                        </div>
-                        <div class="flex items-center justify-between text-lg font-extrabold">
-                            <span class="text-slate-300">KALAN HESAP</span>
-                            <span id="modal-table-total" class="text-emerald-400">0.00 ₺</span>
-                        </div>
-                        <div class="grid grid-cols-2 gap-2">
-                            <button onclick="closeTableAccount('Nakit')" class="py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm transition">
+                            <button onclick="checkoutTakeaway('Nakit')" class="py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition">
                                 <i class="fa-solid fa-money-bill-wave mr-1"></i> Nakit Kapat
                             </button>
-                            <button onclick="closeTableAccount('Kredi Kartı')" class="py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs sm:text-sm transition">
+                            <button onclick="checkoutTakeaway('Kredi Kartı')" class="py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm transition">
                                 <i class="fa-solid fa-credit-card mr-1"></i> Kart Kapat
                             </button>
                         </div>
                     </div>
                 </div>
             </div>
+        </section>
+
+        <!-- 3. AI ASİSTAN SEKMESİ -->
+        <section id="tab-ai" class="hidden space-y-4">
+            <div class="bg-[#0e1422] border border-slate-800/80 rounded-2xl p-5 space-y-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-500/30 text-indigo-400 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-extrabold text-white text-base">Beyoğlu AI İşletme Analizi</h2>
+                        <p class="text-xs text-slate-400">Satış ve Z-Raporu verilerinize göre anlık özet</p>
+                    </div>
+                </div>
+                <div id="ai-insights-box" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+            </div>
+        </section>
+
+        <!-- 4. MORAL SEKMESİ -->
+        <section id="tab-moral" class="hidden space-y-4">
+            <div class="bg-gradient-to-br from-[#0e1422] via-[#111d2e] to-[#0e1422] border border-emerald-500/30 rounded-2xl p-6 text-center space-y-4">
+                <div class="w-14 h-14 rounded-2xl bg-amber-500/20 border border-amber-400/30 text-amber-400 flex items-center justify-center text-2xl mx-auto">
+                    <i class="fa-solid fa-face-smile-beam"></i>
+                </div>
+                <h2 class="text-lg font-extrabold text-white">Günün Bereket & Moral Köşesi</h2>
+                <p id="moral-quote-text" class="text-sm sm:text-base text-emerald-300 font-semibold max-w-xl mx-auto leading-relaxed">
+                    "Sabahın bereketi erken açılan dükkânda, güler yüzlü hizmette ve helal kazançtadır. Hayırlı işler, bol kazançlar!"
+                </p>
+                <button onclick="nextMoralQuote()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">
+                    <i class="fa-solid fa-rotate mr-1"></i> Yeni Moral Sözü
+                </button>
+            </div>
+        </section>
+
+        <!-- 5. MENÜ SEKMESİ -->
+        <section id="tab-menu" class="hidden space-y-4">
+            <div class="bg-[#0e1422] border border-slate-800/80 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="font-bold text-white text-base">Menü & Fiyat Yönetimi</h2>
+                    <p class="text-xs text-slate-400">Ürün ekleyin veya fiyatları güncelleyin</p>
+                </div>
+                <form onsubmit="addMenuItem(event)" class="flex flex-wrap items-center gap-2">
+                    <input type="text" id="new-item-name" placeholder="Ürün adı" required class="bg-[#141c2e] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <select id="new-item-cat" class="bg-[#141c2e] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                        <option value="Sandviçler">Sandviçler</option>
+                        <option value="Tostlar">Tostlar</option>
+                        <option value="Yumurta Çeşitleri">Yumurta Çeşitleri</option>
+                        <option value="Tabak">Tabak</option>
+                        <option value="İçecekler">İçecekler</option>
+                    </select>
+                    <input type="number" id="new-item-price" placeholder="Fiyat (₺)" required min="1" class="w-24 bg-[#141c2e] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">
+                        <i class="fa-solid fa-plus mr-1"></i> Ekle
+                    </button>
+                </form>
+            </div>
+            <div id="menu-manage-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </section>
+
+        <!-- 6. KASA SEKMESİ (Orijinal Ay Sonu Toplam Cirosu Kartı & Gün Sonu Z-Raporu Tablosu) -->
+        <section id="tab-reports" class="hidden space-y-4">
+            <!-- Günlük Kasa Özet Satırı -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="bg-[#0e1422] border border-slate-800/80 rounded-2xl p-3.5">
+                    <p class="text-[11px] text-slate-400 font-semibold">Aktif Gün Ciro</p>
+                    <p id="rep-gross" class="text-lg sm:text-xl font-extrabold text-white mt-0.5">0.00 ₺</p>
+                </div>
+                <div class="bg-[#0e1422] border border-slate-800/80 rounded-2xl p-3.5">
+                    <p class="text-[11px] text-slate-400 font-semibold">Nakit / Kart</p>
+                    <p class="text-xs sm:text-sm font-extrabold mt-1"><span id="rep-cash" class="text-emerald-400">0 ₺</span> / <span id="rep-card" class="text-blue-400">0 ₺</span></p>
+                </div>
+                <div class="bg-[#0e1422] border border-slate-800/80 rounded-2xl p-3.5">
+                    <p class="text-[11px] text-slate-400 font-semibold">Bugünkü Gider</p>
+                    <p id="rep-expense" class="text-lg sm:text-xl font-extrabold text-rose-400 mt-0.5">0.00 ₺</p>
+                </div>
+                <div class="bg-[#0e1422] border border-emerald-500/30 rounded-2xl p-3.5">
+                    <p class="text-[11px] text-emerald-300 font-semibold">Net Kasa</p>
+                    <p id="rep-net" class="text-lg sm:text-xl font-extrabold text-emerald-400 mt-0.5">0.00 ₺</p>
+                </div>
+            </div>
+
+            <!-- Kasa Aksiyon Butonları -->
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-[#0e1422] border border-slate-800/80 rounded-2xl p-3">
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="openExpenseModal()" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">
+                        <i class="fa-solid fa-minus-circle mr-1"></i> Gider Ekle
+                    </button>
+                    <button onclick="openOnlinePayoutModal()" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">
+                        <i class="fa-solid fa-motorcycle mr-1"></i> Online Hakediş
+                    </button>
+                    <button onclick="closeDayZReport()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">
+                        <i class="fa-solid fa-lock mr-1"></i> Gün Sonu Z-Raporu Al
+                    </button>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="exportBackupJSON()" class="px-3 py-2 rounded-xl bg-[#141c2e] border border-slate-700 text-slate-200 text-xs font-bold">
+                        <i class="fa-solid fa-download text-emerald-400 mr-1"></i> Yedekle
+                    </button>
+                    <label class="px-3 py-2 rounded-xl bg-[#141c2e] border border-slate-700 text-slate-200 text-xs font-bold cursor-pointer">
+                        <i class="fa-solid fa-upload text-indigo-400 mr-1"></i> Yükle
+                        <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Online Platform Hakediş Ödemeleri Listesi (Fotoğraftaki gibi) -->
+            <div class="bg-[#0e1422] border border-slate-800/80 rounded-2xl p-4 space-y-2">
+                <h3 class="text-xs font-extrabold text-amber-400 uppercase tracking-wider">Online Platform Hakediş Ödemeleri</h3>
+                <div id="rep-online-list" class="divide-y divide-slate-800/80"></div>
+            </div>
+
+            <!-- 2026-12 DÖNEMİ AY SONU TOPLAM CİROSU KARTI (Orijinal Fotoğraftaki Tasarım) -->
+            <div class="bg-gradient-to-br from-[#0b1f1c] via-[#0d1924] to-[#0e1422] border border-emerald-500/35 rounded-2xl p-5 space-y-3 shadow-xl">
+                <p id="monthly-period-label" class="text-xs font-extrabold text-emerald-400 tracking-wider uppercase">2026-12 DÖNEMİ AY SONU TOPLAM CİROSU</p>
+                <p id="monthly-grand-total" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">0.00 ₺</p>
+                <p id="monthly-breakdown-text" class="text-xs text-slate-300 leading-relaxed"></p>
+                <div class="pt-1">
+                    <select id="month-filter-select" onchange="renderReports()" class="bg-[#111827] border border-slate-700 rounded-xl px-3.5 py-2 text-xs font-bold text-white">
+                        <option value="2026-12">Aralık 2026</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- GÜN SONU Z-RAPORU KAYITLARI TABLOSU (Orijinal Fotoğraftaki Tasarım) -->
+            <div class="bg-[#0e1422] border border-slate-800/80 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-extrabold text-emerald-400 flex items-center gap-2">
+                        <i class="fa-solid fa-file-invoice-dollar"></i> Gün Sonu Z-Raporu Kayıtları
+                    </h3>
+                    <span id="z-days-badge" class="px-2.5 py-1 rounded-full bg-emerald-950 border border-emerald-500/30 text-emerald-400 text-xs font-bold">9 Gün</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[600px]">
+                        <thead>
+                            <tr class="border-b border-slate-800 text-[11px] font-bold text-slate-400">
+                                <th class="py-2.5 px-2">Tarih</th>
+                                <th class="py-2.5 px-2">Nakit</th>
+                                <th class="py-2.5 px-2">Kart</th>
+                                <th class="py-2.5 px-2">İskonto</th>
+                                <th class="py-2.5 px-2">Gider</th>
+                                <th class="py-2.5 px-2">Toplam Ciro</th>
+                                <th class="py-2.5 px-2 text-right">İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rep-z-table-body" class="divide-y divide-slate-800/70 text-xs"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Aktif Gün Satışları & Bugünkü Giderler -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div class="lg:col-span-2 bg-[#0e1422] border border-slate-800/80 rounded-2xl p-4 space-y-2">
+                    <h3 class="text-xs font-extrabold text-slate-300 uppercase">Aktif Gün Satış Geçmişi (<span id="rep-sales-count">0</span>)</h3>
+                    <div id="rep-sales-list" class="divide-y divide-slate-800/80 max-h-80 overflow-y-auto"></div>
+                </div>
+                <div class="bg-[#0e1422] border border-slate-800/80 rounded-2xl p-4 space-y-2">
+                    <h3 class="text-xs font-extrabold text-slate-300 uppercase">Bugünkü Giderler</h3>
+                    <div id="rep-expenses-list" class="divide-y divide-slate-800/80 max-h-80 overflow-y-auto"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ALT NAVİGASYON BARI (Orijinal 6 Sekme: Masalar, Gel-Al, AI, Moral, Menü, Kasa) -->
+    <nav class="fixed bottom-0 inset-x-0 bg-[#0e1422]/95 backdrop-blur-md border-t border-slate-800/90 px-2 py-1.5 z-40">
+        <div class="max-w-3xl mx-auto grid grid-cols-6 gap-1">
+            <button onclick="switchTab('tables')" id="nav-tables" class="py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 bg-emerald-500 text-slate-950 font-extrabold text-[11px] transition">
+                <i class="fa-solid fa-chair text-sm"></i>
+                <span>Masalar</span>
+            </button>
+            <button onclick="switchTab('takeaway')" id="nav-takeaway" class="py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-white font-semibold text-[11px] transition">
+                <i class="fa-solid fa-bag-shopping text-sm text-amber-400"></i>
+                <span>Gel-Al</span>
+            </button>
+            <button onclick="switchTab('ai')" id="nav-ai" class="py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-white font-semibold text-[11px] transition">
+                <i class="fa-solid fa-wand-magic-sparkles text-sm text-indigo-400"></i>
+                <span>AI</span>
+            </button>
+            <button onclick="switchTab('moral')" id="nav-moral" class="py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-white font-semibold text-[11px] transition">
+                <i class="fa-solid fa-face-smile text-sm text-amber-400"></i>
+                <span>Moral</span>
+            </button>
+            <button onclick="switchTab('menu')" id="nav-menu" class="py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-white font-semibold text-[11px] transition">
+                <i class="fa-solid fa-book-open text-sm text-slate-300"></i>
+                <span>Menü</span>
+            </button>
+            <button onclick="switchTab('reports')" id="nav-reports" class="py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-white font-semibold text-[11px] transition">
+                <i class="fa-solid fa-chart-line text-sm text-emerald-400"></i>
+                <span>Kasa</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- MASA SİPARİŞ & ÖDEME MODALI -->
+    <div id="table-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-[#0e1422] border border-slate-700 rounded-2xl max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-[#090d16]">
+                <div>
+                    <h3 id="modal-table-title" class="font-extrabold text-base text-white">Masa 1</h3>
+                    <p id="modal-table-time" class="text-[11px] text-emerald-400 font-semibold"></p>
+                </div>
+                <button onclick="closeTableModal()" class="w-9 h-9 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 flex-1 overflow-y-auto">
+                <div class="lg:col-span-7 p-3 sm:p-4 border-b lg:border-b-0 lg:border-r border-slate-800 space-y-3">
+                    <div id="modal-categories" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+                    <div id="modal-menu-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[42vh] lg:max-h-[60vh] overflow-y-auto pr-1"></div>
+                </div>
+                <div class="lg:col-span-5 p-3 sm:p-4 flex flex-col justify-between space-y-3 bg-[#090d16]/50">
+                    <div>
+                        <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                            <span class="text-xs font-bold text-slate-400">ADİSYON DETAYI</span>
+                            <button onclick="printTableReceipt()" class="text-xs text-emerald-400 font-bold"><i class="fa-solid fa-print mr-1"></i>Fiş Yazdır</button>
+                        </div>
+                        <div id="modal-order-list" class="divide-y divide-slate-800/80 max-h-[32vh] overflow-y-auto my-2"></div>
+                    </div>
+                    <div class="space-y-2.5 border-t border-slate-800 pt-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs text-slate-400 font-semibold">İndirim (₺):</span>
+                            <input type="number" id="modal-discount-input" value="0" min="0" oninput="updateTableDiscount()" class="w-24 bg-[#141c2e] border border-slate-700 rounded-xl px-3 py-1 text-right text-sm font-bold text-emerald-400">
+                        </div>
+                        <div class="flex items-center justify-between text-lg font-extrabold">
+                            <span class="text-slate-300">KALAN HESAP</span>
+                            <span id="modal-table-total" class="text-emerald-400">0.00 ₺</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="closeTableAccount('Nakit')" class="py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm">Nakit Kapat</button>
+                            <button onclick="closeTableAccount('Kredi Kartı')" class="py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs sm:text-sm">Kart Kapat</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Z-RAPORU DETAY GÖRÜNTÜLEME MODALI (Göz ikonu) -->
+    <div id="z-detail-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-[#0e1422] border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                <h3 id="z-detail-title" class="font-extrabold text-white text-sm">Z-Raporu Detayı</h3>
+                <button onclick="document.getElementById('z-detail-modal').classList.add('hidden')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="z-detail-body" class="space-y-2 max-h-[60vh] overflow-y-auto text-xs text-slate-300"></div>
         </div>
     </div>
 
     <!-- GİDER EKLEME MODALI -->
     <div id="expense-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4">
+        <div class="bg-[#0e1422] border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4">
             <div class="flex items-center justify-between">
                 <h3 class="font-bold text-white">Kasa Gideri Ekle</h3>
-                <button onclick="document.getElementById('expense-modal').classList.add('hidden')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+                <button onclick="document.getElementById('expense-modal').classList.add('hidden')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <form onsubmit="submitExpense(event)" class="space-y-3">
-                <div>
-                    <label class="text-xs text-slate-400 block mb-1">Kategori</label>
-                    <select id="exp-category" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
-                        <option value="Fırın / Ekmek">Fırın / Ekmek</option>
-                        <option value="Toptancı / Şarküteri">Toptancı / Şarküteri</option>
-                        <option value="Manav / Pazar">Manav / Pazar</option>
-                        <option value="İçecek Tedarik">İçecek Tedarik</option>
-                        <option value="Personel / Fatura / Diğer">Personel / Fatura / Diğer</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="text-xs text-slate-400 block mb-1">Açıklama</label>
-                    <input type="text" id="exp-desc" required placeholder="Örn: Ekmek, Pazar, Kaymak..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
-                </div>
-                <div>
-                    <label class="text-xs text-slate-400 block mb-1">Tutar (₺)</label>
-                    <input type="number" id="exp-amount" required min="1" step="0.01" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white font-bold">
-                </div>
-                <button type="submit" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm">Gideri Kaydet</button>
+                <select id="exp-category" class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
+                    <option value="Fırın / Ekmek">Fırın / Ekmek</option>
+                    <option value="Toptancı / Şarküteri">Toptancı / Şarküteri</option>
+                    <option value="Manav / Pazar">Manav / Pazar</option>
+                    <option value="İçecek Tedarik">İçecek Tedarik</option>
+                    <option value="Personel / Fatura / Diğer">Personel / Fatura / Diğer</option>
+                </select>
+                <input type="text" id="exp-desc" required placeholder="Açıklama (Örn: Ekmek, Pazar...)" class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
+                <input type="number" id="exp-amount" required min="1" step="0.01" placeholder="Tutar (₺)" class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white font-bold">
+                <button type="submit" class="w-full py-3 rounded-xl bg-rose-600 text-white font-bold text-sm">Gideri Kaydet</button>
             </form>
         </div>
     </div>
 
     <!-- ONLİNE HAKEDİŞ MODALI -->
     <div id="online-payout-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4">
+        <div class="bg-[#0e1422] border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4">
             <div class="flex items-center justify-between">
                 <h3 class="font-bold text-white">Online Platform Hakedişi Ekle</h3>
-                <button onclick="document.getElementById('online-payout-modal').classList.add('hidden')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+                <button onclick="document.getElementById('online-payout-modal').classList.add('hidden')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <form onsubmit="submitOnlinePayout(event)" class="space-y-3">
-                <div>
-                    <label class="text-xs text-slate-400 block mb-1">Platform</label>
-                    <select id="online-platform" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
-                        <option value="Yemeksepeti">Yemeksepeti</option>
-                        <option value="Trendyol Yemek">Trendyol Yemek</option>
-                        <option value="Getir Yemek">Getir Yemek</option>
-                        <option value="Migros Yemek">Migros Yemek</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="text-xs text-slate-400 block mb-1">Not</label>
-                    <input type="text" id="online-note" value="Haftalık Hakediş Ödemesi" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
-                </div>
-                <div>
-                    <label class="text-xs text-slate-400 block mb-1">Yatan Net Tutar (₺)</label>
-                    <input type="number" id="online-amount" required min="1" step="0.01" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white font-bold">
-                </div>
-                <button type="submit" class="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-sm">Hakedişi Kaydet</button>
+                <select id="online-platform" class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
+                    <option value="Yemeksepeti">Yemeksepeti</option>
+                    <option value="Trendyol Yemek">Trendyol Yemek</option>
+                    <option value="Getir Yemek">Getir Yemek</option>
+                    <option value="Migros Yemek">Migros Yemek</option>
+                </select>
+                <input type="text" id="online-note" value="Haftalık Hakediş Ödemesi" class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
+                <input type="number" id="online-amount" required min="1" step="0.01" placeholder="Yatan Net Tutar (₺)" class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white font-bold">
+                <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm">Hakedişi Kaydet</button>
             </form>
         </div>
     </div>
 
-    <!-- ÇOKLU CİHAZ BULUT EŞİTLEME MODALI -->
+    <!-- BULUT EŞİTLEME MODALI -->
     <div id="cloud-sync-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-indigo-500/40 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+        <div class="bg-[#0e1422] border border-emerald-500/35 rounded-2xl max-w-md w-full p-5 space-y-4">
             <div class="flex items-center justify-between">
-                <h3 class="font-bold text-white flex items-center gap-2"><i class="fa-solid fa-cloud text-indigo-400"></i> Çoklu Cihaz Bulut Eşitleme</h3>
-                <button onclick="document.getElementById('cloud-sync-modal').classList.add('hidden')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+                <h3 class="font-bold text-white flex items-center gap-2"><i class="fa-solid fa-cloud text-emerald-400"></i> Çoklu Cihaz Bulut Eşitleme</h3>
+                <button onclick="document.getElementById('cloud-sync-modal').classList.add('hidden')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <p class="text-xs text-slate-300 leading-relaxed">
-                Tüm cihazlarda aynı kodu yazarak verilerinizi buluta gönderebilir veya mevcut kayıtlarınızla birleştirerek çekebilirsiniz.
-            </p>
             <div>
                 <label class="text-xs font-bold text-slate-400 block mb-1">Dükkan Özel Eşitleme Kodu</label>
-                <input type="text" id="cloud-room-input" onchange="saveCloudSyncRoom()" placeholder="nadir1" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-white">
+                <input type="text" id="cloud-room-input" onchange="saveCloudSyncRoom()" placeholder="nadir1" class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-white">
             </div>
-            <div id="cloud-status-box" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-300">
+            <div class="bg-[#090d16] border border-slate-800 rounded-xl p-3 text-xs text-slate-300">
                 Durum: <span id="cloud-status-text" class="font-bold text-emerald-400">Hazır</span>
             </div>
             <div class="grid grid-cols-2 gap-2.5">
-                <button onclick="pullFromCloud(true)" class="py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-1.5">
-                    <i class="fa-solid fa-cloud-arrow-down"></i> Buluttan Çek
-                </button>
-                <button onclick="pushToCloud(true)" class="py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center justify-center gap-1.5">
-                    <i class="fa-solid fa-cloud-arrow-up"></i> Buluta Gönder
-                </button>
+                <button onclick="pullFromCloud(true)" class="py-3 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">Buluttan Çek</button>
+                <button onclick="pushToCloud(true)" class="py-3 rounded-xl bg-indigo-600 text-white font-bold text-xs">Buluta Gönder</button>
             </div>
-            <div class="border-t border-slate-800 pt-3">
-                <p class="text-[11px] text-slate-400 mb-2">Alternatif Kesin Aktarım (WhatsApp / Mesaj ile):</p>
-                <div class="grid grid-cols-2 gap-2">
-                    <button onclick="copyTransferCode()" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold border border-slate-700">
-                        <i class="fa-solid fa-copy mr-1"></i> Kodu Kopyala
-                    </button>
-                    <button onclick="openPasteTransferModal()" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-bold border border-slate-700">
-                        <i class="fa-solid fa-paste mr-1"></i> Kodu Yapıştır
-                    </button>
-                </div>
+            <div class="border-t border-slate-800 pt-3 grid grid-cols-2 gap-2">
+                <button onclick="copyTransferCode()" class="py-2 rounded-xl bg-[#141c2e] text-amber-300 text-xs font-bold border border-slate-700">Kodu Kopyala</button>
+                <button onclick="document.getElementById('paste-transfer-modal').classList.remove('hidden')" class="py-2 rounded-xl bg-[#141c2e] text-cyan-300 text-xs font-bold border border-slate-700">Kodu Yapıştır</button>
             </div>
         </div>
     </div>
 
     <!-- KOD YAPIŞTIRMA MODALI -->
     <div id="paste-transfer-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-3">
+        <div class="bg-[#0e1422] border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-3">
             <h3 class="font-bold text-white text-sm">Aktarım Kodunu Yapıştır</h3>
-            <textarea id="paste-transfer-textarea" rows="4" placeholder="Kopyaladığınız aktarım kodunu buraya yapıştırın..." class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-xs font-mono text-white"></textarea>
+            <textarea id="paste-transfer-textarea" rows="4" class="w-full bg-[#141c2e] border border-slate-700 rounded-xl p-3 text-xs font-mono text-white"></textarea>
             <div class="flex justify-end gap-2">
                 <button onclick="document.getElementById('paste-transfer-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">İptal</button>
-                <button onclick="applyPastedTransferCode()" class="px-4 py-2 rounded-xl bg-emerald-600 text-xs font-bold text-white">Verileri Birleştir</button>
+                <button onclick="applyPastedTransferCode()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">Verileri Birleştir</button>
             </div>
         </div>
     </div>
 
-    <!-- BİLDİRİM TOAST -->
-    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
-
-    <!-- 58MM TERMAL FİŞ YAZDIRMA ALANI -->
+    <div id="toast-container" class="fixed bottom-20 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
     <div id="thermal-receipt-area" class="hidden"></div>
 
     <script>
@@ -498,9 +517,9 @@
             tables: Array.from({ length: 15 }, (_, idx) => {
                 const id = idx + 1;
                 if (id === 15) {
-                    return { id: 15, name: "Masa 15", orders: [{ name: "Küçük Çay", price: 20, qty: 13 }], openedAt: "08:04", discount: { type: "percent", value: 0 } };
+                    return { id: 15, name: "Masa 15", orders: [{ name: "Küçük Çay", price: 20, qty: 13 }], openedAt: "08:04", discount: { type: "amount", amount: 0 } };
                 }
-                return { id, name: `Masa ${id}`, orders: [], openedAt: null, discount: { type: "percent", value: 0 } };
+                return { id, name: `Masa ${id}`, orders: [], openedAt: null, discount: { type: "amount", amount: 0 } };
             }),
             salesHistory: [
                 { id: 1796988922591, time: "14:35", source: "Gel-Al / Tezgah", method: "Nakit", discountAmount: 0, items: [{ name: "Karışık Sandviç", price: 230, qty: 1 }, { name: "Kutu İçecekler", price: 30, qty: 1 }], total: 260 },
@@ -562,7 +581,7 @@
             ]
         };
 
-        // ==================== VERİ NORMALİZASYON YARDIMCILARI ====================
+        // ==================== NORMALİZASYON & GÜVENLİ YÜKLEME ====================
         function normalizeSale(s) {
             return {
                 id: s.id || Date.now() + Math.random(),
@@ -607,7 +626,6 @@
             }
         }
 
-        // ==================== UYGULAMA DURUM DEĞİŞKENLERİ ====================
         let menuItems = safeLoadArray('pos_menu_items', EMBEDDED_BACKUP_2026_12_11.menuItems);
         let tables = safeLoadArray('pos_tables', EMBEDDED_BACKUP_2026_12_11.tables);
         let salesHistory = safeLoadArray('pos_sales_history', EMBEDDED_BACKUP_2026_12_11.salesHistory).map(normalizeSale);
@@ -629,7 +647,6 @@
             localStorage.setItem('pos_permanent_z_archive', JSON.stringify(permanentZArchive));
         }
 
-        // ==================== BİLDİRİM SİSTEMİ ====================
         function showToast(msg, type = 'info') {
             const container = document.getElementById('toast-container');
             if (!container) return;
@@ -642,10 +659,7 @@
             el.className = `px-4 py-3 rounded-xl border shadow-xl text-xs font-bold transition-all ${colors[type] || colors.info}`;
             el.textContent = msg;
             container.appendChild(el);
-            setTimeout(() => {
-                el.style.opacity = '0';
-                setTimeout(() => el.remove(), 300);
-            }, 3000);
+            setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3000);
         }
 
         // ==================== CANLI SAAT & ÖZEL GÜNLER ====================
@@ -656,73 +670,57 @@
 
         function updateLiveClock() {
             const tr = getTurkeyDateTime();
-            const days = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
-            const months = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+            const dd = String(tr.getDate()).padStart(2, '0');
+            const mm = String(tr.getMonth() + 1).padStart(2, '0');
+            const yyyy = tr.getFullYear();
             const hh = String(tr.getHours()).padStart(2, '0');
-            const mm = String(tr.getMinutes()).padStart(2, '0');
+            const min = String(tr.getMinutes()).padStart(2, '0');
             const ss = String(tr.getSeconds()).padStart(2, '0');
             const el = document.getElementById('live-clock');
-            if (el) {
-                el.textContent = `${tr.getDate()} ${months[tr.getMonth()]} ${tr.getFullYear()} • ${days[tr.getDay()]} • ${hh}:${mm}:${ss}`;
-            }
+            if (el) el.textContent = `${dd}.${mm}.${yyyy} ${hh}:${min}:${ss}`;
         }
 
         function renderSpecialDayBanner() {
             const tr = getTurkeyDateTime();
             const day = tr.getDate();
             const month = tr.getMonth() + 1;
-            const dow = tr.getDay(); // 0: Pazar, 6: Cumartesi
+            const dow = tr.getDay();
             const banner = document.getElementById('special-day-banner');
+            const badge = document.getElementById('special-day-badge');
+            const title = document.getElementById('special-day-title');
+            const sub = document.getElementById('special-day-sub');
             if (!banner) return;
 
-            let message = '';
-            let isMemorial = false;
-
-            // 1. AİLE DOĞUM GÜNLERİ (Pazar günü dükkan kapalı olduğundan Pazar'a gelirse 1 gün önce Cumartesi kutlanır)
+            let info = null;
+            // Aile Doğum Günleri (Pazar kapalı olduğundan Pazar ise Cumartesi kutlar)
             if ((month === 1 && day === 6 && dow !== 0) || (month === 1 && day === 5 && dow === 6)) {
-                message = '🎂 İyi ki Doğdun Nadir Dereli! Sağlıklı, huzurlu ve bereketli nice yaşlara! 🎉';
+                info = { badge: '🎂 DOĞUM GÜNÜ KUTLAMASI', title: 'İyi ki Doğdun Nadir Dereli!', sub: 'Sağlıklı, huzurlu ve bereketli nice güzel yaşlara!' };
             } else if ((month === 7 && day === 4 && dow !== 0) || (month === 7 && day === 3 && dow === 6)) {
-                message = '💐 İyi ki Doğdun Hediye Dereli! Sevdiklerinle mutlu ve sağlıklı nice yıllara! 🎂';
-            }
-            // 2. RESMİ BAYRAMLAR & ÖZEL GÜNLER
-            else if (month === 1 && day === 1) {
-                message = '✨ Yeni Yılınız Kutlu Olsun! Beyoğlu Sandviç Ailesi Olarak Bereketli Bir Yıl Dileriz! 🎉';
+                info = { badge: '💐 DOĞUM GÜNÜ KUTLAMASI', title: 'İyi ki Doğdun Hediye Dereli!', sub: 'Sevdiklerinle mutlu, sağlıklı ve huzurlu nice yıllara!' };
+            } else if (month === 1 && day === 1) {
+                info = { badge: '✨ YENİ YIL', title: 'Yeni Yılınız Kutlu Olsun', sub: 'Beyoğlu Sandviç ailesi olarak bereketli ve sağlıklı bir yıl dileriz.' };
             } else if (month === 4 && day === 23) {
-                message = '🇹🇷 23 Nisan Ulusal Egemenlik ve Çocuk Bayramımız Kutlu Olsun! 🎈';
+                info = { badge: '🇹🇷 MİLLİ BAYRAM', title: '23 Nisan Ulusal Egemenlik ve Çocuk Bayramı Kutlu Olsun', sub: 'Gazi Mustafa Kemal Atatürk ve tüm çocuklarımızın bayramı kutlu olsun.' };
             } else if (month === 5 && day === 1) {
-                message = '🛠️ 1 Mayıs Emek ve Dayanışma Günü Kutlu Olsun!';
+                info = { badge: '🛠️ EMEK GÜNÜ', title: '1 Mayıs Emek ve Dayanışma Günü Kutlu Olsun', sub: 'Alın teriyle çalışan tüm emekçilerimizin günü kutlu olsun.' };
             } else if (month === 5 && day === 19) {
-                message = '🇹🇷 19 Mayıs Atatürk’ü Anma, Gençlik ve Spor Bayramımız Kutlu Olsun!';
+                info = { badge: '🇹🇷 MİLLİ BAYRAM', title: '19 Mayıs Atatürk’ü Anma, Gençlik ve Spor Bayramı Kutlu Olsun', sub: 'Gençliğimizle geleceğe umutla yürüyoruz.' };
             } else if (month === 7 && day === 15) {
-                message = '🇹🇷 15 Temmuz Demokrasi ve Millî Birlik Günü Kutlu Olsun!';
+                info = { badge: '🇹🇷 MİLLİ BİRLİK', title: '15 Temmuz Demokrasi ve Millî Birlik Günü', sub: 'Aziz şehitlerimizi rahmet ve minnetle anıyoruz.' };
             } else if (month === 8 && day === 30) {
-                message = '🇹🇷 30 Ağustos Zafer Bayramımız Kutlu Olsun!';
+                info = { badge: '🇹🇷 ZAFER BAYRAMI', title: '30 Ağustos Zafer Bayramımız Kutlu Olsun', sub: 'Büyük Zafer’in yıl dönümünde minnet ve gururla!' };
             } else if (month === 10 && day === 29) {
-                message = '🇹🇷 29 Ekim Cumhuriyet Bayramımız Kutlu Olsun! Yaşasın Cumhuriyet!';
+                info = { badge: '🇹🇷 CUMHURİYET BAYRAMI', title: '29 Ekim Cumhuriyet Bayramımız Kutlu Olsun', sub: 'Yaşasın Cumhuriyet!' };
             } else if (month === 11 && day === 10) {
-                message = '🖤 10 Kasım — Ulu Önder Gazi Mustafa Kemal Atatürk’ü Saygı, Sevgi ve Özlemle Anıyoruz.';
-                isMemorial = true;
-            }
-            // 3. DİNİ BAYRAMLAR (2026 & 2027 Takvimi)
-            else if (
-                (tr.getFullYear() === 2026 && month === 3 && day >= 20 && day <= 22) ||
-                (tr.getFullYear() === 2027 && month === 3 && day >= 9 && day <= 11)
-            ) {
-                message = '🌙 Ramazan Bayramınız Mübarek Olsun! Sevdiklerinizle Mutlu Bayramlar Dileriz.';
-            } else if (
-                (tr.getFullYear() === 2026 && month === 5 && day >= 27 && day <= 30) ||
-                (tr.getFullYear() === 2027 && month === 5 && day >= 16 && day <= 19)
-            ) {
-                message = '🕌 Kurban Bayramınız Mübarek Olsun! Sağlıklı ve Huzurlu Bayramlar Dileriz.';
+                info = { badge: '🖤 SAYGIYLA ANIYORUZ', title: '10 Kasım Atatürk’ü Anma Günü', sub: 'Ulu Önder Gazi Mustafa Kemal Atatürk’ü saygı ve özlemle anıyoruz.' };
+            } else if (tr.getFullYear() === 2026 && month === 12 && day === 10) {
+                info = { badge: '✨ MÜBAREK KANDİL GECESİ', title: 'Regaip Kandiliniz Mübarek Olsun', sub: 'Üç ayların müjdecisi Regaip Kandiliniz mübarek olsun. Hayırlı ve bereketli günler dileriz.' };
             }
 
-            if (message) {
-                banner.textContent = message;
-                if (isMemorial) {
-                    banner.className = 'bg-slate-900 text-slate-200 px-4 py-2.5 text-center text-xs sm:text-sm font-bold tracking-wide border-b border-slate-700';
-                } else {
-                    banner.className = 'bg-gradient-to-r from-amber-600 via-orange-500 to-rose-600 text-white px-4 py-2.5 text-center text-xs sm:text-sm font-extrabold tracking-wide shadow-xl border-b border-white/20';
-                }
+            if (info) {
+                badge.textContent = info.badge;
+                title.textContent = info.title;
+                sub.textContent = info.sub;
                 banner.classList.remove('hidden');
             } else {
                 banner.classList.add('hidden');
@@ -731,22 +729,23 @@
 
         // ==================== SEKME GEÇİŞLERİ ====================
         function switchTab(tab) {
-            ['tables', 'takeaway', 'reports', 'menu'].forEach(t => {
+            ['tables', 'takeaway', 'ai', 'moral', 'menu', 'reports'].forEach(t => {
                 document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
                 const btn = document.getElementById(`nav-${t}`);
                 if (t === tab) {
-                    btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-md shadow-amber-500/20 transition flex items-center gap-1.5';
+                    btn.className = 'py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 bg-emerald-500 text-slate-950 font-extrabold text-[11px] transition shadow-md';
                 } else {
-                    btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800/80 text-slate-200 border border-slate-700/60 hover:bg-slate-700/80 transition flex items-center gap-1.5';
+                    btn.className = 'py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-white font-semibold text-[11px] transition';
                 }
             });
             if (tab === 'tables') renderTables();
             if (tab === 'takeaway') renderTakeaway();
-            if (tab === 'reports') renderReports();
+            if (tab === 'ai') renderAIInsights();
             if (tab === 'menu') renderMenuManage();
+            if (tab === 'reports') renderReports();
         }
 
-        // ==================== MASALAR EKRANI ====================
+        // ==================== MASALAR EKRANI (Orijinal Kart Görünümü) ====================
         function getTableTotal(table) {
             const raw = (table.orders || []).reduce((sum, item) => sum + (Number(item.price || 0) * Number(item.qty || 0)), 0);
             const disc = Number(table.discount?.amount || 0);
@@ -760,22 +759,20 @@
                 const isOccupied = Array.isArray(t.orders) && t.orders.length > 0;
                 const total = getTableTotal(t);
                 return `
-                    <button onclick="openTableModal(${t.id})" class="text-left p-4 rounded-2xl border backdrop-blur-md transition shadow-xl flex flex-col justify-between min-h-[125px] ${
+                    <button onclick="openTableModal(${t.id})" class="text-left p-4 rounded-2xl border transition flex flex-col justify-between min-h-[115px] ${
                         isOccupied
-                            ? 'bg-gradient-to-br from-amber-500/25 via-orange-500/15 to-slate-900/80 border-amber-400/60 hover:border-amber-300 shadow-amber-500/10'
-                            : 'bg-slate-900/70 border-slate-700/60 hover:border-slate-600 hover:bg-slate-800/70'
+                            ? 'bg-[#0d1f1c] border-emerald-500/50 hover:border-emerald-400 shadow-lg shadow-emerald-950/30'
+                            : 'bg-[#0e1422] border-slate-800/90 hover:border-slate-700'
                     }">
                         <div class="flex items-center justify-between w-full">
-                            <span class="font-extrabold text-base text-white">${t.name}</span>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                                isOccupied ? 'bg-amber-400 text-slate-950 shadow-sm' : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/25'
-                            }">${isOccupied ? 'DOLU' : 'BOŞ'}</span>
+                            <span class="font-bold text-sm text-white">${t.name}</span>
+                            <span class="w-2.5 h-2.5 rounded-full ${isOccupied ? 'bg-emerald-500 animate-pulse' : 'bg-slate-600'}"></span>
                         </div>
                         <div class="mt-4">
                             ${isOccupied
-                                ? `<p class="text-lg font-extrabold text-amber-300">${total.toFixed(2)} ₺</p>
-                                   <p class="text-[11px] text-slate-300 mt-0.5"><i class="fa-regular fa-clock mr-1 text-amber-400"></i>Açılış: ${t.openedAt || '--:--'}</p>`
-                                : `<p class="text-xs text-slate-400 font-medium">Sipariş açmak için dokun</p>`
+                                ? `<p class="text-base font-extrabold text-emerald-400">${total.toFixed(2)} ₺</p>
+                                   <p class="text-[11px] text-slate-400 mt-0.5">${t.orders.length} kalem • ${t.openedAt || ''}</p>`
+                                : `<p class="text-xs text-slate-500">Boş Masa</p>`
                             }
                         </div>
                     </button>
@@ -806,7 +803,7 @@
             const cats = ['Tümü', ...new Set(menuItems.map(i => i.category))];
             document.getElementById('modal-categories').innerHTML = cats.map(c => `
                 <button onclick="activeModalCategory='${c}'; renderModalCategories(); renderModalMenu();" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap ${
-                    activeModalCategory === c ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'
+                    activeModalCategory === c ? 'bg-emerald-500 text-slate-950' : 'bg-[#141c2e] text-slate-300'
                 }">${c}</button>
             `).join('');
         }
@@ -814,9 +811,9 @@
         function renderModalMenu() {
             const list = activeModalCategory === 'Tümü' ? menuItems : menuItems.filter(i => i.category === activeModalCategory);
             document.getElementById('modal-menu-grid').innerHTML = list.map(item => `
-                <button onclick="addItemToTable(${item.id})" class="p-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 text-left transition flex flex-col justify-between">
+                <button onclick="addItemToTable(${item.id})" class="p-3 rounded-xl bg-[#141c2e] hover:bg-slate-800 border border-slate-800 text-left transition flex flex-col justify-between">
                     <span class="text-xs font-bold text-white line-clamp-2">${item.name}</span>
-                    <span class="text-xs font-extrabold text-amber-400 mt-2">${Number(item.price || 0).toFixed(2)} ₺</span>
+                    <span class="text-xs font-extrabold text-emerald-400 mt-2">${Number(item.price || 0).toFixed(2)} ₺</span>
                 </button>
             `).join('');
         }
@@ -825,17 +822,14 @@
             const table = tables.find(t => t.id === selectedTableId);
             const item = menuItems.find(i => i.id === itemId);
             if (!table || !item) return;
-
             if (!table.openedAt) {
                 const tr = getTurkeyDateTime();
                 table.openedAt = `${String(tr.getHours()).padStart(2, '0')}:${String(tr.getMinutes()).padStart(2, '0')}`;
                 document.getElementById('modal-table-time').textContent = `Açılış Saati: ${table.openedAt}`;
             }
-
             const existing = table.orders.find(o => o.name === item.name);
             if (existing) existing.qty += 1;
             else table.orders.push({ name: item.name, price: Number(item.price), qty: 1 });
-
             persistAllData();
             renderModalOrders();
         }
@@ -856,8 +850,7 @@
         function updateTableDiscount() {
             const table = tables.find(t => t.id === selectedTableId);
             if (!table) return;
-            const val = Math.max(0, Number(document.getElementById('modal-discount-input').value || 0));
-            table.discount = { type: 'amount', amount: val };
+            table.discount = { type: 'amount', amount: Math.max(0, Number(document.getElementById('modal-discount-input').value || 0)) };
             persistAllData();
             renderModalOrders();
         }
@@ -866,10 +859,9 @@
             const table = tables.find(t => t.id === selectedTableId);
             if (!table) return;
             const listEl = document.getElementById('modal-order-list');
-            if (!table.orders || table.orders.length === 0) {
-                listEl.innerHTML = `<p class="text-xs text-slate-500 py-6 text-center">Henüz ürün eklenmedi</p>`;
-            } else {
-                listEl.innerHTML = table.orders.map((o, idx) => `
+            listEl.innerHTML = (!table.orders || table.orders.length === 0)
+                ? `<p class="text-xs text-slate-500 py-6 text-center">Henüz ürün eklenmedi</p>`
+                : table.orders.map((o, idx) => `
                     <div class="py-2 flex items-center justify-between gap-2">
                         <div>
                             <p class="text-xs font-bold text-white">${o.name}</p>
@@ -882,54 +874,41 @@
                         </div>
                     </div>
                 `).join('');
-            }
             document.getElementById('modal-table-total').textContent = `${getTableTotal(table).toFixed(2)} ₺`;
         }
 
         function closeTableAccount(method) {
             const table = tables.find(t => t.id === selectedTableId);
-            if (!table || !table.orders || table.orders.length === 0) {
-                showToast('Masada kapatılacak sipariş yok', 'error');
-                return;
-            }
+            if (!table || !table.orders || table.orders.length === 0) return showToast('Masada sipariş yok', 'error');
             const tr = getTurkeyDateTime();
             const timeStr = `${String(tr.getHours()).padStart(2, '0')}:${String(tr.getMinutes()).padStart(2, '0')}`;
             const disc = Number(table.discount?.amount || 0);
             const total = getTableTotal(table);
-
             salesHistory.unshift(normalizeSale({
-                id: Date.now(),
-                time: timeStr,
-                source: table.name,
-                method,
-                discountAmount: disc,
-                items: JSON.parse(JSON.stringify(table.orders)),
-                total
+                id: Date.now(), time: timeStr, source: table.name, method, discountAmount: disc,
+                items: JSON.parse(JSON.stringify(table.orders)), total
             }));
-
             table.orders = [];
             table.openedAt = null;
             table.discount = { type: 'amount', amount: 0 };
-
             persistAllData();
             closeTableModal();
             showToast(`${table.name} (${method}) kapatıldı: ${total.toFixed(2)} ₺`, 'success');
         }
 
-        // ==================== GEL-AL / TEZGAH ====================
+        // ==================== GEL-AL ====================
         function renderTakeaway() {
             const cats = ['Tümü', ...new Set(menuItems.map(i => i.category))];
             document.getElementById('takeaway-categories').innerHTML = cats.map(c => `
                 <button onclick="activeTakeawayCategory='${c}'; renderTakeaway();" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap ${
-                    activeTakeawayCategory === c ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'
+                    activeTakeawayCategory === c ? 'bg-emerald-500 text-slate-950' : 'bg-[#141c2e] text-slate-300'
                 }">${c}</button>
             `).join('');
-
             const list = activeTakeawayCategory === 'Tümü' ? menuItems : menuItems.filter(i => i.category === activeTakeawayCategory);
             document.getElementById('takeaway-menu-grid').innerHTML = list.map(item => `
-                <button onclick="addToTakeaway(${item.id})" class="p-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-left transition flex flex-col justify-between">
+                <button onclick="addToTakeaway(${item.id})" class="p-3 rounded-xl bg-[#141c2e] hover:bg-slate-800 border border-slate-800 text-left transition flex flex-col justify-between">
                     <span class="text-xs font-bold text-white">${item.name}</span>
-                    <span class="text-xs font-extrabold text-amber-400 mt-2">${Number(item.price || 0).toFixed(2)} ₺</span>
+                    <span class="text-xs font-extrabold text-emerald-400 mt-2">${Number(item.price || 0).toFixed(2)} ₺</span>
                 </button>
             `).join('');
             renderTakeawayCart();
@@ -959,10 +938,9 @@
 
         function renderTakeawayCart() {
             const listEl = document.getElementById('takeaway-cart-list');
-            if (takeawayCart.length === 0) {
-                listEl.innerHTML = `<p class="text-xs text-slate-500 py-8 text-center">Sepet boş</p>`;
-            } else {
-                listEl.innerHTML = takeawayCart.map((c, idx) => `
+            listEl.innerHTML = takeawayCart.length === 0
+                ? `<p class="text-xs text-slate-500 py-8 text-center">Sepet boş</p>`
+                : takeawayCart.map((c, idx) => `
                     <div class="py-2 flex items-center justify-between">
                         <div>
                             <p class="text-xs font-bold text-white">${c.name}</p>
@@ -975,40 +953,64 @@
                         </div>
                     </div>
                 `).join('');
-            }
             const raw = takeawayCart.reduce((s, c) => s + Number(c.price) * Number(c.qty), 0);
             const disc = Math.max(0, Number(document.getElementById('takeaway-discount')?.value || 0));
-            const total = Math.max(0, raw - disc);
-            document.getElementById('takeaway-total').textContent = `${total.toFixed(2)} ₺`;
+            document.getElementById('takeaway-total').textContent = `${Math.max(0, raw - disc).toFixed(2)} ₺`;
         }
 
         function checkoutTakeaway(method) {
-            if (takeawayCart.length === 0) {
-                showToast('Sepete ürün ekleyin', 'error');
-                return;
-            }
+            if (takeawayCart.length === 0) return showToast('Sepete ürün ekleyin', 'error');
             const tr = getTurkeyDateTime();
             const timeStr = `${String(tr.getHours()).padStart(2, '0')}:${String(tr.getMinutes()).padStart(2, '0')}`;
             const raw = takeawayCart.reduce((s, c) => s + Number(c.price) * Number(c.qty), 0);
             const disc = Math.max(0, Number(document.getElementById('takeaway-discount')?.value || 0));
             const total = Math.max(0, raw - disc);
-
             salesHistory.unshift(normalizeSale({
-                id: Date.now(),
-                time: timeStr,
-                source: 'Gel-Al / Tezgah',
-                method,
-                discountAmount: disc,
-                items: JSON.parse(JSON.stringify(takeawayCart)),
-                total
+                id: Date.now(), time: timeStr, source: 'Gel-Al / Tezgah', method, discountAmount: disc,
+                items: JSON.parse(JSON.stringify(takeawayCart)), total
             }));
-
             persistAllData();
             clearTakeawayCart();
             showToast(`Gel-Al satış (${method}) kaydedildi: ${total.toFixed(2)} ₺`, 'success');
         }
 
-        // ==================== KASA & Z-RAPORU ====================
+        // ==================== AI & MORAL SEKMELERİ ====================
+        function renderAIInsights() {
+            const box = document.getElementById('ai-insights-box');
+            const archiveTot = permanentZArchive.reduce((s, z) => s + Number(z.totalRevenue || 0), 0);
+            const activeTot = salesHistory.reduce((s, x) => s + Number(x.total || 0), 0);
+            const bestDay = [...permanentZArchive].sort((a, b) => Number(b.totalRevenue) - Number(a.totalRevenue))[0];
+            box.innerHTML = `
+                <div class="bg-[#141c2e] border border-slate-800 rounded-xl p-4">
+                    <p class="text-xs text-slate-400 font-bold">Aralık 2026 Toplam Hacim</p>
+                    <p class="text-xl font-extrabold text-emerald-400 mt-1">${(archiveTot + activeTot).toFixed(2)} ₺</p>
+                </div>
+                <div class="bg-[#141c2e] border border-slate-800 rounded-xl p-4">
+                    <p class="text-xs text-slate-400 font-bold">Rekor Gün Cirosu</p>
+                    <p class="text-xl font-extrabold text-amber-400 mt-1">${bestDay ? Number(bestDay.totalRevenue).toFixed(2) + ' ₺' : '-'}</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">${bestDay ? bestDay.closedAt : ''}</p>
+                </div>
+                <div class="bg-[#141c2e] border border-slate-800 rounded-xl p-4">
+                    <p class="text-xs text-slate-400 font-bold">En Çok Satan Ürün</p>
+                    <p class="text-xl font-extrabold text-indigo-400 mt-1">Karışık Sandviç</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Günlük satışların lokomotifi</p>
+                </div>
+            `;
+        }
+
+        const MORAL_QUOTES = [
+            "Sabahın bereketi erken açılan dükkânda, güler yüzlü hizmette ve helal kazançtadır. Hayırlı işler, bol kazançlar!",
+            "Müşteriye ikram edilen bir sıcak çay, bin reklama bedeldir. Emeğinize sağlık!",
+            "Her yeni gün yeni bir rızık, yeni bir bereket kapısıdır. Beyoğlu Sandviç ailesine hayırlı kazançlar!",
+            "Kaliteden ödün vermeyen esnafın kapısı her zaman bereketle dolar."
+        ];
+        let moralIdx = 0;
+        function nextMoralQuote() {
+            moralIdx = (moralIdx + 1) % MORAL_QUOTES.length;
+            document.getElementById('moral-quote-text').textContent = `"${MORAL_QUOTES[moralIdx]}"`;
+        }
+
+        // ==================== KASA & Z-RAPORU (Orijinal Tablo ve Dönem Ciro Kartı) ====================
         function renderReports() {
             const cashTotal = salesHistory.filter(s => s.method === 'Nakit').reduce((sum, s) => sum + Number(s.total || 0), 0);
             const cardTotal = salesHistory.filter(s => s.method !== 'Nakit').reduce((sum, s) => sum + Number(s.total || 0), 0);
@@ -1016,119 +1018,126 @@
             const expenseTotal = dailyExpenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
             const netCash = cashTotal - expenseTotal;
 
-            document.getElementById('rep-gross').textContent = `${Number(grossTotal || 0).toFixed(2)} ₺`;
-            document.getElementById('rep-cash').textContent = `${Number(cashTotal || 0).toFixed(2)} ₺`;
-            document.getElementById('rep-card').textContent = `${Number(cardTotal || 0).toFixed(2)} ₺`;
-            document.getElementById('rep-expense').textContent = `${Number(expenseTotal || 0).toFixed(2)} ₺`;
-            document.getElementById('rep-net').textContent = `${Number(netCash || 0).toFixed(2)} ₺`;
+            document.getElementById('rep-gross').textContent = `${grossTotal.toFixed(2)} ₺`;
+            document.getElementById('rep-cash').textContent = `${cashTotal.toFixed(2)} ₺`;
+            document.getElementById('rep-card').textContent = `${cardTotal.toFixed(2)} ₺`;
+            document.getElementById('rep-expense').textContent = `${expenseTotal.toFixed(2)} ₺`;
+            document.getElementById('rep-net').textContent = `${netCash.toFixed(2)} ₺`;
             document.getElementById('rep-sales-count').textContent = salesHistory.length;
 
-            // Satış listesi
-            const salesEl = document.getElementById('rep-sales-list');
-            if (salesHistory.length === 0) {
-                salesEl.innerHTML = `<p class="text-xs text-slate-500 py-6 text-center">Bugün henüz kapanan satış yok</p>`;
-            } else {
-                salesEl.innerHTML = salesHistory.map((s, idx) => {
-                    const itemsText = (s.items || []).map(i => `${i.qty}x ${i.name}`).join(', ');
-                    return `
-                        <div class="py-2.5 flex items-center justify-between gap-2">
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-2">
-                                    <span class="text-xs font-bold text-white">${s.time} • ${s.source}</span>
-                                    <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${
-                                        s.method === 'Nakit' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-blue-500/15 text-blue-400'
-                                    }">${s.method}</span>
-                                </div>
-                                <p class="text-[11px] text-slate-400 truncate mt-0.5">${itemsText || 'Ürün detayı yok'}</p>
-                            </div>
-                            <div class="flex items-center gap-2 shrink-0">
-                                <span class="text-xs sm:text-sm font-extrabold text-white">${Number(s.total || 0).toFixed(2)} ₺</span>
-                                <button onclick="deleteActiveSale(${idx})" title="Satışı Sil" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-rose-600/30 text-rose-400 text-xs flex items-center justify-center">
-                                    <i class="fa-solid fa-trash"></i>
-                                </button>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
+            // Online Hakediş Ödemeleri
+            const onEl = document.getElementById('rep-online-list');
+            onEl.innerHTML = onlinePayouts.length === 0
+                ? `<p class="text-xs text-slate-500 py-2">Kayıtlı online hakediş yok</p>`
+                : onlinePayouts.map((o, idx) => `
+                    <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
+                        <span class="text-slate-300 font-mono">${o.date.split('-').reverse().join('.')}</span>
+                        <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 font-bold">${o.platform}</span>
+                        <span class="text-slate-400 truncate">${o.note || ''}</span>
+                        <span class="font-extrabold text-amber-400">+${Number(o.amount || 0).toFixed(2)} ₺</span>
+                        <button onclick="deleteOnlinePayout(${idx})" class="text-rose-500 hover:text-rose-400"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                `).join('');
 
-            // Gider listesi
+            // Dönem Ay Sonu Toplam Cirosu Kartı (Fotoğraftaki gibi)
+            const selectedMonth = document.getElementById('month-filter-select')?.value || '2026-12';
+            const monthZ = permanentZArchive.filter(z => (z.monthKey || '2026-12') === selectedMonth);
+            const monthOnline = onlinePayouts.filter(o => (o.monthKey || '2026-12') === selectedMonth);
+
+            const mCash = monthZ.reduce((s, z) => s + Number(z.cashRevenue || 0), 0) + cashTotal;
+            const mCard = monthZ.reduce((s, z) => s + Number(z.cardRevenue || 0), 0) + cardTotal;
+            const mOnline = monthOnline.reduce((s, o) => s + Number(o.amount || 0), 0);
+            const mExpense = monthZ.reduce((s, z) => s + Number(z.expenseTotal || 0), 0) + expenseTotal;
+            const mGrand = mCash + mCard + mOnline;
+
+            document.getElementById('monthly-period-label').textContent = `${selectedMonth} DÖNEMİ AY SONU TOPLAM CİROSU`;
+            document.getElementById('monthly-grand-total').textContent = `${mGrand.toFixed(2)} ₺`;
+            document.getElementById('monthly-breakdown-text').textContent =
+                `Nakit: ${mCash.toFixed(2)} ₺ • Kart: ${mCard.toFixed(2)} ₺ • Trendyol/Online: ${mOnline.toFixed(2)} ₺ • Gider: ${mExpense.toFixed(2)} ₺`;
+
+            // Gün Sonu Z-Raporu Tablosu
+            document.getElementById('z-days-badge').textContent = `${monthZ.length} Gün`;
+            const tbody = document.getElementById('rep-z-table-body');
+            tbody.innerHTML = monthZ.map(z => `
+                <tr class="hover:bg-slate-800/40">
+                    <td class="py-3 px-2 font-bold text-white whitespace-nowrap">${z.closedAt}</td>
+                    <td class="py-3 px-2 font-bold text-emerald-400">${Number(z.cashRevenue || 0).toFixed(2)} ₺</td>
+                    <td class="py-3 px-2 font-bold text-blue-400">${Number(z.cardRevenue || 0).toFixed(2)} ₺</td>
+                    <td class="py-3 px-2 font-bold text-purple-400">-${Number(z.discountTotal || 0).toFixed(2)} ₺</td>
+                    <td class="py-3 px-2 font-bold text-rose-400">${Number(z.expenseTotal || 0).toFixed(2)} ₺</td>
+                    <td class="py-3 px-2 font-extrabold text-emerald-400">${Number(z.totalRevenue || 0).toFixed(2)} ₺</td>
+                    <td class="py-3 px-2 text-right whitespace-nowrap">
+                        <button onclick="viewZReportDetail(${z.id})" title="Detay Gör" class="p-1.5 text-indigo-400 hover:text-indigo-300"><i class="fa-solid fa-eye"></i></button>
+                        <button onclick="printZReportReceipt(${z.id})" title="Yazdır" class="p-1.5 text-amber-400 hover:text-amber-300"><i class="fa-solid fa-print"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // Aktif Gün Satışları
+            const salesEl = document.getElementById('rep-sales-list');
+            salesEl.innerHTML = salesHistory.length === 0
+                ? `<p class="text-xs text-slate-500 py-4 text-center">Aktif gün satışı yok</p>`
+                : salesHistory.map((s, idx) => `
+                    <div class="py-2 flex items-center justify-between gap-2 text-xs">
+                        <div class="min-w-0">
+                            <span class="font-bold text-white">${s.time} • ${s.source}</span>
+                            <span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded ${s.method === 'Nakit' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-blue-500/15 text-blue-400'}">${s.method}</span>
+                            <p class="text-[11px] text-slate-400 truncate">${(s.items || []).map(i => `${i.qty}x ${i.name}`).join(', ')}</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="font-extrabold text-white">${Number(s.total || 0).toFixed(2)} ₺</span>
+                            <button onclick="deleteActiveSale(${idx})" class="text-rose-500 hover:text-rose-400"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                `).join('');
+
+            // Bugünkü Giderler
             const expEl = document.getElementById('rep-expenses-list');
             expEl.innerHTML = dailyExpenses.length === 0
                 ? `<p class="text-xs text-slate-500 py-4 text-center">Gider kaydı yok</p>`
                 : dailyExpenses.map((e, idx) => `
-                    <div class="py-2 flex items-center justify-between gap-2">
+                    <div class="py-2 flex items-center justify-between gap-2 text-xs">
                         <div>
-                            <p class="text-xs font-bold text-white">${e.desc}</p>
+                            <p class="font-bold text-white">${e.desc}</p>
                             <p class="text-[10px] text-slate-400">${e.time} • ${e.category}</p>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="text-xs font-extrabold text-rose-400">-${Number(e.amount || 0).toFixed(2)} ₺</span>
-                            <button onclick="deleteExpense(${idx})" class="text-slate-500 hover:text-rose-400 text-xs"><i class="fa-solid fa-xmark"></i></button>
+                            <span class="font-extrabold text-rose-400">-${Number(e.amount || 0).toFixed(2)} ₺</span>
+                            <button onclick="deleteExpense(${idx})" class="text-slate-500 hover:text-rose-400"><i class="fa-solid fa-xmark"></i></button>
                         </div>
                     </div>
                 `).join('');
+        }
 
-            // Online hakediş listesi
-            const onEl = document.getElementById('rep-online-list');
-            onEl.innerHTML = onlinePayouts.length === 0
-                ? `<p class="text-xs text-slate-500 py-4 text-center">Hakediş kaydı yok</p>`
-                : onlinePayouts.map((o, idx) => `
-                    <div class="py-2 flex items-center justify-between gap-2">
-                        <div>
-                            <p class="text-xs font-bold text-purple-300">${o.platform}</p>
-                            <p class="text-[10px] text-slate-400">${o.date} • ${o.note || ''}</p>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs font-extrabold text-emerald-400">+${Number(o.amount || 0).toFixed(2)} ₺</span>
-                            <button onclick="deleteOnlinePayout(${idx})" class="text-slate-500 hover:text-rose-400 text-xs"><i class="fa-solid fa-xmark"></i></button>
-                        </div>
-                    </div>
-                `).join('');
-
-            // Z-Raporu Arşivi
-            const zEl = document.getElementById('rep-z-archive-list');
-            const archiveTotal = permanentZArchive.reduce((s, z) => s + Number(z.totalRevenue || 0), 0);
-            const avgDaily = permanentZArchive.length > 0 ? archiveTotal / permanentZArchive.length : 0;
-            document.getElementById('rep-monthly-summary').textContent = `Toplam ${permanentZArchive.length} Gün • Arşiv Ciro: ${archiveTotal.toFixed(2)} ₺ • Günlük Ort: ${avgDaily.toFixed(2)} ₺`;
-
-            zEl.innerHTML = permanentZArchive.map(z => `
-                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-extrabold text-amber-400">${z.closedAt}</span>
-                        <span class="text-[11px] text-slate-400">${Number(z.orderCount || 0)} Adisyon</span>
-                    </div>
-                    <div class="grid grid-cols-2 gap-1 text-[11px] text-slate-300">
-                        <span>Nakit: <b class="text-emerald-400">${Number(z.cashRevenue || 0).toFixed(2)} ₺</b></span>
-                        <span>Kart: <b class="text-blue-400">${Number(z.cardRevenue || 0).toFixed(2)} ₺</b></span>
-                        <span>Gider: <b class="text-rose-400">${Number(z.expenseTotal || 0).toFixed(2)} ₺</b></span>
-                        <span>Toplam: <b class="text-white">${Number(z.totalRevenue || 0).toFixed(2)} ₺</b></span>
-                    </div>
-                    <button onclick="printZReportReceipt(${z.id})" class="w-full py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center gap-1.5">
-                        <i class="fa-solid fa-print text-amber-400"></i> Z-Raporu Yazdır
-                    </button>
+        function viewZReportDetail(zId) {
+            const z = permanentZArchive.find(item => item.id === zId);
+            if (!z) return;
+            document.getElementById('z-detail-title').textContent = `Z-Raporu Detayı • ${z.closedAt}`;
+            document.getElementById('z-detail-body').innerHTML = `
+                <div class="grid grid-cols-2 gap-2 bg-[#090d16] p-3 rounded-xl border border-slate-800">
+                    <div>Nakit: <b class="text-emerald-400">${Number(z.cashRevenue).toFixed(2)} ₺</b></div>
+                    <div>Kart: <b class="text-blue-400">${Number(z.cardRevenue).toFixed(2)} ₺</b></div>
+                    <div>Gider: <b class="text-rose-400">${Number(z.expenseTotal).toFixed(2)} ₺</b></div>
+                    <div>Toplam Ciro: <b class="text-white">${Number(z.totalRevenue).toFixed(2)} ₺</b></div>
                 </div>
-            `).join('');
+                <p class="text-[11px] text-slate-400 pt-1">Adisyon Sayısı: ${z.orderCount}</p>
+            `;
+            document.getElementById('z-detail-modal').classList.remove('hidden');
         }
 
         function deleteActiveSale(idx) {
             salesHistory.splice(idx, 1);
             persistAllData();
             renderReports();
-            showToast('Satış kaydı silindi', 'info');
         }
 
-        function openExpenseModal() {
-            document.getElementById('expense-modal').classList.remove('hidden');
-        }
-
+        function openExpenseModal() { document.getElementById('expense-modal').classList.remove('hidden'); }
         function submitExpense(e) {
             e.preventDefault();
             const tr = getTurkeyDateTime();
-            const timeStr = `${String(tr.getHours()).padStart(2, '0')}:${String(tr.getMinutes()).padStart(2, '0')}`;
             dailyExpenses.unshift({
                 id: Date.now(),
-                time: timeStr,
+                time: `${String(tr.getHours()).padStart(2, '0')}:${String(tr.getMinutes()).padStart(2, '0')}`,
                 category: document.getElementById('exp-category').value,
                 desc: document.getElementById('exp-desc').value.trim(),
                 amount: Number(document.getElementById('exp-amount').value)
@@ -1139,25 +1148,15 @@
             renderReports();
             showToast('Gider kaydedildi', 'success');
         }
+        function deleteExpense(idx) { dailyExpenses.splice(idx, 1); persistAllData(); renderReports(); }
 
-        function deleteExpense(idx) {
-            dailyExpenses.splice(idx, 1);
-            persistAllData();
-            renderReports();
-        }
-
-        function openOnlinePayoutModal() {
-            document.getElementById('online-payout-modal').classList.remove('hidden');
-        }
-
+        function openOnlinePayoutModal() { document.getElementById('online-payout-modal').classList.remove('hidden'); }
         function submitOnlinePayout(e) {
             e.preventDefault();
             const tr = getTurkeyDateTime();
             const dateStr = tr.toISOString().slice(0, 10);
             onlinePayouts.unshift({
-                id: Date.now(),
-                date: dateStr,
-                monthKey: dateStr.slice(0, 7),
+                id: Date.now(), date: dateStr, monthKey: dateStr.slice(0, 7),
                 platform: document.getElementById('online-platform').value,
                 note: document.getElementById('online-note').value.trim(),
                 amount: Number(document.getElementById('online-amount').value)
@@ -1167,18 +1166,10 @@
             renderReports();
             showToast('Online hakediş kaydedildi', 'success');
         }
-
-        function deleteOnlinePayout(idx) {
-            onlinePayouts.splice(idx, 1);
-            persistAllData();
-            renderReports();
-        }
+        function deleteOnlinePayout(idx) { onlinePayouts.splice(idx, 1); persistAllData(); renderReports(); }
 
         function closeDayZReport() {
-            if (salesHistory.length === 0 && dailyExpenses.length === 0) {
-                showToast('Gün sonu kapatılacak satış veya gider bulunamadı', 'error');
-                return;
-            }
+            if (salesHistory.length === 0 && dailyExpenses.length === 0) return showToast('Kapatılacak satış veya gider yok', 'error');
             const tr = getTurkeyDateTime();
             const dd = String(tr.getDate()).padStart(2, '0');
             const mm = String(tr.getMonth() + 1).padStart(2, '0');
@@ -1186,46 +1177,55 @@
             const hh = String(tr.getHours()).padStart(2, '0');
             const min = String(tr.getMinutes()).padStart(2, '0');
             const ss = String(tr.getSeconds()).padStart(2, '0');
-
             const cashRev = salesHistory.filter(s => s.method === 'Nakit').reduce((a, b) => a + Number(b.total || 0), 0);
             const cardRev = salesHistory.filter(s => s.method !== 'Nakit').reduce((a, b) => a + Number(b.total || 0), 0);
             const discTot = salesHistory.reduce((a, b) => a + Number(b.discountAmount || 0), 0);
             const expTot = dailyExpenses.reduce((a, b) => a + Number(b.amount || 0), 0);
 
             permanentZArchive.unshift(normalizeZReport({
-                id: Date.now(),
-                monthKey: `${yyyy}-${mm}`,
-                closedAt: `${dd}.${mm}.${yyyy} ${hh}:${min}:${ss}`,
-                orderCount: salesHistory.length,
-                cashRevenue: cashRev,
-                cardRevenue: cardRev,
-                discountTotal: discTot,
-                expenseTotal: expTot,
-                totalRevenue: cashRev + cardRev,
-                transactions: JSON.parse(JSON.stringify(salesHistory)),
-                expenses: JSON.parse(JSON.stringify(dailyExpenses))
+                id: Date.now(), monthKey: `${yyyy}-${mm}`, closedAt: `${dd}.${mm}.${yyyy} ${hh}:${min}:${ss}`,
+                orderCount: salesHistory.length, cashRevenue: cashRev, cardRevenue: cardRev,
+                discountTotal: discTot, expenseTotal: expTot, totalRevenue: cashRev + cardRev,
+                transactions: JSON.parse(JSON.stringify(salesHistory)), expenses: JSON.parse(JSON.stringify(dailyExpenses))
             }));
-
             salesHistory = [];
             dailyExpenses = [];
             persistAllData();
             renderReports();
-            showToast('Gün sonu Z-Raporu arşive mühürlendi!', 'success');
+            showToast('Gün sonu Z-Raporu arşive kaydedildi!', 'success');
         }
 
-        // ==================== TERMAL YAZICI (58MM) ====================
+        // ==================== TERMAL YAZICI, TAM EKRAN & SESLİ SİPARİŞ ====================
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+            else document.exitFullscreen().catch(() => {});
+        }
+
+        function startVoiceOrder() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) return showToast('Tarayıcınız sesli siparişi desteklemiyor', 'error');
+            const rec = new SpeechRecognition();
+            rec.lang = 'tr-TR';
+            showToast('Dinleniyor... Ürün adını söyleyin', 'info');
+            rec.onresult = (e) => {
+                const spoken = e.results[0][0].transcript.toLowerCase();
+                const found = menuItems.find(m => spoken.includes(m.name.toLowerCase()));
+                if (found) {
+                    addToTakeaway(found.id);
+                    switchTab('takeaway');
+                    showToast(`Sesle eklendi: ${found.name}`, 'success');
+                } else {
+                    showToast(`Anlaşılan: "${spoken}" (Menüde eşleşmedi)`, 'info');
+                }
+            };
+            rec.start();
+        }
+
         function printTableReceipt() {
             const table = tables.find(t => t.id === selectedTableId);
             if (!table || !table.orders || table.orders.length === 0) return;
             const area = document.getElementById('thermal-receipt-area');
-            area.innerHTML = `
-                <div style="text-align:center; font-weight:bold;">BEYOGLU SANDVIC</div>
-                <div style="text-align:center;">${table.name} Adisyonu</div>
-                <hr>
-                ${table.orders.map(o => `<div>${o.qty}x ${o.name} - ${(o.price * o.qty).toFixed(2)} TL</div>`).join('')}
-                <hr>
-                <div style="font-weight:bold;">TOPLAM: ${getTableTotal(table).toFixed(2)} TL</div>
-            `;
+            area.innerHTML = `<div style="text-align:center;font-weight:bold;">BEYOGLU SANDVIC</div><div>${table.name}</div><hr>${table.orders.map(o => `<div>${o.qty}x ${o.name} - ${(o.price*o.qty).toFixed(2)} TL</div>`).join('')}<hr><b>TOPLAM: ${getTableTotal(table).toFixed(2)} TL</b>`;
             area.classList.remove('hidden');
             window.print();
             area.classList.add('hidden');
@@ -1235,18 +1235,7 @@
             const z = permanentZArchive.find(item => item.id === zId);
             if (!z) return;
             const area = document.getElementById('thermal-receipt-area');
-            area.innerHTML = `
-                <div style="text-align:center; font-weight:bold;">BEYOGLU SANDVIC</div>
-                <div style="text-align:center;">GUN SONU Z-RAPORU</div>
-                <div>Tarih: ${z.closedAt}</div>
-                <hr>
-                <div>Adisyon: ${z.orderCount}</div>
-                <div>Nakit: ${Number(z.cashRevenue).toFixed(2)} TL</div>
-                <div>Kart: ${Number(z.cardRevenue).toFixed(2)} TL</div>
-                <div>Gider: ${Number(z.expenseTotal).toFixed(2)} TL</div>
-                <hr>
-                <div style="font-weight:bold;">BRUT CIRO: ${Number(z.totalRevenue).toFixed(2)} TL</div>
-            `;
+            area.innerHTML = `<div style="text-align:center;font-weight:bold;">BEYOGLU SANDVIC Z-RAPORU</div><div>${z.closedAt}</div><hr><div>Nakit: ${Number(z.cashRevenue).toFixed(2)} TL</div><div>Kart: ${Number(z.cardRevenue).toFixed(2)} TL</div><div>Gider: ${Number(z.expenseTotal).toFixed(2)} TL</div><hr><b>TOPLAM: ${Number(z.totalRevenue).toFixed(2)} TL</b>`;
             area.classList.remove('hidden');
             window.print();
             area.classList.add('hidden');
@@ -1254,88 +1243,45 @@
 
         // ==================== MENÜ YÖNETİMİ ====================
         function renderMenuManage() {
-            const grid = document.getElementById('menu-manage-grid');
-            grid.innerHTML = menuItems.map((item, idx) => `
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+            document.getElementById('menu-manage-grid').innerHTML = menuItems.map((item, idx) => `
+                <div class="bg-[#0e1422] border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between gap-2">
                     <div>
-                        <span class="text-[10px] font-bold text-amber-400 uppercase">${item.category}</span>
+                        <span class="text-[10px] font-bold text-emerald-400 uppercase">${item.category}</span>
                         <p class="text-sm font-bold text-white">${item.name}</p>
                     </div>
                     <div class="flex items-center gap-2">
-                        <input type="number" value="${item.price}" onchange="updateMenuItemPrice(${idx}, this.value)" class="w-20 bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-right text-xs font-bold text-emerald-400">
-                        <button onclick="deleteMenuItem(${idx})" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-rose-600/30 text-rose-400 text-xs flex items-center justify-center">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
+                        <input type="number" value="${item.price}" onchange="updateMenuItemPrice(${idx}, this.value)" class="w-20 bg-[#141c2e] border border-slate-700 rounded-xl px-2.5 py-1.5 text-right text-xs font-bold text-emerald-400">
+                        <button onclick="deleteMenuItem(${idx})" class="w-8 h-8 rounded-xl bg-slate-800 text-rose-400 text-xs flex items-center justify-center"><i class="fa-solid fa-trash"></i></button>
                     </div>
                 </div>
             `).join('');
         }
-
         function addMenuItem(e) {
             e.preventDefault();
-            const name = document.getElementById('new-item-name').value.trim();
-            const category = document.getElementById('new-item-cat').value;
-            const price = Number(document.getElementById('new-item-price').value);
-            if (!name || price <= 0) return;
-            menuItems.push({ id: Date.now(), name, category, price });
-            persistAllData();
-            e.target.reset();
-            renderMenuManage();
-            showToast(`${name} menüye eklendi`, 'success');
+            menuItems.push({ id: Date.now(), name: document.getElementById('new-item-name').value.trim(), category: document.getElementById('new-item-cat').value, price: Number(document.getElementById('new-item-price').value) });
+            persistAllData(); e.target.reset(); renderMenuManage(); showToast('Ürün eklendi', 'success');
         }
+        function updateMenuItemPrice(idx, val) { const p = Number(val); if (p > 0) { menuItems[idx].price = p; persistAllData(); showToast('Fiyat güncellendi', 'success'); } }
+        function deleteMenuItem(idx) { menuItems.splice(idx, 1); persistAllData(); renderMenuManage(); }
 
-        function updateMenuItemPrice(idx, val) {
-            const p = Number(val);
-            if (p > 0 && menuItems[idx]) {
-                menuItems[idx].price = p;
-                persistAllData();
-                showToast('Fiyat güncellendi', 'success');
-            }
-        }
-
-        function deleteMenuItem(idx) {
-            menuItems.splice(idx, 1);
-            persistAllData();
-            renderMenuManage();
-            showToast('Ürün silindi', 'info');
-        }
-
-        // ==================== JSON YEDEKLEME & GERİ YÜKLEME ====================
+        // ==================== YEDEKLEME, BULUT EŞİTLEME & INDEXEDDB KASASI ====================
         function exportBackupJSON() {
-            const payload = {
-                app: 'BEYOGLU_SANDVIC_POS',
-                exportedAt: new Date().toISOString(),
-                menuItems,
-                tables,
-                salesHistory,
-                dailyExpenses,
-                onlinePayouts,
-                permanentZArchive
-            };
-            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const payload = { app: 'BEYOGLU_SANDVIC_POS', exportedAt: new Date().toISOString(), menuItems, tables, salesHistory, dailyExpenses, onlinePayouts, permanentZArchive };
             const a = document.createElement('a');
-            const tr = getTurkeyDateTime();
-            a.href = URL.createObjectURL(blob);
-            a.download = `Beyoglu_Sandvic_POS_Yedek_${tr.toISOString().slice(0, 10)}.json`;
+            a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+            a.download = `Beyoglu_Sandvic_POS_Yedek_${getTurkeyDateTime().toISOString().slice(0, 10)}.json`;
             a.click();
-            showToast('Tam yedek dosyası indirildi', 'success');
         }
-
         function importBackupJSON(event) {
             const file = event.target.files?.[0];
             if (!file) return;
             const reader = new FileReader();
             reader.onload = (e) => {
                 try {
-                    const data = JSON.parse(e.target.result);
-                    mergeBackupPayload(data);
-                    persistAllData();
-                    renderTables();
-                    renderReports();
-                    showToast('Yedek dosyası mevcut verilerle birleştirildi!', 'success');
-                } catch (err) {
-                    showToast('Geçersiz yedek dosyası', 'error');
-                }
+                    mergeBackupPayload(JSON.parse(e.target.result));
+                    persistAllData(); renderTables(); renderReports();
+                    showToast('Yedek verilerle birleştirildi!', 'success');
+                } catch (err) { showToast('Geçersiz dosya', 'error'); }
             };
             reader.readAsText(file);
         }
@@ -1346,13 +1292,10 @@
             (incomingArr || []).forEach(item => {
                 const norm = normalizer(item);
                 const key = String(norm.id);
-                if (!map.has(key)) {
-                    map.set(key, norm);
-                } else {
+                if (!map.has(key)) map.set(key, norm);
+                else {
                     const prev = map.get(key);
-                    if (Number(prev.totalRevenue || 0) === 0 && Number(norm.totalRevenue || 0) > 0) {
-                        map.set(key, norm);
-                    }
+                    if (Number(prev.totalRevenue || 0) === 0 && Number(norm.totalRevenue || 0) > 0) map.set(key, norm);
                 }
             });
             return Array.from(map.values());
@@ -1360,145 +1303,60 @@
 
         function mergeBackupPayload(data) {
             if (!data || typeof data !== 'object') return;
-            if (Array.isArray(data.menuItems) && data.menuItems.length > 0) {
-                menuItems = mergeById(menuItems, data.menuItems);
-            }
-            if (Array.isArray(data.tables) && data.tables.length > 0) {
-                tables = data.tables;
-            }
-            if (Array.isArray(data.salesHistory)) {
-                salesHistory = mergeById(salesHistory, data.salesHistory, normalizeSale);
-            }
-            if (Array.isArray(data.dailyExpenses)) {
-                dailyExpenses = mergeById(dailyExpenses, data.dailyExpenses);
-            }
-            if (Array.isArray(data.onlinePayouts)) {
-                onlinePayouts = mergeById(onlinePayouts, data.onlinePayouts);
-            }
-            if (Array.isArray(data.permanentZArchive)) {
-                permanentZArchive = mergeById(permanentZArchive, data.permanentZArchive, normalizeZReport);
-            }
+            if (Array.isArray(data.menuItems) && data.menuItems.length > 0) menuItems = mergeById(menuItems, data.menuItems);
+            if (Array.isArray(data.tables) && data.tables.length > 0) tables = data.tables;
+            if (Array.isArray(data.salesHistory)) salesHistory = mergeById(salesHistory, data.salesHistory, normalizeSale);
+            if (Array.isArray(data.dailyExpenses)) dailyExpenses = mergeById(dailyExpenses, data.dailyExpenses);
+            if (Array.isArray(data.onlinePayouts)) onlinePayouts = mergeById(onlinePayouts, data.onlinePayouts);
+            if (Array.isArray(data.permanentZArchive)) permanentZArchive = mergeById(permanentZArchive, data.permanentZArchive, normalizeZReport);
         }
 
-        // Açılışta tarayıcıda 0 kalmış Z-Raporu varsa gömülü yedekten otomatik onar
         permanentZArchive = mergeById(permanentZArchive, EMBEDDED_BACKUP_2026_12_11.permanentZArchive, normalizeZReport);
         persistAllData();
 
-        // ==================== ÇOKLU CİHAZ BULUT EŞİTLEME (textdb.dev + ntfy.sh Çift Yedekli) ====================
-        function getCloudSyncRoom() {
-            return (localStorage.getItem('pos_cloud_sync_room') || 'nadir1').trim().toLowerCase() || 'nadir1';
-        }
-
-        function openCloudSyncModal() {
-            document.getElementById('cloud-room-input').value = getCloudSyncRoom();
-            document.getElementById('cloud-sync-modal').classList.remove('hidden');
-        }
-
-        function saveCloudSyncRoom() {
-            const val = (document.getElementById('cloud-room-input').value || '').trim().toLowerCase();
-            if (val) {
-                localStorage.setItem('pos_cloud_sync_room', val);
-                showToast(`Eşitleme odası güncellendi: ${val}`, 'info');
-            }
-        }
-
-        function setCloudStatus(text, isError = false) {
-            const el = document.getElementById('cloud-status-text');
-            if (!el) return;
-            el.textContent = text;
-            el.className = isError ? 'font-bold text-rose-400' : 'font-bold text-emerald-400';
-        }
-
-        function buildCompactSyncString() {
-            const payload = {
-                v: 15,
-                ts: Date.now(),
-                menuItems,
-                tables,
-                salesHistory,
-                dailyExpenses,
-                onlinePayouts,
-                permanentZArchive
-            };
-            return LZString.compressToEncodedURIComponent(JSON.stringify(payload));
-        }
+        function getCloudSyncRoom() { return (localStorage.getItem('pos_cloud_sync_room') || 'nadir1').trim().toLowerCase() || 'nadir1'; }
+        function openCloudSyncModal() { document.getElementById('cloud-room-input').value = getCloudSyncRoom(); document.getElementById('cloud-sync-modal').classList.remove('hidden'); }
+        function saveCloudSyncRoom() { const v = document.getElementById('cloud-room-input').value.trim().toLowerCase(); if (v) localStorage.setItem('pos_cloud_sync_room', v); }
+        function setCloudStatus(t, err = false) { const el = document.getElementById('cloud-status-text'); if (el) { el.textContent = t; el.className = err ? 'font-bold text-rose-400' : 'font-bold text-emerald-400'; } }
+        function buildCompactSyncString() { return LZString.compressToEncodedURIComponent(JSON.stringify({ v: 16, ts: Date.now(), menuItems, tables, salesHistory, dailyExpenses, onlinePayouts, permanentZArchive })); }
 
         async function pushToCloud(manual = false) {
-            const room = getCloudSyncRoom();
-            const compressed = buildCompactSyncString();
-            setCloudStatus('Buluta gönderiliyor...');
+            setCloudStatus('Gönderiliyor...');
             try {
-                const res = await fetch(`https://textdb.dev/api/data/beyoglu_pos_${room}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain' },
-                    body: compressed
-                });
+                const res = await fetch(`https://textdb.dev/api/data/beyoglu_pos_${getCloudSyncRoom()}`, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: buildCompactSyncString() });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 setCloudStatus(`Gönderildi (${new Date().toLocaleTimeString('tr-TR')})`);
-                if (manual) showToast('Tüm veriler buluta başarıyla gönderildi!', 'success');
-            } catch (err) {
-                setCloudStatus(`Bağlantı Hatası (${err.message})`, true);
-                if (manual) showToast('Bulut sunucusuna ulaşılamadı, WhatsApp kodu kullanabilirsiniz', 'error');
-            }
+                if (manual) showToast('Buluta gönderildi!', 'success');
+            } catch (e) { setCloudStatus(`Hata (${e.message})`, true); }
         }
 
         async function pullFromCloud(manual = false) {
-            const room = getCloudSyncRoom();
-            setCloudStatus('Buluttan çekiliyor...');
+            setCloudStatus('Çekiliyor...');
             try {
-                const res = await fetch(`https://textdb.dev/api/data/beyoglu_pos_${room}?t=${Date.now()}`, {
-                    cache: 'no-store'
-                });
+                const res = await fetch(`https://textdb.dev/api/data/beyoglu_pos_${getCloudSyncRoom()}?t=${Date.now()}`, { cache: 'no-store' });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const text = (await res.text()).trim();
-                if (!text) throw new Error('Bulutta kayıt bulunamadı');
-                const decompressed = LZString.decompressFromEncodedURIComponent(text);
-                if (!decompressed) throw new Error('Veri çözülemedi');
-                const data = JSON.parse(decompressed);
-                mergeBackupPayload(data);
-                persistAllData();
-                renderTables();
-                renderReports();
+                const data = JSON.parse(LZString.decompressFromEncodedURIComponent((await res.text()).trim()));
+                mergeBackupPayload(data); persistAllData(); renderTables(); renderReports();
                 setCloudStatus(`Eşitlendi (${new Date().toLocaleTimeString('tr-TR')})`);
-                if (manual) showToast('Buluttaki veriler mevcut verilerle birleştirildi!', 'success');
-            } catch (err) {
-                setCloudStatus(`Hata: ${err.message}`, true);
-                if (manual) showToast('Buluttan veri çekilemedi', 'error');
-            }
+                if (manual) showToast('Buluttan birleştirildi!', 'success');
+            } catch (e) { setCloudStatus(`Hata (${e.message})`, true); }
         }
 
         function copyTransferCode() {
-            const code = buildCompactSyncString();
-            const ta = document.createElement('textarea');
-            ta.value = code;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-            showToast('Aktarım kodu panoya kopyalandı!', 'success');
+            const ta = document.createElement('textarea'); ta.value = buildCompactSyncString();
+            document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+            showToast('Kod kopyalandı!', 'success');
         }
-
-        function openPasteTransferModal() {
-            document.getElementById('paste-transfer-modal').classList.remove('hidden');
-        }
-
         function applyPastedTransferCode() {
             try {
-                const code = document.getElementById('paste-transfer-textarea').value.trim();
-                const decompressed = LZString.decompressFromEncodedURIComponent(code);
-                const data = JSON.parse(decompressed);
-                mergeBackupPayload(data);
-                persistAllData();
-                renderTables();
-                renderReports();
+                const data = JSON.parse(LZString.decompressFromEncodedURIComponent(document.getElementById('paste-transfer-textarea').value.trim()));
+                mergeBackupPayload(data); persistAllData(); renderTables(); renderReports();
                 document.getElementById('paste-transfer-modal').classList.add('hidden');
-                showToast('Aktarım kodu başarıyla birleştirildi!', 'success');
-            } catch (e) {
-                showToast('Geçersiz aktarım kodu', 'error');
-            }
+                showToast('Veriler birleştirildi!', 'success');
+            } catch (e) { showToast('Geçersiz kod', 'error'); }
         }
 
-        // ==================== OTOMATİK CANLI SAYFA GÜNCELLEME ====================
+        // Otomatik Canlı Sayfa Güncelleme
         let initialPageHtmlHash = null;
         async function checkForAppUpdates() {
             try {
@@ -1506,89 +1364,51 @@
                 const res = await fetch(`${location.pathname}?v=${Date.now()}`, { cache: 'no-store' });
                 if (!res.ok) return;
                 const html = await res.text();
-                if (!initialPageHtmlHash) {
-                    initialPageHtmlHash = html.length;
-                } else if (html.length !== initialPageHtmlHash) {
-                    showToast('Yeni güncelleme algılandı, sayfa yenileniyor...', 'info');
+                if (!initialPageHtmlHash) initialPageHtmlHash = html.length;
+                else if (html.length !== initialPageHtmlHash) {
+                    showToast('Yeni güncelleme yüklendi, sayfa yenileniyor...', 'info');
                     setTimeout(() => location.reload(), 1200);
                 }
             } catch (e) {}
         }
 
-        // ==================== KALICI VERİTABANI KASASI (IndexedDB + localStorage Çift Koruması) ====================
-        const VAULT_DB_NAME = 'BeyogluPOS_Permanent_Vault';
-        const VAULT_STORE_NAME = 'pos_backups';
-
+        // IndexedDB Kalıcı Veritabanı Kasası
         function openVaultDB() {
             return new Promise((resolve, reject) => {
-                if (!window.indexedDB) return reject('IndexedDB desteklenmiyor');
-                const req = indexedDB.open(VAULT_DB_NAME, 1);
+                if (!window.indexedDB) return reject();
+                const req = indexedDB.open('BeyogluPOS_Permanent_Vault', 1);
                 req.onupgradeneeded = (e) => {
-                    const db = e.target.result;
-                    if (!db.objectStoreNames.contains(VAULT_STORE_NAME)) {
-                        db.createObjectStore(VAULT_STORE_NAME, { keyPath: 'id' });
-                    }
+                    if (!e.target.result.objectStoreNames.contains('pos_backups')) e.target.result.createObjectStore('pos_backups', { keyPath: 'id' });
                 };
                 req.onsuccess = () => resolve(req.result);
-                req.onerror = () => reject(req.error);
+                req.onerror = () => reject();
             });
         }
-
         async function saveSnapshotToVault() {
             try {
                 const db = await openVaultDB();
-                const tx = db.transaction(VAULT_STORE_NAME, 'readwrite');
-                const store = tx.objectStore(VAULT_STORE_NAME);
-                const payload = {
-                    id: 'latest_master_backup',
-                    updatedAt: Date.now(),
-                    menuItems,
-                    tables,
-                    salesHistory,
-                    dailyExpenses,
-                    onlinePayouts,
-                    permanentZArchive
-                };
+                const store = db.transaction('pos_backups', 'readwrite').objectStore('pos_backups');
+                const payload = { id: 'latest_master_backup', updatedAt: Date.now(), menuItems, tables, salesHistory, dailyExpenses, onlinePayouts, permanentZArchive };
                 store.put(payload);
-                const todayKey = 'daily_' + new Date().toISOString().slice(0, 10);
-                store.put({ ...payload, id: todayKey });
-            } catch (err) {
-                console.warn('IndexedDB yedekleme uyarısı:', err);
-            }
+                store.put({ ...payload, id: 'daily_' + new Date().toISOString().slice(0, 10) });
+            } catch (e) {}
         }
-
         async function restoreFromVaultIfNeeded() {
             try {
                 const db = await openVaultDB();
-                const tx = db.transaction(VAULT_STORE_NAME, 'readonly');
-                const store = tx.objectStore(VAULT_STORE_NAME);
-                const req = store.get('latest_master_backup');
+                const req = db.transaction('pos_backups', 'readonly').objectStore('pos_backups').get('latest_master_backup');
                 req.onsuccess = () => {
-                    const vaultData = req.result;
-                    if (!vaultData) return;
-                    mergeBackupPayload(vaultData);
-                    persistAllData();
-                    renderTables();
-                    renderReports();
+                    if (req.result) { mergeBackupPayload(req.result); persistAllData(); renderTables(); renderReports(); }
                 };
-            } catch (err) {
-                console.warn('IndexedDB okuma uyarısı:', err);
-            }
+            } catch (e) {}
         }
-
         const _origSetItem = localStorage.setItem.bind(localStorage);
-        let _vaultDebounceTimer = null;
-        localStorage.setItem = function(key, value) {
-            _origSetItem(key, value);
-            if (key && key.startsWith('pos_')) {
-                clearTimeout(_vaultDebounceTimer);
-                _vaultDebounceTimer = setTimeout(() => {
-                    saveSnapshotToVault();
-                }, 400);
-            }
+        let _vaultTimer = null;
+        localStorage.setItem = function(k, v) {
+            _origSetItem(k, v);
+            if (k && k.startsWith('pos_')) { clearTimeout(_vaultTimer); _vaultTimer = setTimeout(saveSnapshotToVault, 400); }
         };
 
-        // ==================== BAŞLANGIÇ ÇALIŞTIRMA ====================
         window.addEventListener('DOMContentLoaded', () => {
             persistAllData();
             updateLiveClock();
@@ -1597,12 +1417,8 @@
             renderReports();
             setInterval(updateLiveClock, 1000);
             setInterval(checkForAppUpdates, 30000);
-            document.addEventListener('visibilitychange', () => {
-                if (!document.hidden) checkForAppUpdates();
-            });
-            restoreFromVaultIfNeeded().then(() => {
-                setTimeout(saveSnapshotToVault, 1000);
-            });
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) checkForAppUpdates(); });
+            restoreFromVaultIfNeeded().then(() => setTimeout(saveSnapshotToVault, 1000));
         });
     </script>
 </body>
