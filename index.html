@@ -1565,6 +1565,16 @@
         function filterDeletedRecords() {
             const deletedZ = new Set(getDeletedZIds());
             permanentZArchive = permanentZArchive.filter(z => !deletedZ.has(String(z.id)));
+            // Önceki gömülü yedekten kalan Masa 15 adisyonunu tek seferlik temizle
+            if (!localStorage.getItem('pos_m15_cleaned_v1')) {
+                const m15 = tables.find(t => t.id === 15);
+                if (m15 && m15.orders && m15.orders.length > 0) {
+                    m15.orders = [];
+                    m15.openedAt = null;
+                    m15.discount = { type: 'amount', amount: 0 };
+                }
+                localStorage.setItem('pos_m15_cleaned_v1', 'true');
+            }
             persistAllData();
         }
         filterDeletedRecords();
