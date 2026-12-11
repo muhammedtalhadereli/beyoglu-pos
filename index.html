@@ -1278,7 +1278,7 @@
         }
 
         // ==========================================
-        // ÇOKLU CİHAZ BULUT SENKRONİZASYON MOTORU (ÖNCEKİ ÇALIŞAN MİMARİ)
+        // ÇOKLU CİHAZ BULUT SENKRONİZASYON MOTORU (TEK PARÇA TEXTDB + NTFY YEDEK)
         // ==========================================
         let cloudSyncRoom = localStorage.getItem('pos_cloud_sync_room') || 'nadir1';
         let lastKnownCloudTimestamp = Number(localStorage.getItem('pos_cloud_last_ts') || 0);
@@ -1290,7 +1290,11 @@
             return (roomCode || 'nadir1').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '') || 'nadir1';
         }
 
-        function getCloudTopicUrl(roomCode) {
+        function getTextDbUrl(roomCode) {
+            return `https://textdb.dev/api/data/beyoglu_pos_store_${getCleanRoomCode(roomCode)}`;
+        }
+
+        function getNtfyBackupUrl(roomCode) {
             return `https://ntfy.sh/beyoglu_pos_sync_v14_${getCleanRoomCode(roomCode)}`;
         }
 
@@ -1334,7 +1338,7 @@
 
         function buildCompactSyncString(ts) {
             const compactObj = {
-                v: 14,
+                v: 17,
                 u: ts || Date.now(),
                 m: menuItems,
                 t: tables.filter(tb => (tb.orders && tb.orders.length > 0) || (tb.discount && tb.discount.value > 0)).map(tb => ({
@@ -1558,42 +1562,58 @@
             if (isCloudSyncing && !showNotify) return;
 
             isCloudSyncing = true;
-            updateCloudStatusUI('syncing', 'Gönderiliyor...', 'Veriler sıkıştırılıp buluta yükleniyor...');
+            updateCloudStatusUI('syncing', 'Gönderiliyor...', 'Veriler tek parça halinde buluta yükleniyor...');
 
             const nowTs = Date.now();
             lastKnownCloudTimestamp = nowTs;
             localStorage.setItem('pos_cloud_last_ts', String(nowTs));
             hasUnsyncedLocalChanges = false;
 
-            try {
-                const compressed = compressSyncData(buildCompactSyncString(nowTs));
-                const chunkSize = 2500;
-                const totalChunks = Math.max(1, Math.ceil(compressed.length / chunkSize));
-                const topicUrl = getCloudTopicUrl(cloudSyncRoom);
+            const compressed = compressSyncData(buildCompactSyncString(nowTs));
+            const envelope = JSON.stringify({ u: nowTs, d: compressed });
 
+            let primaryOk = false;
+            try {
+                const res = await fetch(getTextDbUrl(cloudSyncRoom), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+                    body: envelope
+                });
+                if (res.ok) primaryOk = true;
+            } catch (e) {}
+
+            // Yedek kanal (ntfy) üzerine de eşzamanlı yaz (primary başarısız olursa veya çift güvence için)
+            let backupOk = false;
+            try {
+                const chunkSize = 2600;
+                const totalChunks = Math.max(1, Math.ceil(compressed.length / chunkSize));
+                const ntfyUrl = getNtfyBackupUrl(cloudSyncRoom);
                 for (let idx = 0; idx < totalChunks; idx++) {
                     const partData = compressed.slice(idx * chunkSize, (idx + 1) * chunkSize);
-                    const res = await fetch(topicUrl, {
+                    const nRes = await fetch(ntfyUrl, {
                         method: 'POST',
                         headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
                         body: JSON.stringify({ u: nowTs, i: idx, n: totalChunks, d: partData })
                     });
-                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    if (!nRes.ok) throw new Error(`HTTP ${nRes.status}`);
                     if (totalChunks > 1 && idx < totalChunks - 1) {
-                        await new Promise(r => setTimeout(r, 180));
+                        await new Promise(r => setTimeout(r, 150));
                     }
                 }
+                backupOk = true;
+            } catch (e) {}
 
+            isCloudSyncing = false;
+
+            if (primaryOk || backupOk) {
                 updateCloudStatusUI('connected', 'Bulut Güncel', `Gönderildi • ${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu`);
                 if (showNotify) {
                     showToast(`Veriler buluta gönderildi (${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu). Şimdi telefondan "Buluttan Çek" basın!`, 'success');
                 }
-            } catch (e) {
+            } else {
                 hasUnsyncedLocalChanges = true;
-                updateCloudStatusUI('error', 'Bulut Hatası', e.message || 'Gönderilemedi.');
-                if (showNotify) showToast('Bulut gönderme hatası: ' + (e.message || 'İnternetinizi kontrol edin.'), 'error');
-            } finally {
-                isCloudSyncing = false;
+                updateCloudStatusUI('error', 'Bulut Hatası', 'Bulut sunucularına ulaşılamadı. İnternet bağlantınızı kontrol edin.');
+                if (showNotify) showToast('Bulut gönderme hatası! İnternet bağlantınızı kontrol edin.', 'error');
             }
         }
 
@@ -1602,58 +1622,91 @@
             if (isCloudSyncing && !forceShowToast) return;
 
             isCloudSyncing = true;
-            if (forceShowToast) updateCloudStatusUI('syncing', 'Çekiliyor...', 'Buluttaki en son kayıt aranıyor...');
+            if (forceShowToast) updateCloudStatusUI('syncing', 'Çekiliyor...', 'Buluttaki en son kayıt indiriliyor...');
 
+            let bestTs = 0;
+            let bestCompressed = null;
+            let hadNetworkSuccess = false;
+
+            // 1. Birincil Tek-Parça Bulut (textdb.dev)
             try {
-                const topicUrl = getCloudTopicUrl(cloudSyncRoom);
-                const res = await fetch(`${topicUrl}/json?poll=1&since=24h&_t=${Date.now()}`, {
+                const res = await fetch(`${getTextDbUrl(cloudSyncRoom)}?_t=${Date.now()}`, {
                     method: 'GET',
                     cache: 'no-store'
                 });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-                const rawText = await res.text();
-                const lines = rawText.trim().split('\n').filter(Boolean);
-                const batches = {};
-
-                for (let i = 0; i < lines.length; i++) {
-                    try {
-                        const eventObj = JSON.parse(lines[i]);
-                        if (eventObj && eventObj.message) {
-                            const msg = JSON.parse(eventObj.message);
-                            if (msg && msg.u && typeof msg.i === 'number' && typeof msg.n === 'number' && typeof msg.d === 'string') {
-                                if (!batches[msg.u]) batches[msg.u] = { n: msg.n, parts: {} };
-                                batches[msg.u].parts[msg.i] = msg.d;
-                            }
+                if (res.ok) {
+                    hadNetworkSuccess = true;
+                    const txt = await res.text();
+                    if (txt && txt.trim().startsWith('{')) {
+                        const env = JSON.parse(txt.trim());
+                        if (env && env.u && env.d) {
+                            bestTs = Number(env.u);
+                            bestCompressed = env.d;
                         }
-                    } catch (err) {}
+                    }
                 }
+            } catch (e) {}
 
-                const completeTimestamps = Object.keys(batches)
-                    .map(Number)
-                    .filter(ts => Object.keys(batches[ts].parts).length === batches[ts].n)
-                    .sort((a, b) => b - a);
-
-                if (completeTimestamps.length === 0) {
-                    updateCloudStatusUI('connected', 'Bulut Bağlı', 'Henüz buluta gönderilmiş bir kayıt yok. Önce MacBook\'tan "Buluta Gönder" basın.');
-                    if (forceShowToast) showToast('Bulutta henüz kayıt bulunamadı. Önce MacBook\'tan "Buluta Gönder" butonuna basın.', 'info');
-                    return;
+            // 2. Yedek Bulut (ntfy.sh) - Eğer birincil boşsa veya daha güncel kayıt varsa karşılaştır
+            try {
+                const nRes = await fetch(`${getNtfyBackupUrl(cloudSyncRoom)}/json?poll=1&since=24h&_t=${Date.now()}`, {
+                    method: 'GET',
+                    cache: 'no-store'
+                });
+                if (nRes.ok) {
+                    hadNetworkSuccess = true;
+                    const rawText = await nRes.text();
+                    const lines = rawText.trim().split('\n').filter(Boolean);
+                    const batches = {};
+                    for (let i = 0; i < lines.length; i++) {
+                        try {
+                            const eventObj = JSON.parse(lines[i]);
+                            if (eventObj && eventObj.message) {
+                                const msg = JSON.parse(eventObj.message);
+                                if (msg && msg.u && typeof msg.i === 'number' && typeof msg.n === 'number' && typeof msg.d === 'string') {
+                                    if (!batches[msg.u]) batches[msg.u] = { n: msg.n, parts: {} };
+                                    batches[msg.u].parts[msg.i] = msg.d;
+                                }
+                            }
+                        } catch (err) {}
+                    }
+                    const completeTs = Object.keys(batches)
+                        .map(Number)
+                        .filter(ts => Object.keys(batches[ts].parts).length === batches[ts].n)
+                        .sort((a, b) => b - a);
+                    if (completeTs.length > 0 && completeTs[0] > bestTs) {
+                        const latestTs = completeTs[0];
+                        const batch = batches[latestTs];
+                        let fullStr = '';
+                        for (let idx = 0; idx < batch.n; idx++) fullStr += batch.parts[idx];
+                        bestTs = latestTs;
+                        bestCompressed = fullStr;
+                    }
                 }
+            } catch (e) {}
 
-                const latestTs = completeTimestamps[0];
-                const batch = batches[latestTs];
-                let fullCompressed = '';
-                for (let idx = 0; idx < batch.n; idx++) {
-                    fullCompressed += batch.parts[idx];
-                }
+            isCloudSyncing = false;
 
-                const jsonStr = decompressSyncData(fullCompressed);
+            if (!hadNetworkSuccess && !bestCompressed) {
+                updateCloudStatusUI('error', 'Bulut Hatası', 'Sunuculara ulaşılamadı. İnternet bağlantınızı kontrol edin.');
+                if (forceShowToast) showToast('Buluttan çekme hatası! İnternet bağlantınızı kontrol edin.', 'error');
+                return;
+            }
+
+            if (!bestCompressed) {
+                updateCloudStatusUI('connected', 'Bulut Bağlı', 'Henüz buluta gönderilmiş bir kayıt yok. Önce MacBook\'tan "Buluta Gönder" basın.');
+                if (forceShowToast) showToast('Bulutta henüz kayıt bulunamadı. Önce MacBook\'tan "Buluta Gönder" butonuna basın.', 'info');
+                return;
+            }
+
+            try {
+                const jsonStr = decompressSyncData(bestCompressed);
                 const cloudData = JSON.parse(jsonStr);
 
-                if (forceShowToast || latestTs > lastKnownCloudTimestamp) {
+                if (forceShowToast || bestTs > lastKnownCloudTimestamp) {
                     if (restoreFromCompactSyncObj(cloudData)) {
-                        lastKnownCloudTimestamp = latestTs;
-                        localStorage.setItem('pos_cloud_last_ts', String(latestTs));
+                        lastKnownCloudTimestamp = bestTs;
+                        localStorage.setItem('pos_cloud_last_ts', String(bestTs));
                         hasUnsyncedLocalChanges = false;
                         saveData(true);
 
@@ -1670,11 +1723,9 @@
                 } else {
                     updateCloudStatusUI('connected', 'Bulut Güncel', 'Cihazınız zaten en son bulut verisiyle aynı.');
                 }
-            } catch (e) {
-                updateCloudStatusUI('error', 'Bulut Hatası', e.message || 'Sunucuya ulaşılamadı.');
-                if (forceShowToast) showToast('Buluttan çekme hatası: ' + (e.message || 'İnternetinizi kontrol edin.'), 'error');
-            } finally {
-                isCloudSyncing = false;
+            } catch (err) {
+                updateCloudStatusUI('error', 'Veri Hatası', 'Bulut paketi okunamadı.');
+                if (forceShowToast) showToast('Bulut paketi çözümlenemedi.', 'error');
             }
         }
 
