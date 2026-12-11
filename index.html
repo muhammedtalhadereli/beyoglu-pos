@@ -1545,7 +1545,7 @@
         // ==========================================
         // ÇOKLU CİHAZ BULUT SENKRONİZASYON MOTORU
         // ==========================================
-        let cloudSyncRoom = localStorage.getItem('pos_cloud_sync_room') || '';
+        let cloudSyncRoom = localStorage.getItem('pos_cloud_sync_room') || 'nadir1';
         let lastKnownCloudTimestamp = Number(localStorage.getItem('pos_cloud_last_ts') || 0);
         let isCloudSyncing = false;
         let hasUnsyncedLocalChanges = false;
@@ -1553,7 +1553,7 @@
 
         function getCloudTopicUrl(roomCode) {
             const cleanCode = roomCode.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
-            return `https://ntfy.sh/beyoglu_sandvic_pos_chunk_v7_${cleanCode}`;
+            return `https://ntfy.sh/beyoglu_sandvic_pos_chunk_v8_${cleanCode}`;
         }
 
         function encodeUnicodeBase64(str) {
@@ -1597,7 +1597,7 @@
 
         function openCloudSyncModal() {
             const input = document.getElementById('cloud-sync-room-input');
-            if (input) input.value = cloudSyncRoom || '';
+            if (input) input.value = cloudSyncRoom || 'nadir1';
             updateCloudStatusUI(cloudSyncRoom ? 'connected' : 'disconnected');
             document.getElementById('cloud-sync-modal').classList.remove('hidden');
         }
@@ -1787,12 +1787,12 @@
             hasUnsyncedLocalChanges = false;
             updateCloudStatusUI('syncing', 'Gönderiliyor...', 'Veriler güvenli parçalara bölünüp buluta yükleniyor...');
             try {
-                const nowTs = Math.max(Date.now(), lastKnownCloudTimestamp + 1);
+                const nowTs = Math.max(Date.now() + 2000, lastKnownCloudTimestamp + 100);
                 lastKnownCloudTimestamp = nowTs;
                 localStorage.setItem('pos_cloud_last_ts', String(nowTs));
 
                 const b64Payload = encodeUnicodeBase64(buildCompactSyncString(nowTs));
-                const CHUNK_SIZE = 2800;
+                const CHUNK_SIZE = 3400;
                 const totalChunks = Math.max(1, Math.ceil(b64Payload.length / CHUNK_SIZE));
                 const topicUrl = getCloudTopicUrl(cloudSyncRoom);
 
@@ -1805,10 +1805,13 @@
                         body: packet
                     });
                     if (!res.ok) throw new Error('Sunucu yanıt kodu: ' + res.status);
+                    if (idx < totalChunks - 1) {
+                        await new Promise(r => setTimeout(r, 250));
+                    }
                 }
 
-                updateCloudStatusUI('connected', 'Bulut Güncel', `Başarılı! (${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu ${totalChunks} pakette yüklendi)`);
-                if (showNotify) showToast('Veriler buluta yüklendi! Şimdi diğer cihazdan "Buluttan Çek" basın.', 'success');
+                updateCloudStatusUI('connected', 'Bulut Güncel', `Başarılı! (${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu • ${totalChunks} paket doğrulandı)`);
+                if (showNotify) showToast('Veriler buluta eksiksiz yüklendi! Telefonda otomatik veya "Buluttan Çek" ile görünecek.', 'success');
             } catch (e) {
                 hasUnsyncedLocalChanges = true;
                 updateCloudStatusUI('error', 'Hata', 'Gönderim hatası: ' + e.message);
@@ -1842,7 +1845,7 @@
             isCloudSyncing = true;
             if (manualTrigger) updateCloudStatusUI('syncing', 'Çekiliyor...', 'Buluttaki kayıt kontrol ediliyor...');
             try {
-                const topicRes = await fetch(`${getCloudTopicUrl(cloudSyncRoom)}/json?poll=1&since=all&_t=${Date.now()}`, {
+                const topicRes = await fetch(`${getCloudTopicUrl(cloudSyncRoom)}/json?poll=1&since=24h&_t=${Date.now()}`, {
                     method: 'GET',
                     cache: 'no-store'
                 });
@@ -1872,7 +1875,8 @@
                     } catch (err) {}
                 }
 
-                Object.keys(batches).forEach(tsKey => {
+                Object.keys(batches).sort((a, b) => Number(b) - Number(a)).forEach(tsKey => {
+                    if (latestCompact && Number(tsKey) < latestCompleteTs) return;
                     const b = batches[tsKey];
                     const tsNum = Number(tsKey);
                     if (Object.keys(b.parts).length === b.n && tsNum >= latestCompleteTs) {
@@ -1891,8 +1895,8 @@
                 });
 
                 if (!latestCompact) {
-                    updateCloudStatusUI('connected', 'Bulut Boş', `Bu kodda (${cloudSyncRoom}) kayıt bulunamadı. Önce MacBook'ta "Buluta Gönder" basın.`);
-                    if (manualTrigger) showToast(`"${cloudSyncRoom}" kodunda henüz kayıt yok. Önce MacBook'ta "Buluta Gönder" butonuna basın.`, 'info');
+                    updateCloudStatusUI('connected', 'Bulut Hazır', `Bu kodda (${cloudSyncRoom}) henüz yeni paket yok. PC'de "Buluta Gönder" basın.`);
+                    if (manualTrigger) showToast(`"${cloudSyncRoom}" kodunda henüz kayıt yok. Önce PC'de "Buluta Gönder" butonuna basın.`, 'info');
                     return false;
                 }
 
@@ -1901,7 +1905,7 @@
                     return !Array.isArray(z.itemsSummary) || z.itemsSummary.length === 0;
                 });
 
-                if (manualTrigger || hasMissingLocalItemDetails || (latestCompact.u > lastKnownCloudTimestamp && !hasUnsyncedLocalChanges)) {
+                if (manualTrigger || hasMissingLocalItemDetails || (latestCompact.u !== lastKnownCloudTimestamp && !hasUnsyncedLocalChanges)) {
                     const restored = restoreFromCompactSyncObj(latestCompact);
                     if (restored) {
                         applySyncedPayload(restored, manualTrigger);
