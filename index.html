@@ -1211,7 +1211,29 @@
             const month = now.getMonth() + 1;
 
             let special = null;
-            if (month === 1 && day === 1) {
+            // Aile Doğum Günleri (Pazar gününe denk gelirse Cumartesi gününden kutlanır)
+            const tomorrow = new Date(now.getTime() + 86400000);
+            const isSaturday = (dayOfWeek === 6);
+            const tDay = tomorrow.getDate();
+            const tMonth = tomorrow.getMonth() + 1;
+
+            if ((month === 1 && day === 6 && dayOfWeek !== 0) || (isSaturday && tMonth === 1 && tDay === 6)) {
+                const isEarly = isSaturday && tMonth === 1 && tDay === 6;
+                special = {
+                    icon: '🎂',
+                    badge: isEarly ? 'Erken Doğum Günü Kutlaması' : 'Doğum Günü Kutlu Olsun',
+                    title: `İyi Ki Doğdun Nadir Dereli! ${isEarly ? '(Yarın Pazar Olduğu İçin Bugünden Kutluyoruz)' : ''}`,
+                    message: 'BEYOĞLU Sandviç ailesinin değerli büyüğü Nadir Dereli’ye sağlıklı, huzurlu ve bereketli nice güzel yaşlar dileriz!'
+                };
+            } else if ((month === 7 && day === 4 && dayOfWeek !== 0) || (isSaturday && tMonth === 7 && tDay === 4)) {
+                const isEarly = isSaturday && tMonth === 7 && tDay === 4;
+                special = {
+                    icon: '💐',
+                    badge: isEarly ? 'Erken Doğum Günü Kutlaması' : 'Doğum Günü Kutlu Olsun',
+                    title: `İyi Ki Doğdun Hediye Dereli! ${isEarly ? '(Yarın Pazar Olduğu İçin Bugünden Kutluyoruz)' : ''}`,
+                    message: 'Değerli annemiz Hediye Dereli’ye sağlıklı, mutlu ve sevgi dolu nice güzel yıllar dileriz!'
+                };
+            } else if (month === 1 && day === 1) {
                 special = { icon: '🎉', badge: 'Yeni Yıl', title: 'Mutlu Yıllar!', message: 'Yeni yılın BEYOĞLU Sandviç ailesine sağlık, huzur ve bol kazanç getirmesini dileriz.' };
             } else if (month === 4 && day === 23) {
                 special = { icon: '🇹🇷', badge: '23 Nisan', title: '23 Nisan Ulusal Egemenlik ve Çocuk Bayramı Kutlu Olsun!', message: 'Bayram coşkusu ve bereketi dükkanımızda!' };
@@ -1256,7 +1278,7 @@
         }
 
         // ==========================================
-        // ÇOKLU CİHAZ BULUT SENKRONİZASYON MOTORU (TEK PARÇA KALICI BULUT + NTFY KÖPRÜSÜ)
+        // ÇOKLU CİHAZ BULUT SENKRONİZASYON MOTORU (CORS UYUMLU ÇİFT YEDEKLİ BULUT)
         // ==========================================
         let cloudSyncRoom = localStorage.getItem('pos_cloud_sync_room') || 'nadir1';
         let lastKnownCloudTimestamp = Number(localStorage.getItem('pos_cloud_last_ts') || 0);
@@ -1268,19 +1290,21 @@
             return (roomCode || 'nadir1').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '') || 'nadir1';
         }
 
+        function getKvdbUrl(roomCode) {
+            const cleanCode = getCleanRoomCode(roomCode);
+            return `https://kvdb.io/8xK9mP2vQ7nL4wR6tY3zB1/beyoglu_pos_${cleanCode}`;
+        }
+
         function getCloudTopicUrl(roomCode) {
             const cleanCode = getCleanRoomCode(roomCode);
-            return `https://ntfy.sh/beyoglu_pos_master_v9_${cleanCode}`;
+            return `https://ntfy.sh/beyoglu_pos_sync_v10_${cleanCode}`;
         }
 
-        function getSavedBlobId(roomCode) {
-            return localStorage.getItem(`pos_cloud_blob_id_${getCleanRoomCode(roomCode)}`) || '';
-        }
-
-        function setSavedBlobId(roomCode, blobId) {
-            if (blobId) {
-                localStorage.setItem(`pos_cloud_blob_id_${getCleanRoomCode(roomCode)}`, blobId);
-            }
+        function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            return fetch(url, { ...options, signal: controller.signal })
+                .finally(() => clearTimeout(timer));
         }
 
         function encodeUnicodeBase64(str) {
@@ -1310,10 +1334,12 @@
             } else if (state === 'syncing') {
                 if (icon) icon.className = 'fa-solid fa-arrows-rotate fa-spin text-amber-400';
                 text.innerText = labelText || 'Eşitleniyor...';
+                if (modalLabel) { modalLabel.innerText = labelText || 'İşlem yapılıyor...'; modalLabel.className = 'text-amber-400'; }
             } else if (state === 'error') {
                 badge.className = 'bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-200 text-xs font-semibold px-2.5 sm:px-3 py-2 rounded-xl flex items-center gap-1.5 transition';
                 if (icon) icon.className = 'fa-solid fa-cloud-exclamation text-rose-400';
                 text.innerText = 'Yeniden Deneniyor';
+                if (modalLabel) { modalLabel.innerText = 'Bağlantı Hatası'; modalLabel.className = 'text-rose-400'; }
             } else {
                 badge.className = 'bg-indigo-600/20 hover:bg-indigo-600/40 border border-indigo-500/40 text-indigo-200 text-xs font-semibold px-2.5 sm:px-3 py-2 rounded-xl flex items-center gap-1.5 transition';
                 if (icon) icon.className = 'fa-solid fa-cloud-arrow-up text-indigo-400';
@@ -1325,7 +1351,7 @@
         function openCloudSyncModal() {
             const input = document.getElementById('cloud-sync-room-input');
             if (input) input.value = cloudSyncRoom || 'nadir1';
-            updateCloudStatusUI(cloudSyncRoom ? 'connected' : 'disconnected');
+            updateCloudStatusUI(cloudSyncRoom ? 'connected' : 'disconnected', undefined, `Hazır • Kod: ${cloudSyncRoom || 'nadir1'}`);
             document.getElementById('cloud-sync-modal').classList.remove('hidden');
         }
 
@@ -1342,6 +1368,7 @@
             }
             cloudSyncRoom = code;
             localStorage.setItem('pos_cloud_sync_room', cloudSyncRoom);
+            isCloudSyncing = false;
             hasUnsyncedLocalChanges = true;
             await pushToCloud(true);
         }
@@ -1563,14 +1590,22 @@
         }
 
         async function pushToCloud(showNotify = false) {
-            if (!cloudSyncRoom || !navigator.onLine) return;
-            if (isCloudSyncing) {
+            if (!cloudSyncRoom) {
+                cloudSyncRoom = 'nadir1';
+                localStorage.setItem('pos_cloud_sync_room', cloudSyncRoom);
+            }
+            if (!navigator.onLine) {
+                updateCloudStatusUI('error', 'Çevrimdışı', 'İnternet bağlantısı yok.');
+                if (showNotify) showToast('İnternet bağlantısı bulunamadı.', 'info');
+                return;
+            }
+            if (isCloudSyncing && !showNotify) {
                 hasUnsyncedLocalChanges = true;
                 return;
             }
             isCloudSyncing = true;
             hasUnsyncedLocalChanges = false;
-            updateCloudStatusUI('syncing', 'Gönderiliyor...', 'Veriler tek parça kalıcı buluta yazılıyor...');
+            updateCloudStatusUI('syncing', 'Buluta Gönderiliyor...', 'Veriler bulut sunucusuna aktarılıyor...');
 
             try {
                 const nowTs = Math.max(Date.now() + 2000, lastKnownCloudTimestamp + 100);
@@ -1578,63 +1613,51 @@
                 localStorage.setItem('pos_cloud_last_ts', String(nowTs));
 
                 const compactJsonStr = buildCompactSyncString(nowTs);
-                const wrapperBody = JSON.stringify({
-                    room: getCleanRoomCode(cloudSyncRoom),
-                    u: nowTs,
-                    payload: compactJsonStr
-                });
+                let pushedSuccess = false;
+                let methodUsed = '';
 
-                let blobId = await discoverCloudBlobId(cloudSyncRoom);
-                let savedOk = false;
-
-                if (blobId) {
-                    try {
-                        const putRes = await fetch(`https://jsonblob.com/api/jsonBlob/${blobId}`, {
-                            method: 'PUT',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'Accept': 'application/json'
-                            },
-                            body: wrapperBody
-                        });
-                        if (putRes.ok) savedOk = true;
-                    } catch (e) {}
-                }
-
-                if (!savedOk) {
-                    const postRes = await fetch('https://jsonblob.com/api/jsonBlob', {
+                // 1. Yöntem: KVDB Tek Parça Doğrudan Bulut Kaydı (CORS Tam Uyumlu)
+                try {
+                    const kvRes = await fetchWithTimeout(getKvdbUrl(cloudSyncRoom), {
                         method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Accept': 'application/json'
-                        },
-                        body: wrapperBody
-                    });
-                    if (!postRes.ok) throw new Error('Bulut kaydı oluşturulamadı: ' + postRes.status);
-                    const loc = postRes.headers.get('Location') || postRes.headers.get('location') || '';
-                    const extractedId = loc.split('/').pop();
-                    if (!extractedId) throw new Error('Bulut anahtarı alınamadı');
-                    blobId = extractedId;
-                    setSavedBlobId(cloudSyncRoom, blobId);
-                    savedOk = true;
+                        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+                        body: compactJsonStr
+                    }, 7000);
+                    if (kvRes.ok) {
+                        pushedSuccess = true;
+                        methodUsed = 'KVDB';
+                    }
+                } catch (e1) {}
+
+                // 2. Yöntem (Yedek): ntfy.sh Tek Paket Gönderimi
+                try {
+                    const ntfyRes = await fetchWithTimeout(getCloudTopicUrl(cloudSyncRoom), {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+                        body: compactJsonStr
+                    }, 7000);
+                    if (ntfyRes.ok) {
+                        pushedSuccess = true;
+                        methodUsed = methodUsed ? 'KVDB + NTFY' : 'NTFY';
+                    }
+                } catch (e2) {}
+
+                if (!pushedSuccess) {
+                    throw new Error('Bulut sunucularına ulaşılamadı. İnternetinizi veya kodunuzu kontrol edin.');
                 }
 
-                // Telefonun bu kalıcı adresi otomatik bulması için köprüye tek satır mühür bırak
-                await fetch(getCloudTopicUrl(cloudSyncRoom), {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-                    body: JSON.stringify({ blobId: blobId, u: nowTs })
-                }).catch(() => {});
-
-                updateCloudStatusUI('connected', 'Bulut Güncel', `Gönderildi! (${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu • Doğrulandı)`);
-                if (showNotify) showToast('Veriler buluta eksiksiz kaydedildi! Telefonda "Buluttan Çek" dediğinizde anında gelecek.', 'success');
+                updateCloudStatusUI('connected', 'Bulut Güncel', `Gönderildi (${methodUsed}) • ${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu`);
+                if (showNotify) {
+                    playNotificationSound();
+                    showToast(`Buluta gönderildi! (${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu) — Telefonda "Buluttan Çek" basın.`, 'success');
+                }
             } catch (e) {
                 hasUnsyncedLocalChanges = true;
-                updateCloudStatusUI('error', 'Hata', 'Gönderim hatası: ' + e.message);
-                if (showNotify) showToast('Bulut gönderimi başarısız oldu: ' + e.message, 'info');
+                updateCloudStatusUI('error', 'Gönderim Hatası', e.message || 'Bilinmeyen bağlantı hatası');
+                if (showNotify) showToast(e.message || 'Bulut gönderimi başarısız oldu.', 'info');
             } finally {
                 isCloudSyncing = false;
-                if (hasUnsyncedLocalChanges) {
+                if (hasUnsyncedLocalChanges && !showNotify) {
                     scheduleCloudPush();
                 }
             }
@@ -1646,7 +1669,7 @@
             if (cloudPushDebounceTimer) clearTimeout(cloudPushDebounceTimer);
             cloudPushDebounceTimer = setTimeout(() => {
                 pushToCloud(false);
-            }, 1000);
+            }, 1200);
         }
 
         async function pullFromCloud(manualTrigger = false) {
@@ -1655,35 +1678,57 @@
                 cloudSyncRoom = inputCode;
                 localStorage.setItem('pos_cloud_sync_room', cloudSyncRoom);
             }
-            if (!cloudSyncRoom || !navigator.onLine || isCloudSyncing) return false;
+            if (!cloudSyncRoom || !navigator.onLine) return false;
+            if (isCloudSyncing && !manualTrigger) return false;
             if (!manualTrigger && (hasUnsyncedLocalChanges || cloudPushDebounceTimer)) return false;
 
             isCloudSyncing = true;
-            if (manualTrigger) updateCloudStatusUI('syncing', 'Çekiliyor...', 'Buluttaki kayıt kontrol ediliyor...');
+            if (manualTrigger) updateCloudStatusUI('syncing', 'Buluttan Çekiliyor...', 'Bulut sunucusu sorgulanıyor...');
 
             try {
-                const blobId = await discoverCloudBlobId(cloudSyncRoom);
-                if (!blobId) {
-                    updateCloudStatusUI('connected', 'Bulut Hazır', `Bu kodda (${cloudSyncRoom}) henüz kayıt yok. Önce PC'de "Buluta Gönder" basın.`);
-                    if (manualTrigger) showToast(`"${cloudSyncRoom}" kodunda henüz kayıt bulunamadı. Önce PC'de "Buluta Gönder" basın.`, 'info');
-                    return false;
-                }
+                let latestCompact = null;
 
-                const blobRes = await fetch(`https://jsonblob.com/api/jsonBlob/${blobId}?_t=${Date.now()}`, {
-                    method: 'GET',
-                    headers: { 'Accept': 'application/json' },
-                    cache: 'no-store'
-                });
+                // 1. KVDB'den doğrudan oku
+                try {
+                    const kvRes = await fetchWithTimeout(`${getKvdbUrl(cloudSyncRoom)}?_t=${Date.now()}`, {
+                        method: 'GET',
+                        cache: 'no-store'
+                    }, 7000);
+                    if (kvRes.ok) {
+                        const txt = await kvRes.text();
+                        if (txt && txt.trim().startsWith('{')) {
+                            const parsed = JSON.parse(txt);
+                            if (parsed && parsed.u) latestCompact = parsed;
+                        }
+                    }
+                } catch (e1) {}
 
-                if (!blobRes.ok) throw new Error('Bulut verisi okunamadı (' + blobRes.status + ')');
-
-                const wrapper = await blobRes.json();
-                const latestCompact = wrapper && wrapper.payload
-                    ? (typeof wrapper.payload === 'string' ? JSON.parse(wrapper.payload) : wrapper.payload)
-                    : wrapper;
+                // 2. NTFY yedek kanalından en güncel paketi kontrol et
+                try {
+                    const ntfyRes = await fetchWithTimeout(`${getCloudTopicUrl(cloudSyncRoom)}/json?poll=1&since=all&_t=${Date.now()}`, {
+                        method: 'GET',
+                        cache: 'no-store'
+                    }, 7000);
+                    if (ntfyRes.ok) {
+                        const rawLines = (await ntfyRes.text()).trim().split('\n').filter(Boolean);
+                        for (let i = rawLines.length - 1; i >= 0; i--) {
+                            try {
+                                const env = JSON.parse(rawLines[i]);
+                                if (env && env.message && env.message.trim().startsWith('{')) {
+                                    const candidate = JSON.parse(env.message);
+                                    if (candidate && candidate.u && (!latestCompact || candidate.u > latestCompact.u)) {
+                                        latestCompact = candidate;
+                                    }
+                                    break;
+                                }
+                            } catch (parseErr) {}
+                        }
+                    }
+                } catch (e2) {}
 
                 if (!latestCompact || !latestCompact.u) {
-                    if (manualTrigger) showToast('Buluttaki kayıt boş görünüyor, PC\'den tekrar gönderin.', 'info');
+                    updateCloudStatusUI('connected', 'Bulut Hazır', `"${cloudSyncRoom}" kodunda henüz kayıt yok. Önce PC'de "Buluta Gönder" basın.`);
+                    if (manualTrigger) showToast(`"${cloudSyncRoom}" kodunda henüz bulut kaydı yok. Önce PC'de "Buluta Gönder" basın.`, 'info');
                     return false;
                 }
 
@@ -1699,7 +1744,7 @@
                         if (manualTrigger) {
                             closeCloudSyncModal();
                             playNotificationSound();
-                            showToast(`Veriler başarıyla çekildi! (${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu)`, 'success');
+                            showToast(`Veriler buluttan çekildi! (${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu)`, 'success');
                         }
                     }
                 }
@@ -1707,8 +1752,8 @@
                 updateCloudStatusUI('connected', 'Bulut Güncel', `Eşitlendi (${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu)`);
                 return true;
             } catch (e) {
-                updateCloudStatusUI('error', 'Hata', 'Çekme hatası: ' + e.message);
-                if (manualTrigger) showToast('Buluttan veri çekilemedi: ' + e.message, 'info');
+                updateCloudStatusUI('error', 'Çekme Hatası', e.message || 'Bulut okunamadı');
+                if (manualTrigger) showToast('Buluttan veri çekilemedi: ' + (e.message || 'Bağlantı hatası'), 'info');
                 return false;
             } finally {
                 isCloudSyncing = false;
