@@ -1585,26 +1585,78 @@
         function setCloudStatus(t, err = false) { const el = document.getElementById('cloud-status-text'); if (el) { el.textContent = t; el.className = err ? 'font-bold text-rose-400' : 'font-bold text-emerald-400'; } }
         function buildCompactSyncString() { return LZString.compressToEncodedURIComponent(JSON.stringify({ v: 16, ts: Date.now(), menuItems, tables, salesHistory, dailyExpenses, onlinePayouts, permanentZArchive })); }
 
+        function getCloudEndpoints(room) {
+            const key = encodeURIComponent(`beyoglu_pos_${room}`);
+            return [
+                {
+                    name: 'TextDB',
+                    pushUrl: `https://textdb.dev/api/data/beyoglu_pos_${room}`,
+                    pullUrl: `https://textdb.dev/api/data/beyoglu_pos_${room}?t=${Date.now()}`,
+                    mode: 'text'
+                },
+                {
+                    name: 'ImmanuelKV',
+                    pushUrl: `https://keyvalue.immanuel.co/api/KeyVal/updateValue/${key}/`,
+                    pullUrl: `https://keyvalue.immanuel.co/api/KeyVal/getValue/${key}?t=${Date.now()}`,
+                    mode: 'immanuel'
+                }
+            ];
+        }
+
         async function pushToCloud(manual = false) {
             setCloudStatus('Gönderiliyor...');
-            try {
-                const res = await fetch(`https://textdb.dev/api/data/beyoglu_pos_${getCloudSyncRoom()}`, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: buildCompactSyncString() });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                setCloudStatus(`Gönderildi (${new Date().toLocaleTimeString('tr-TR')})`);
-                if (manual) showToast('Buluta gönderildi!', 'success');
-            } catch (e) { setCloudStatus(`Hata (${e.message})`, true); }
+            const payload = buildCompactSyncString();
+            const endpoints = getCloudEndpoints(getCloudSyncRoom());
+            let lastErr = null;
+
+            for (const ep of endpoints) {
+                try {
+                    const url = ep.mode === 'immanuel' ? `${ep.pushUrl}${payload}` : ep.pushUrl;
+                    const opts = ep.mode === 'immanuel'
+                        ? { method: 'POST' }
+                        : { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: payload };
+                    const res = await fetch(url, opts);
+                    if (!res.ok) throw new Error(`${ep.name} HTTP ${res.status}`);
+                    setCloudStatus(`Gönderildi (${ep.name} • ${new Date().toLocaleTimeString('tr-TR')})`);
+                    if (manual) showToast(`Buluta gönderildi (${ep.name})!`, 'success');
+                    return;
+                } catch (e) {
+                    lastErr = e;
+                }
+            }
+            setCloudStatus(`Hata (${lastErr?.message || 'Bağlantı kurulamadı'})`, true);
+            if (manual) showToast('Bulut gönderimi başarısız; Kodu Kopyala ile aktarabilirsiniz.', 'error');
         }
 
         async function pullFromCloud(manual = false) {
             setCloudStatus('Çekiliyor...');
-            try {
-                const res = await fetch(`https://textdb.dev/api/data/beyoglu_pos_${getCloudSyncRoom()}?t=${Date.now()}`, { cache: 'no-store' });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const data = JSON.parse(LZString.decompressFromEncodedURIComponent((await res.text()).trim()));
-                mergeBackupPayload(data); persistAllData(); renderTables(); renderReports();
-                setCloudStatus(`Eşitlendi (${new Date().toLocaleTimeString('tr-TR')})`);
-                if (manual) showToast('Buluttan birleştirildi!', 'success');
-            } catch (e) { setCloudStatus(`Hata (${e.message})`, true); }
+            const endpoints = getCloudEndpoints(getCloudSyncRoom());
+            let lastErr = null;
+
+            for (const ep of endpoints) {
+                try {
+                    const res = await fetch(ep.pullUrl, { cache: 'no-store' });
+                    if (!res.ok) throw new Error(`${ep.name} HTTP ${res.status}`);
+                    let rawText = (await res.text()).trim();
+                    if (rawText.startsWith('"') && rawText.endsWith('"')) {
+                        rawText = JSON.parse(rawText);
+                    }
+                    if (!rawText) throw new Error(`${ep.name} boş yanıt`);
+                    const decompressed = LZString.decompressFromEncodedURIComponent(rawText);
+                    const data = JSON.parse(decompressed || rawText);
+                    mergeBackupPayload(data);
+                    persistAllData();
+                    renderTables();
+                    renderReports();
+                    setCloudStatus(`Eşitlendi (${ep.name} • ${new Date().toLocaleTimeString('tr-TR')})`);
+                    if (manual) showToast(`Buluttan birleştirildi (${ep.name})!`, 'success');
+                    return;
+                } catch (e) {
+                    lastErr = e;
+                }
+            }
+            setCloudStatus(`Hata (${lastErr?.message || 'Veri çekilemedi'})`, true);
+            if (manual) showToast('Buluttan veri çekilemedi; Kodu Yapıştır ile aktarabilirsiniz.', 'error');
         }
 
         function copyTransferCode() {
