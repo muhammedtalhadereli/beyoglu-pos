@@ -802,20 +802,29 @@
         function safeLoadArray(key, fallback) {
             try {
                 const raw = localStorage.getItem(key);
-                if (!raw) return fallback;
+                if (raw === null) return fallback;
                 const parsed = JSON.parse(raw);
-                return Array.isArray(parsed) && parsed.length > 0 ? parsed : fallback;
+                return Array.isArray(parsed) ? parsed : fallback;
             } catch (e) {
                 return fallback;
             }
         }
 
+        const DEFAULT_TABLES = Array.from({ length: 15 }, (_, idx) => ({
+            id: idx + 1,
+            name: `Masa ${idx + 1}`,
+            orders: [],
+            openedAt: null,
+            discount: { type: "amount", amount: 0 }
+        }));
+
+        // Gömülü veri artık otomatik yüklenmez; yalnızca localStorage ve IndexedDB'deki mevcut PC kayıtları kullanılır
         let menuItems = safeLoadArray('pos_menu_items', EMBEDDED_BACKUP_2026_12_11.menuItems);
-        let tables = safeLoadArray('pos_tables', EMBEDDED_BACKUP_2026_12_11.tables);
-        let salesHistory = safeLoadArray('pos_sales_history', EMBEDDED_BACKUP_2026_12_11.salesHistory).map(normalizeSale);
-        let dailyExpenses = safeLoadArray('pos_daily_expenses', EMBEDDED_BACKUP_2026_12_11.dailyExpenses);
-        let onlinePayouts = safeLoadArray('pos_online_payouts', EMBEDDED_BACKUP_2026_12_11.onlinePayouts);
-        let permanentZArchive = safeLoadArray('pos_permanent_z_archive', EMBEDDED_BACKUP_2026_12_11.permanentZArchive).map(normalizeZReport);
+        let tables = safeLoadArray('pos_tables', DEFAULT_TABLES);
+        let salesHistory = safeLoadArray('pos_sales_history', []).map(normalizeSale);
+        let dailyExpenses = safeLoadArray('pos_daily_expenses', []);
+        let onlinePayouts = safeLoadArray('pos_online_payouts', []);
+        let permanentZArchive = safeLoadArray('pos_permanent_z_archive', []).map(normalizeZReport);
 
         let selectedTableId = null;
         let activeModalCategory = 'Tümü';
@@ -1746,14 +1755,8 @@
         }
 
         function applyEmbeddedBackupDirectly() {
+            // Gömülü kayıtlar kod içinde yedek olarak durur, ancak PC'deki mevcut kayıtların üzerine otomatik yazılmaz
             const deletedZ = new Set(getDeletedZIds());
-            const alreadySeeded = localStorage.getItem('pos_baseline_2026_12_11_seeded') === 'true';
-            const hasNoRealData = permanentZArchive.length === 0 && salesHistory.length === 0;
-
-            if (!alreadySeeded || hasNoRealData) {
-                healAndRestoreEmbeddedBaseline();
-                localStorage.setItem('pos_baseline_2026_12_11_seeded', 'true');
-            }
             permanentZArchive = permanentZArchive.filter(z => !deletedZ.has(String(z.id)));
             persistAllData();
         }
@@ -1845,7 +1848,6 @@
                 req.onsuccess = () => {
                     if (req.result) {
                         mergeBackupPayload(req.result);
-                        healAndRestoreEmbeddedBaseline();
                         persistAllData();
                         renderTables();
                         renderReports();
