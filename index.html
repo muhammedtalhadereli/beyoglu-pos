@@ -21,6 +21,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Tone.js for Notification Sound -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- LZ-String Compression for Instant Single-Packet Cloud Sync -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
     <style>
         body { font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; background-color: #020617; color: #f1f5f9; }
         ::-webkit-scrollbar { width: 5px; height: 5px; }
@@ -1278,7 +1280,39 @@
 
         function getCloudTopicUrl(roomCode) {
             const cleanCode = getCleanRoomCode(roomCode);
-            return `https://ntfy.sh/beyoglu_pos_sync_v12_${cleanCode}`;
+            return `https://ntfy.sh/beyoglu_pos_sync_v14_${cleanCode}`;
+        }
+
+        function encodeUnicodeBase64(str) {
+            if (typeof LZString !== 'undefined' && LZString.compressToEncodedURIComponent) {
+                return 'LZ:' + LZString.compressToEncodedURIComponent(str);
+            }
+            return btoa(unescape(encodeURIComponent(str)));
+        }
+
+        function decodeUnicodeBase64(b64) {
+            if (typeof b64 === 'string' && b64.startsWith('LZ:') && typeof LZString !== 'undefined') {
+                const decompressed = LZString.decompressFromEncodedURIComponent(b64.slice(3));
+                if (decompressed) return decompressed;
+            }
+            return decodeURIComponent(escape(atob(b64)));
+        }
+
+        async function fetchWithRetryCloud(url, options = {}, attempts = 2) {
+            let lastErr = null;
+            for (let a = 0; a < attempts; a++) {
+                try {
+                    const res = await fetch(url, options);
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    return res;
+                } catch (err) {
+                    lastErr = err;
+                    if (a < attempts - 1) {
+                        await new Promise(r => setTimeout(r, 800));
+                    }
+                }
+            }
+            throw lastErr || new Error('Sunucuya bağlanılamadı');
         }
 
         function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
@@ -1543,33 +1577,6 @@
             };
         }
 
-        async function discoverCloudBlobId(roomCode) {
-            let blobId = getSavedBlobId(roomCode);
-            try {
-                const res = await fetch(`${getCloudTopicUrl(roomCode)}/json?poll=1&since=all&_t=${Date.now()}`, {
-                    method: 'GET',
-                    cache: 'no-store'
-                });
-                if (res.ok) {
-                    const txt = await res.text();
-                    const lines = txt.trim().split('\n').filter(Boolean);
-                    for (let i = lines.length - 1; i >= 0; i--) {
-                        try {
-                            const env = JSON.parse(lines[i]);
-                            if (!env || !env.message) continue;
-                            const msgObj = JSON.parse(env.message);
-                            if (msgObj && msgObj.blobId) {
-                                blobId = msgObj.blobId;
-                                setSavedBlobId(roomCode, blobId);
-                                return blobId;
-                            }
-                        } catch (e) {}
-                    }
-                }
-            } catch (e) {}
-            return blobId;
-        }
-
         async function pushToCloud(showNotify = false) {
             if (!cloudSyncRoom) {
                 cloudSyncRoom = 'nadir1';
@@ -1586,7 +1593,7 @@
             }
             isCloudSyncing = true;
             hasUnsyncedLocalChanges = false;
-            updateCloudStatusUI('syncing', 'Buluta Gönderiliyor...', 'Veriler paketlenip buluta gönderiliyor...');
+            updateCloudStatusUI('syncing', 'Buluta Gönderiliyor...', 'Veriler sıkıştırılıp buluta gönderiliyor...');
 
             try {
                 const nowTs = Math.max(Date.now() + 2000, lastKnownCloudTimestamp + 100);
@@ -1595,7 +1602,7 @@
 
                 const compactJsonStr = buildCompactSyncString(nowTs);
                 const encodedPayload = encodeUnicodeBase64(compactJsonStr);
-                const chunkSize = 2600;
+                const chunkSize = 3200;
                 const totalChunks = Math.max(1, Math.ceil(encodedPayload.length / chunkSize));
                 const topicUrl = getCloudTopicUrl(cloudSyncRoom);
 
@@ -1608,17 +1615,14 @@
                         d: partData
                     });
 
-                    const res = await fetchWithTimeout(topicUrl, {
+                    await fetchWithRetryCloud(topicUrl, {
                         method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
                         body: packetStr
-                    }, 9000);
-
-                    if (!res.ok) {
-                        throw new Error(`Sunucu yanıt hatası (${res.status})`);
-                    }
+                    }, 2);
 
                     if (idx < totalChunks - 1) {
-                        await new Promise(r => setTimeout(r, 260));
+                        await new Promise(r => setTimeout(r, 300));
                     }
                 }
 
@@ -1663,14 +1667,10 @@
 
             try {
                 const topicUrl = getCloudTopicUrl(cloudSyncRoom);
-                const res = await fetchWithTimeout(`${topicUrl}/json?poll=1&since=all&_t=${Date.now()}`, {
+                const res = await fetchWithRetryCloud(`${topicUrl}/json?poll=1&since=all&_t=${Date.now()}`, {
                     method: 'GET',
                     cache: 'no-store'
-                }, 10000);
-
-                if (!res.ok) {
-                    throw new Error(`Sunucu yanıt hatası (${res.status})`);
-                }
+                }, 2);
 
                 const rawText = await res.text();
                 const lines = rawText.trim().split('\n').filter(Boolean);
