@@ -1110,6 +1110,152 @@
         }
 
         // ==========================================
+        // TEMEL DURUM DEĞİŞKENLERİ & VARSAYILAN MENÜ
+        // ==========================================
+        const DEFAULT_MENU_ITEMS = [
+            { id: 1, name: 'Karışık Sandviç', category: 'Sandviçler', price: 230 },
+            { id: 2, name: 'Kavurmalı Sandviç', category: 'Sandviçler', price: 290 },
+            { id: 3, name: 'Etli Karışık Sandviç', category: 'Sandviçler', price: 340 },
+            { id: 4, name: 'Sucuk Kaşar Sandviç', category: 'Sandviçler', price: 220 },
+            { id: 5, name: 'Kaşarlı Sandviç', category: 'Sandviçler', price: 190 },
+            { id: 6, name: 'Sucuk Kaşar Tost', category: 'Tostlar', price: 220 },
+            { id: 7, name: 'Kavurmalı Kaşarlı Tost', category: 'Tostlar', price: 290 },
+            { id: 8, name: 'Mega Karışık Tost', category: 'Tostlar', price: 320 },
+            { id: 9, name: 'Kaşarlı Tost', category: 'Tostlar', price: 180 },
+            { id: 10, name: 'Kavurmalı Tabak', category: 'Tabak', price: 350 },
+            { id: 11, name: 'Karışık Kahvaltı Tabağı', category: 'Tabak', price: 300 },
+            { id: 12, name: 'Menemen', category: 'Yumurta Çeşitleri', price: 210 },
+            { id: 13, name: 'Sucuklu Yumurta', category: 'Yumurta Çeşitleri', price: 230 },
+            { id: 14, name: 'Kavurmalı Yumurta', category: 'Yumurta Çeşitleri', price: 280 },
+            { id: 15, name: 'Küçük Çay', category: 'İçecekler', price: 20 },
+            { id: 16, name: 'Büyük Çay', category: 'İçecekler', price: 35 },
+            { id: 17, name: 'Gazoz', category: 'İçecekler', price: 60 },
+            { id: 18, name: 'Coca Cola / Fanta', category: 'İçecekler', price: 70 },
+            { id: 19, name: 'Ayran', category: 'İçecekler', price: 45 },
+            { id: 20, name: 'Soda', category: 'İçecekler', price: 35 },
+            { id: 21, name: 'Su', category: 'İçecekler', price: 20 }
+        ];
+
+        function safeLoadJSON(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                if (!raw) return fallback;
+                const parsed = JSON.parse(raw);
+                return parsed !== null && parsed !== undefined ? parsed : fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        let menuItems = safeLoadJSON('pos_menu_items', DEFAULT_MENU_ITEMS);
+        if (!Array.isArray(menuItems) || menuItems.length === 0) menuItems = [...DEFAULT_MENU_ITEMS];
+
+        let tables = safeLoadJSON('pos_tables', null);
+        if (!Array.isArray(tables) || tables.length === 0) {
+            tables = Array.from({ length: 15 }, (_, i) => ({
+                id: i + 1,
+                name: `Masa ${i + 1}`,
+                orders: [],
+                openedAt: null,
+                discount: { type: 'percent', value: 0 }
+            }));
+        }
+
+        let salesHistory = safeLoadJSON('pos_sales_history', []);
+        let dailyExpenses = safeLoadJSON('pos_daily_expenses', []);
+        let onlinePayouts = safeLoadJSON('pos_online_payouts', []);
+        let permanentZArchive = safeLoadJSON('pos_permanent_z_archive', []);
+
+        let selectedTableId = null;
+        let activeModalCategory = 'Tümü';
+        let activeCounterCategory = 'Tümü';
+        let counterCart = [];
+        let counterDiscount = { type: 'percent', value: 0 };
+        let discountTarget = 'table';
+        let currentDiscountType = 'percent';
+        let lastPrintedReceiptData = null;
+
+        function setupDynamicPwaManifest() {
+            try {
+                const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#10b981"/><text x="50" y="64" font-size="48" text-anchor="middle" fill="#020617" font-family="Arial, sans-serif" font-weight="bold">B</text></svg>`;
+                const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+                const appleLink = document.getElementById('apple-touch-icon-link');
+                if (appleLink) appleLink.href = iconUrl;
+
+                const manifest = {
+                    name: 'BEYOĞLU Sandviç POS',
+                    short_name: 'Beyoğlu POS',
+                    start_url: window.location.href.split('?')[0],
+                    display: 'standalone',
+                    background_color: '#020617',
+                    theme_color: '#0f172a',
+                    icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml' }]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+                const manifestLink = document.getElementById('pwa-manifest-link');
+                if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+            } catch (e) {}
+        }
+
+        function renderSpecialDayBanner() {
+            const banner = document.getElementById('special-day-banner');
+            const iconEl = document.getElementById('special-day-icon');
+            const badgeEl = document.getElementById('special-day-badge');
+            const titleEl = document.getElementById('special-day-title');
+            const msgEl = document.getElementById('special-day-message');
+            if (!banner) return;
+
+            const now = getTurkeyDateTime();
+            const dayOfWeek = now.getDay();
+            const day = now.getDate();
+            const month = now.getMonth() + 1;
+
+            let special = null;
+            if (month === 1 && day === 1) {
+                special = { icon: '🎉', badge: 'Yeni Yıl', title: 'Mutlu Yıllar!', message: 'Yeni yılın BEYOĞLU Sandviç ailesine sağlık, huzur ve bol kazanç getirmesini dileriz.' };
+            } else if (month === 4 && day === 23) {
+                special = { icon: '🇹🇷', badge: '23 Nisan', title: '23 Nisan Ulusal Egemenlik ve Çocuk Bayramı Kutlu Olsun!', message: 'Bayram coşkusu ve bereketi dükkanımızda!' };
+            } else if (month === 5 && day === 19) {
+                special = { icon: '🇹🇷', badge: '19 Mayıs', title: '19 Mayıs Atatürk’ü Anma, Gençlik ve Spor Bayramı Kutlu Olsun!', message: 'Gençliğin enerjisiyle hayırlı ve bereketli işler dileriz.' };
+            } else if (month === 8 && day === 30) {
+                special = { icon: '🇹🇷', badge: '30 Ağustos', title: '30 Ağustos Zafer Bayramı Kutlu Olsun!', message: 'Büyük zaferin yıl dönümünde bereketli kazançlar dileriz.' };
+            } else if (month === 10 && day === 29) {
+                special = { icon: '🇹🇷', badge: '29 Ekim', title: '29 Ekim Cumhuriyet Bayramı Kutlu Olsun!', message: 'Cumhuriyetimizin coşkusuyla hayırlı işler dileriz.' };
+            } else if (dayOfWeek === 5) {
+                special = { icon: '🕌', badge: 'Hayırlı Cumalar', title: 'Cumanız Mübarek Olsun', message: 'BEYOĞLU Sandviç ailesine hayırlı, bereketli ve bol kazançlı bir gün dileriz.' };
+            }
+
+            if (special) {
+                if (iconEl) iconEl.innerText = special.icon;
+                if (badgeEl) badgeEl.innerText = special.badge;
+                if (titleEl) titleEl.innerText = special.title;
+                if (msgEl) msgEl.innerText = special.message;
+                banner.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+            }
+        }
+
+        async function checkForAppUpdates(manual = false) {
+            if (!navigator.onLine || window.location.protocol === 'file:' || isAutoReloadScheduled) return;
+            try {
+                const baseUrl = window.location.href.split('?')[0].split('#')[0];
+                const res = await fetch(`${baseUrl}?_chk=${Date.now()}`, { cache: 'no-store' });
+                if (!res.ok) return;
+                const html = await res.text();
+                if (!initialPageFingerprint) {
+                    initialPageFingerprint = html.length;
+                } else if (Math.abs(html.length - initialPageFingerprint) > 20) {
+                    isAutoReloadScheduled = true;
+                    showToast('Yeni sürüm algılandı, sayfa güncelleniyor...', 'info');
+                    setTimeout(() => forceHardReload(), 1500);
+                } else if (manual) {
+                    showToast('Uygulama en güncel sürümde.', 'success');
+                }
+            } catch (e) {}
+        }
+
+        // ==========================================
         // ÇOKLU CİHAZ BULUT SENKRONİZASYON MOTORU (TEK PARÇA KALICI BULUT + NTFY KÖPRÜSÜ)
         // ==========================================
         let cloudSyncRoom = localStorage.getItem('pos_cloud_sync_room') || 'nadir1';
