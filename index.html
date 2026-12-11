@@ -677,6 +677,7 @@
                                     <th class="p-3">Ödeme</th>
                                     <th class="p-3">İskonto</th>
                                     <th class="p-3 text-right">Tutar</th>
+                                    <th class="p-3 text-right">Sil</th>
                                 </tr>
                             </thead>
                             <tbody id="sales-history-list" class="divide-y divide-slate-800"></tbody>
@@ -927,6 +928,27 @@
                 <button onclick="closeDeleteZConfirmModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 py-2.5 rounded-xl text-xs font-semibold border border-slate-700 transition">Vazgeç</button>
                 <button onclick="confirmDeleteZReport()" class="bg-rose-600 hover:bg-rose-500 text-white py-2.5 rounded-xl text-xs font-bold shadow-lg shadow-rose-600/20 transition flex items-center justify-center gap-1.5">
                     <i class="fa-solid fa-trash"></i> Evet, Kalıcı Sil
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AKTİF GÜN KAPANAN HESAP SİLME ONAY MODALI -->
+    <div id="delete-sale-confirm-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-rose-500/40 rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl flex flex-col p-6 text-center space-y-4">
+            <div class="w-14 h-14 rounded-full bg-rose-600/20 border border-rose-500/40 text-rose-400 flex items-center justify-center mx-auto text-2xl">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <div>
+                <h3 class="font-bold text-lg text-white">Kapanan Hesap Silinsin mi?</h3>
+                <p id="delete-sale-confirm-info" class="text-xs text-slate-300 mt-2 bg-slate-800/80 p-3 rounded-xl border border-slate-700 leading-relaxed"></p>
+                <p class="text-[11px] text-rose-400 mt-2 font-medium">Bu kayıt silindiğinde aktif gün cirosundan ve ürün satış özetinden düşülür.</p>
+            </div>
+            <input type="hidden" id="delete-sale-target-id">
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button onclick="closeDeleteSaleConfirmModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 py-2.5 rounded-xl text-xs font-semibold border border-slate-700 transition">Vazgeç</button>
+                <button onclick="confirmDeleteSaleHistory()" class="bg-rose-600 hover:bg-rose-500 text-white py-2.5 rounded-xl text-xs font-bold shadow-lg shadow-rose-600/20 transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-trash"></i> Evet, Sil
                 </button>
             </div>
         </div>
@@ -1624,7 +1646,11 @@
             if (!parsed) return;
             if (Array.isArray(parsed.menuItems)) menuItems = parsed.menuItems;
             if (Array.isArray(parsed.tables)) tables = parsed.tables;
-            if (Array.isArray(parsed.salesHistory)) salesHistory = parsed.salesHistory;
+            if (Array.isArray(parsed.salesHistory)) {
+                if (ignoreDeletedCache) localStorage.removeItem('pos_deleted_sale_ids');
+                const deletedSaleIds = ignoreDeletedCache ? [] : JSON.parse(localStorage.getItem('pos_deleted_sale_ids') || '[]');
+                salesHistory = parsed.salesHistory.filter(s => s && !deletedSaleIds.includes(s.id));
+            }
             if (Array.isArray(parsed.dailyExpenses)) dailyExpenses = parsed.dailyExpenses;
             if (Array.isArray(parsed.onlinePayouts)) onlinePayouts = parsed.onlinePayouts;
             if (Array.isArray(parsed.permanentZArchive)) {
@@ -3594,7 +3620,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
 
             const tbody = document.getElementById('sales-history-list');
             if (salesHistory.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-500">Aktif günde henüz kapanan adisyon bulunmuyor.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-500">Aktif günde henüz kapanan adisyon bulunmuyor.</td></tr>`;
                 return;
             }
 
@@ -3610,8 +3636,49 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                     </td>
                     <td class="p-3 text-purple-400 text-xs">${sale.discountAmount > 0 ? '-' + sale.discountAmount.toFixed(2) + ' ₺' : '-'}</td>
                     <td class="p-3 text-right font-bold text-white">${sale.total.toFixed(2)} ₺</td>
+                    <td class="p-3 text-right">
+                        <button onclick="openDeleteSaleConfirmModal(${sale.id})" class="text-rose-400 hover:text-rose-300 p-1.5 rounded-lg hover:bg-rose-500/10 transition" title="Bu Hesabı Sil">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
                 </tr>
             `).join('');
+        }
+
+        function openDeleteSaleConfirmModal(saleId) {
+            const sale = salesHistory.find(s => s.id === saleId);
+            if (!sale) return;
+            document.getElementById('delete-sale-target-id').value = sale.id;
+            const itemsPreview = (sale.items || []).map(it => `${it.qty}x ${it.name}`).join(', ');
+            document.getElementById('delete-sale-confirm-info').innerHTML = `
+                <span class="block text-white font-bold">${sale.source} • ${sale.time}</span>
+                <span class="block text-slate-400 mt-1">Tutar: <b class="text-emerald-400">${Number(sale.total || 0).toFixed(2)} ₺</b> (${sale.method})</span>
+                ${itemsPreview ? `<span class="block text-[11px] text-slate-400 mt-1 truncate">${itemsPreview}</span>` : ''}
+            `;
+            document.getElementById('delete-sale-confirm-modal').classList.remove('hidden');
+        }
+
+        function closeDeleteSaleConfirmModal() {
+            document.getElementById('delete-sale-confirm-modal').classList.add('hidden');
+        }
+
+        function confirmDeleteSaleHistory() {
+            const saleId = Number(document.getElementById('delete-sale-target-id').value);
+            const target = salesHistory.find(s => s.id === saleId);
+            if (!target) {
+                closeDeleteSaleConfirmModal();
+                return;
+            }
+            salesHistory = salesHistory.filter(s => s.id !== saleId);
+            const deletedSaleIds = JSON.parse(localStorage.getItem('pos_deleted_sale_ids') || '[]');
+            if (!deletedSaleIds.includes(saleId)) {
+                deletedSaleIds.push(saleId);
+                localStorage.setItem('pos_deleted_sale_ids', JSON.stringify(deletedSaleIds));
+            }
+            saveData();
+            closeDeleteSaleConfirmModal();
+            renderReports();
+            showToast(`${target.source} (${Number(target.total || 0).toFixed(2)} ₺) ve içindeki ürünler aktif gün özetinden düşüldü!`, 'info');
         }
 
         function toggleSalePaymentMethod(saleId) {
