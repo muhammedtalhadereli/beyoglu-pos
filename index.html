@@ -503,10 +503,10 @@
             </div>
             <div>
                 <label class="text-xs font-bold text-slate-400 block mb-1">Dükkan Özel Eşitleme Kodu</label>
-                <input type="text" id="cloud-room-input" onchange="saveCloudSyncRoom()" placeholder="nadir1" class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-white">
+                <input type="text" id="cloud-room-input" onchange="saveCloudSyncRoom()" placeholder="beyoglu" class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-white">
             <div class="bg-[#090d16] border border-slate-800 rounded-xl p-3 text-xs text-slate-300 space-y-1">
                 <div>Durum: <span id="cloud-status-text" class="font-bold text-emerald-400">Hazır</span></div>
-                <p class="text-[11px] text-slate-400">Harici bulut servisi (CORS/Ağ) engeline takılırsa aşağıdaki <b>Kodu Kopyala / Yapıştır</b> ile anında aktarabilirsiniz.</p>
+                <p class="text-[11px] text-slate-400">Telefon ve PC aynı dükkan kodunu kullanmalıdır. Eşitleme ntfy.sh üzerinden yapılır; bu servis uçtan uca özel değildir, hassas satış verilerini bu kanalda tutmayın.</p>
             </div>
             <div class="grid grid-cols-2 gap-2.5">
                 <button onclick="pullFromCloud(true)" class="py-3 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">Buluttan Çek</button>
@@ -658,6 +658,7 @@
             localStorage.setItem('pos_daily_expenses', JSON.stringify(dailyExpenses));
             localStorage.setItem('pos_online_payouts', JSON.stringify(onlinePayouts));
             localStorage.setItem('pos_permanent_z_archive', JSON.stringify(permanentZArchive));
+            scheduleCloudPush();
         }
 
         function showToast(msg, type = 'info') {
@@ -1579,246 +1580,111 @@
         }
         filterDeletedRecords();
 
-        function getCloudSyncRoom() { return (localStorage.getItem('pos_cloud_sync_room') || 'nadir1').trim().toLowerCase() || 'nadir1'; }
+        function getCloudSyncRoom() { return (localStorage.getItem('pos_cloud_sync_room') || 'beyoglu').trim().toLowerCase() || 'beyoglu'; }
         function openCloudSyncModal() { document.getElementById('cloud-room-input').value = getCloudSyncRoom(); document.getElementById('cloud-sync-modal').classList.remove('hidden'); }
         function saveCloudSyncRoom() { const v = document.getElementById('cloud-room-input').value.trim().toLowerCase(); if (v) localStorage.setItem('pos_cloud_sync_room', v); }
         function setCloudStatus(t, err = false) { const el = document.getElementById('cloud-status-text'); if (el) { el.textContent = t; el.className = err ? 'font-bold text-rose-400' : 'font-bold text-emerald-400'; } }
         function buildCompactSyncString() { return LZString.compressToEncodedURIComponent(JSON.stringify({ v: 16, ts: Date.now(), menuItems, tables, salesHistory, dailyExpenses, onlinePayouts, permanentZArchive })); }
 
-        function getCloudEndpoints(room) {
-            const safeRoom = encodeURIComponent(`beyoglu_pos_${room}`);
-            return [
-                {
-                    name: 'ntfy',
-                    pushUrl: `https://ntfy.sh/beyoglu_pos_${room}`,
-                    pullUrl: `https://ntfy.sh/beyoglu_pos_${room}/raw?t=${Date.now()}`,
-                    mode: 'text'
-                },
-                {
-                    name: 'ntsh',
-                    pushUrl: `https://ntsh.io/${safeRoom}`,
-                    pullUrl: `https://ntsh.io/${safeRoom}?t=${Date.now()}`,
-                    mode: 'text'
-                },
-                {
-                    name: 'TextDB',
-                    pushUrl: `https://textdb.dev/api/data/beyoglu_pos_${room}`,
-                    pullUrl: `https://textdb.dev/api/data/beyoglu_pos_${room}?t=${Date.now()}`,
-                    mode: 'text'
-                },
-                {
-                    name: 'JsonBlob',
-                    blobKey: `pos_jsonblob_id_${safeRoom}`,
-                    baseUrl: 'https://jsonblob.com/api/jsonBlob',
-                    mode: 'jsonblob'
-                },
-                {
-                    name: 'dJSON',
-                    pushUrl: `https://djson.io/api/v1/beyoglu_pos_${room}`,
-                    pullUrl: `https://djson.io/api/v1/beyoglu_pos_${room}?t=${Date.now()}`,
-                    mode: 'json'
-                },
-                {
-                    name: 'JSONP-Bridge',
-                    jsonpUrl: `https://textdb.dev/api/data/beyoglu_pos_${room}`,
-                    mode: 'jsonp'
-                }
-            ];
+        // Tek dosyalı canlı eşitleme: ntfy.sh üzerinden aynı özel kanal.
+        // Not: ntfy.sh herkese açık bir servistir; kanal adı gizli tutulmalıdır.
+        let cloudStream = null;
+        let cloudSyncReady = false;
+        let cloudApplyingRemote = false;
+        let cloudPushTimer = null;
+        let cloudLastReceivedAt = 0;
+        let cloudLastSentPayload = '';
+        function getCloudTopic() {
+            const room = getCloudSyncRoom().replace(/[^a-z0-9_-]/g, '').slice(0, 40) || 'beyoglu';
+            return `beyoglu_pos_${room}`;
         }
-
         function formatCloudError(err) {
-            const msg = String(err?.message || err || '').trim();
-            if (!msg) return 'Bilinmeyen ağ hatası';
-            if (/load failed|failed to fetch|networkerror/i.test(msg)) {
-                return `${msg} (Ağ/CORS/DNS erişimi engellendi)`;
-            }
-            return msg;
+            return String(err?.message || err || 'Bilinmeyen ağ hatası');
         }
-
-        function fetchWithTimeout(url, options = {}, ms = 4500) {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), ms);
-            return fetch(url, { ...options, signal: controller.signal })
-                .finally(() => clearTimeout(timer));
+        function scheduleCloudPush() {
+            if (!cloudSyncReady || cloudApplyingRemote) return;
+            clearTimeout(cloudPushTimer);
+            cloudPushTimer = setTimeout(() => pushToCloud(false), 1200);
         }
-
-        function pullViaJsonp(baseUrl, ms = 4000) {
-            return new Promise((resolve, reject) => {
-                const cbName = `__posJsonpCb_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
-                const script = document.createElement('script');
-                let settled = false;
-
-                const cleanup = () => {
-                    try { delete window[cbName]; } catch (e) {}
-                    if (script && script.parentNode) script.parentNode.removeChild(script);
-                };
-
-                const timer = setTimeout(() => {
-                    if (!settled) {
-                        settled = true;
-                        cleanup();
-                        reject(new Error('JSONP zaman aşımı'));
-                    }
-                }, ms);
-
-                window[cbName] = (payload) => {
-                    if (!settled) {
-                        settled = true;
-                        clearTimeout(timer);
-                        cleanup();
-                        const text = typeof payload === 'string' ? payload : (payload?.data || JSON.stringify(payload || ''));
-                        if (!text) reject(new Error('JSONP boş yanıt'));
-                        else resolve(text);
-                    }
-                };
-
-                script.onerror = () => {
-                    if (!settled) {
-                        settled = true;
-                        clearTimeout(timer);
-                        cleanup();
-                        reject(new Error('JSONP script yüklenemedi'));
-                    }
-                };
-
-                const sep = baseUrl.includes('?') ? '&' : '?';
-                script.src = `${baseUrl}${sep}callback=${cbName}&t=${Date.now()}`;
-                document.body.appendChild(script);
-            });
-        }
-
         async function pushToCloud(manual = false) {
-            setCloudStatus('Gönderiliyor...');
             const payload = buildCompactSyncString();
-            const room = getCloudSyncRoom();
-            const endpoints = getCloudEndpoints(room);
-            const errors = [];
-
-            try { localStorage.setItem('pos_last_sync_code', payload); } catch (e) {}
-
-            for (const ep of endpoints) {
-                if (ep.mode === 'jsonp') continue;
-                try {
-                    if (ep.mode === 'text') {
-                        const res = await fetchWithTimeout(ep.pushUrl, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-                            body: payload
-                        });
-                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                        setCloudStatus(`Gönderildi (${ep.name} • ${new Date().toLocaleTimeString('tr-TR')})`);
-                        if (manual) showToast(`Buluta gönderildi (${ep.name})!`, 'success');
-                        return;
-                    }
-
-                    if (ep.mode === 'jsonblob') {
-                        let blobId = localStorage.getItem(ep.blobKey);
-                        const jsonBody = JSON.stringify({ room, data: payload, updatedAt: Date.now() });
-                        if (blobId) {
-                            const putRes = await fetchWithTimeout(`${ep.baseUrl}/${blobId}`, {
-                                method: 'PUT',
-                                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                                body: jsonBody
-                            });
-                            if (putRes.ok) {
-                                setCloudStatus(`Gönderildi (${ep.name} • ${new Date().toLocaleTimeString('tr-TR')})`);
-                                if (manual) showToast(`Buluta gönderildi (${ep.name})!`, 'success');
-                                return;
-                            }
-                        }
-                        const createRes = await fetchWithTimeout(ep.baseUrl, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                            body: jsonBody
-                        });
-                        if (!createRes.ok) throw new Error(`HTTP ${createRes.status}`);
-                        const loc = createRes.headers.get('X-Jsonblob') || createRes.headers.get('Location') || '';
-                        const extractedId = loc.split('/').pop();
-                        if (extractedId) localStorage.setItem(ep.blobKey, extractedId);
-                        setCloudStatus(`Gönderildi (${ep.name} • ${new Date().toLocaleTimeString('tr-TR')})`);
-                        if (manual) showToast(`Buluta gönderildi (${ep.name})!`, 'success');
-                        return;
-                    }
-
-                    const targetUrl = ep.pushUrl || ep.baseUrl;
-                    const altRes = await fetchWithTimeout(targetUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                        body: JSON.stringify({ room, data: payload, updatedAt: Date.now() })
-                    });
-                    if (!altRes.ok) throw new Error(`HTTP ${altRes.status}`);
-                    setCloudStatus(`Gönderildi (${ep.name} • ${new Date().toLocaleTimeString('tr-TR')})`);
-                    if (manual) showToast(`Buluta gönderildi (${ep.name})!`, 'success');
-                    return;
-                } catch (e) {
-                    errors.push(`${ep.name}: ${formatCloudError(e)}`);
-                }
+            if (payload === cloudLastSentPayload) {
+                if (manual) showToast('Veriler zaten eşit.', 'success');
+                return;
             }
-
-            const detailSummary = errors.join(' | ');
-            setCloudStatus(`Bağlantı Hatası — ${detailSummary}`, true);
-            if (manual) showToast(`Bulut sunucularına ulaşılamadı: ${detailSummary}`, 'error');
+            setCloudStatus('Buluta gönderiliyor...');
+            try {
+                const res = await fetch(`https://ntfy.sh/${getCloudTopic()}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=UTF-8', 'Title': 'BEYOGLU POS sync' },
+                    body: payload
+                });
+                if (!res.ok) throw new Error(`Sunucu HTTP ${res.status}`);
+                cloudLastSentPayload = payload;
+                try { localStorage.setItem('pos_last_sync_code', payload); } catch (e) {}
+                setCloudStatus(`Buluta gönderildi • ${new Date().toLocaleTimeString('tr-TR')}`);
+                if (manual) showToast('Buluta gönderildi.', 'success');
+            } catch (e) {
+                setCloudStatus(`Bağlantı hatası: ${formatCloudError(e)}`, true);
+                if (manual) showToast('Buluta gönderilemedi: ' + formatCloudError(e), 'error');
+            }
         }
-
-        async function pullFromCloud(manual = false) {
-            setCloudStatus('Çekiliyor...');
-            const endpoints = getCloudEndpoints(getCloudSyncRoom());
-            const errors = [];
-
-            for (const ep of endpoints) {
-                try {
-                    let rawText = '';
-
-                    if (ep.mode === 'jsonp') {
-                        rawText = (await pullViaJsonp(ep.jsonpUrl)).trim();
-                    } else if (ep.mode === 'text') {
-                        const res = await fetchWithTimeout(ep.pullUrl, { cache: 'no-store' });
-                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                        rawText = (await res.text()).trim();
-                        if (rawText.startsWith('"') && rawText.endsWith('"')) {
-                            rawText = JSON.parse(rawText);
-                        }
-                    } else if (ep.mode === 'jsonblob') {
-                        const blobId = localStorage.getItem(ep.blobKey);
-                        if (!blobId) {
-                            throw new Error('Bu cihazda kayıtlı blob ID yok');
-                        }
-                        const res = await fetchWithTimeout(`${ep.baseUrl}/${blobId}?t=${Date.now()}`, {
-                            cache: 'no-store',
-                            headers: { 'Accept': 'application/json' }
-                        });
-                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                        const blobObj = await res.json();
-                        rawText = (blobObj?.data || '').trim();
-                    } else {
-                        const targetUrl = ep.pullUrl || ep.baseUrl;
-                        const res = await fetchWithTimeout(targetUrl, {
-                            cache: 'no-store',
-                            headers: { 'Accept': 'application/json' }
-                        });
-                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                        const obj = await res.json();
-                        rawText = (typeof obj === 'string' ? obj : (obj?.data || '')).trim();
-                    }
-
-                    if (!rawText) throw new Error('Boş yanıt');
-                    const decompressed = LZString.decompressFromEncodedURIComponent(rawText);
-                    const data = JSON.parse(decompressed || rawText);
-                    mergeBackupPayload(data);
-                    persistAllData();
-                    renderTables();
-                    renderReports();
-                    setCloudStatus(`Eşitlendi (${ep.name} • ${new Date().toLocaleTimeString('tr-TR')})`);
-                    if (manual) showToast(`Buluttan birleştirildi (${ep.name})!`, 'success');
-                    return;
-                } catch (e) {
-                    errors.push(`${ep.name}: ${formatCloudError(e)}`);
-                }
+        function applyCloudMessage(raw) {
+            try {
+                const packed = typeof raw === 'string' ? raw.trim() : '';
+                if (!packed) return false;
+                const decoded = LZString.decompressFromEncodedURIComponent(packed);
+                const data = JSON.parse(decoded || packed);
+                if (!data || typeof data !== 'object' || !Array.isArray(data.tables)) return false;
+                // Aynı cihazın kendi mesajını tekrar uygulama.
+                if (packed === cloudLastSentPayload) return false;
+                cloudApplyingRemote = true;
+                mergeBackupPayload(data);
+                persistAllData();
+                renderTables();
+                renderReports();
+                cloudLastReceivedAt = Date.now();
+                setCloudStatus(`Diğer cihazdan alındı • ${new Date().toLocaleTimeString('tr-TR')}`);
+                return true;
+            } catch (e) {
+                console.warn('POS bulut mesajı okunamadı:', e);
+                return false;
+            } finally {
+                cloudApplyingRemote = false;
             }
-
-            const detailSummary = errors.join(' | ');
-            setCloudStatus(`Bağlantı Hatası — ${detailSummary}`, true);
-            if (manual) showToast(`Bulut sunucularına ulaşılamadı: ${detailSummary}`, 'error');
+        }
+        function startCloudSync() {
+            if (cloudStream) { try { cloudStream.close(); } catch (e) {} }
+            if (!('EventSource' in window)) {
+                setCloudStatus('Bu tarayıcı canlı bağlantıyı desteklemiyor.', true);
+                return;
+            }
+            const topic = getCloudTopic();
+            setCloudStatus('Bulut bağlantısı kuruluyor...');
+            cloudStream = new EventSource(`https://ntfy.sh/${topic}/sse`);
+            cloudStream.onopen = () => {
+                cloudSyncReady = true;
+                setCloudStatus('Canlı eşitleme açık');
+                // İlk açılışta sunucudaki son mesajın gelmesi için kısa süre tanı.
+                setTimeout(() => {
+                    if (!cloudLastReceivedAt && !cloudLastSentPayload) pushToCloud(false);
+                }, 3500);
+            };
+            cloudStream.onmessage = (event) => {
+                try {
+                    const message = JSON.parse(event.data);
+                    if (message.event === 'message' && message.message) applyCloudMessage(message.message);
+                } catch (e) {}
+            };
+            cloudStream.onerror = () => {
+                setCloudStatus('Bulut bağlantısı yeniden deneniyor...', true);
+            };
+        }
+        async function pullFromCloud(manual = false) {
+            setCloudStatus('Bulut mesajları dinleniyor...');
+            // ntfy son mesajı canlı abonelik açıldığında tekrar iletir.
+            startCloudSync();
+            if (manual) showToast('Bulut bağlantısı yenilendi; yeni kayıtlar otomatik alınacak.', 'success');
         }
 
         function copyTransferCode() {
@@ -1890,6 +1756,7 @@
             document.addEventListener('visibilitychange', () => { if (!document.hidden) checkForAppUpdates(); });
             // Mevcut güncel verileri IndexedDB kasasına yazarak eski kopyaların üzerine yazar
             setTimeout(saveSnapshotToVault, 500);
+            setTimeout(startCloudSync, 900);
         });
     </script>
 </body>
