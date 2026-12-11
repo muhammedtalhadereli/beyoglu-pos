@@ -1589,6 +1589,18 @@
             const safeRoom = encodeURIComponent(`beyoglu_pos_${room}`);
             return [
                 {
+                    name: 'ntfy',
+                    pushUrl: `https://ntfy.sh/beyoglu_pos_${room}`,
+                    pullUrl: `https://ntfy.sh/beyoglu_pos_${room}/raw?t=${Date.now()}`,
+                    mode: 'text'
+                },
+                {
+                    name: 'ntsh',
+                    pushUrl: `https://ntsh.io/${safeRoom}`,
+                    pullUrl: `https://ntsh.io/${safeRoom}?t=${Date.now()}`,
+                    mode: 'text'
+                },
+                {
                     name: 'TextDB',
                     pushUrl: `https://textdb.dev/api/data/beyoglu_pos_${room}`,
                     pullUrl: `https://textdb.dev/api/data/beyoglu_pos_${room}?t=${Date.now()}`,
@@ -1599,16 +1611,6 @@
                     blobKey: `pos_jsonblob_id_${safeRoom}`,
                     baseUrl: 'https://jsonblob.com/api/jsonBlob',
                     mode: 'jsonblob'
-                },
-                {
-                    name: 'JsonBase',
-                    baseUrl: `https://jsonbase.com/beyoglu_pos_${room}`,
-                    mode: 'jsonbase'
-                },
-                {
-                    name: 'KVStore',
-                    baseUrl: `https://kvdb.io/api/v1/beyoglu_${room}`,
-                    mode: 'kvstore'
                 }
             ];
         }
@@ -1619,6 +1621,13 @@
                 return 'Tarayıcı/Ağ erişimi engellendi (Load failed)';
             }
             return msg || 'Bağlantı kurulamadı';
+        }
+
+        function fetchWithTimeout(url, options = {}, ms = 4500) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), ms);
+            return fetch(url, { ...options, signal: controller.signal })
+                .finally(() => clearTimeout(timer));
         }
 
         async function pushToCloud(manual = false) {
@@ -1632,17 +1641,24 @@
 
             for (const ep of endpoints) {
                 try {
-                    const controller = new AbortController();
-                    const timer = setTimeout(() => controller.abort(), 5000);
-
-                    if (ep.mode === 'text') {
-                        const res = await fetch(ep.pushUrl, {
+                    if (ep.mode === 'immanuel') {
+                        const res = await fetchWithTimeout(ep.pushUrl, {
                             method: 'POST',
                             headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-                            body: payload,
-                            signal: controller.signal
+                            body: payload
                         });
-                        clearTimeout(timer);
+                        if (!res.ok) throw new Error(`${ep.name} HTTP ${res.status}`);
+                        setCloudStatus(`Gönderildi (${ep.name} • ${new Date().toLocaleTimeString('tr-TR')})`);
+                        if (manual) showToast(`Buluta gönderildi (${ep.name})!`, 'success');
+                        return;
+                    }
+
+                    if (ep.mode === 'text') {
+                        const res = await fetchWithTimeout(ep.pushUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+                            body: payload
+                        });
                         if (!res.ok) throw new Error(`${ep.name} HTTP ${res.status}`);
                         setCloudStatus(`Gönderildi (${ep.name} • ${new Date().toLocaleTimeString('tr-TR')})`);
                         if (manual) showToast(`Buluta gönderildi (${ep.name})!`, 'success');
@@ -1653,26 +1669,22 @@
                         let blobId = localStorage.getItem(ep.blobKey);
                         const jsonBody = JSON.stringify({ room, data: payload, updatedAt: Date.now() });
                         if (blobId) {
-                            const putRes = await fetch(`${ep.baseUrl}/${blobId}`, {
+                            const putRes = await fetchWithTimeout(`${ep.baseUrl}/${blobId}`, {
                                 method: 'PUT',
                                 headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                                body: jsonBody,
-                                signal: controller.signal
+                                body: jsonBody
                             });
-                            clearTimeout(timer);
                             if (putRes.ok) {
                                 setCloudStatus(`Gönderildi (${ep.name} • ${new Date().toLocaleTimeString('tr-TR')})`);
                                 if (manual) showToast(`Buluta gönderildi (${ep.name})!`, 'success');
                                 return;
                             }
                         }
-                        const createRes = await fetch(ep.baseUrl, {
+                        const createRes = await fetchWithTimeout(ep.baseUrl, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                            body: jsonBody,
-                            signal: controller.signal
+                            body: jsonBody
                         });
-                        clearTimeout(timer);
                         if (!createRes.ok) throw new Error(`${ep.name} HTTP ${createRes.status}`);
                         const loc = createRes.headers.get('X-Jsonblob') || createRes.headers.get('Location') || '';
                         const extractedId = loc.split('/').pop();
@@ -1682,13 +1694,11 @@
                         return;
                     }
 
-                    const altRes = await fetch(ep.baseUrl, {
+                    const altRes = await fetchWithTimeout(ep.baseUrl, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                        body: JSON.stringify({ room, data: payload, updatedAt: Date.now() }),
-                        signal: controller.signal
+                        body: JSON.stringify({ room, data: payload, updatedAt: Date.now() })
                     });
-                    clearTimeout(timer);
                     if (!altRes.ok) throw new Error(`${ep.name} HTTP ${altRes.status}`);
                     setCloudStatus(`Gönderildi (${ep.name} • ${new Date().toLocaleTimeString('tr-TR')})`);
                     if (manual) showToast(`Buluta gönderildi (${ep.name})!`, 'success');
@@ -1710,13 +1720,10 @@
 
             for (const ep of endpoints) {
                 try {
-                    const controller = new AbortController();
-                    const timer = setTimeout(() => controller.abort(), 5000);
                     let rawText = '';
 
-                    if (ep.mode === 'text') {
-                        const res = await fetch(ep.pullUrl, { cache: 'no-store', signal: controller.signal });
-                        clearTimeout(timer);
+                    if (ep.mode === 'immanuel' || ep.mode === 'text') {
+                        const res = await fetchWithTimeout(ep.pullUrl, { cache: 'no-store' });
                         if (!res.ok) throw new Error(`${ep.name} HTTP ${res.status}`);
                         rawText = (await res.text()).trim();
                         if (rawText.startsWith('"') && rawText.endsWith('"')) {
@@ -1725,25 +1732,20 @@
                     } else if (ep.mode === 'jsonblob') {
                         const blobId = localStorage.getItem(ep.blobKey);
                         if (!blobId) {
-                            clearTimeout(timer);
                             throw new Error(`${ep.name} oda kaydı yok`);
                         }
-                        const res = await fetch(`${ep.baseUrl}/${blobId}?t=${Date.now()}`, {
+                        const res = await fetchWithTimeout(`${ep.baseUrl}/${blobId}?t=${Date.now()}`, {
                             cache: 'no-store',
-                            headers: { 'Accept': 'application/json' },
-                            signal: controller.signal
+                            headers: { 'Accept': 'application/json' }
                         });
-                        clearTimeout(timer);
                         if (!res.ok) throw new Error(`${ep.name} HTTP ${res.status}`);
                         const blobObj = await res.json();
                         rawText = (blobObj?.data || '').trim();
                     } else {
-                        const res = await fetch(`${ep.baseUrl}?t=${Date.now()}`, {
+                        const res = await fetchWithTimeout(`${ep.baseUrl}?t=${Date.now()}`, {
                             cache: 'no-store',
-                            headers: { 'Accept': 'application/json' },
-                            signal: controller.signal
+                            headers: { 'Accept': 'application/json' }
                         });
-                        clearTimeout(timer);
                         if (!res.ok) throw new Error(`${ep.name} HTTP ${res.status}`);
                         const obj = await res.json();
                         rawText = (typeof obj === 'string' ? obj : (obj?.data || '')).trim();
