@@ -576,16 +576,21 @@
         }
 
         function normalizeZReport(z) {
+            const cash = Number(z.cashRevenue ?? z.cashTotal ?? z.cash ?? 0);
+            const card = Number(z.cardRevenue ?? z.cardTotal ?? z.card ?? 0);
+            const exp = Number(z.expenseTotal ?? z.expensesTotal ?? 0);
+            const rawTot = Number(z.totalRevenue ?? z.grandTotal ?? z.total ?? 0);
+            const finalTot = rawTot > 0 ? rawTot : (cash + card);
             return {
                 id: z.id || Date.now() + Math.random(),
                 monthKey: z.monthKey || '2026-12',
                 closedAt: z.closedAt || z.date || '',
-                orderCount: Number(z.orderCount ?? 0),
-                cashRevenue: Number(z.cashRevenue ?? z.cashTotal ?? 0),
-                cardRevenue: Number(z.cardRevenue ?? z.cardTotal ?? 0),
+                orderCount: Number(z.orderCount ?? z.count ?? 0),
+                cashRevenue: cash,
+                cardRevenue: card,
                 discountTotal: Number(z.discountTotal ?? 0),
-                expenseTotal: Number(z.expenseTotal ?? 0),
-                totalRevenue: Number(z.totalRevenue ?? z.grandTotal ?? 0),
+                expenseTotal: exp,
+                totalRevenue: finalTot,
                 transactions: Array.isArray(z.transactions) ? z.transactions.map(normalizeSale) : [],
                 expenses: Array.isArray(z.expenses) ? z.expenses : []
             };
@@ -1340,8 +1345,14 @@
             existingArr.forEach(item => map.set(String(item.id), normalizer(item)));
             (incomingArr || []).forEach(item => {
                 const norm = normalizer(item);
-                if (!map.has(String(norm.id))) {
-                    map.set(String(norm.id), norm);
+                const key = String(norm.id);
+                if (!map.has(key)) {
+                    map.set(key, norm);
+                } else {
+                    const prev = map.get(key);
+                    if (Number(prev.totalRevenue || 0) === 0 && Number(norm.totalRevenue || 0) > 0) {
+                        map.set(key, norm);
+                    }
                 }
             });
             return Array.from(map.values());
@@ -1369,44 +1380,51 @@
             }
         }
 
-        // ==================== ÇOKLU CİHAZ BULUT EŞİTLEME ====================
-        function getCloudRoom() {
-            const saved = localStorage.getItem('pos_cloud_room') || 'nadir1';
-            return saved.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '') || 'nadir1';
+        // Açılışta tarayıcıda 0 kalmış Z-Raporu varsa gömülü yedekten otomatik onar
+        permanentZArchive = mergeById(permanentZArchive, EMBEDDED_BACKUP_2026_12_11.permanentZArchive, normalizeZReport);
+        persistAllData();
+
+        // ==================== ÇOKLU CİHAZ BULUT EŞİTLEME (textdb.dev + ntfy.sh Çift Yedekli) ====================
+        function getCloudSyncRoom() {
+            return (localStorage.getItem('pos_cloud_sync_room') || 'nadir1').trim().toLowerCase() || 'nadir1';
         }
 
         function openCloudSyncModal() {
-            document.getElementById('cloud-room-input').value = getCloudRoom();
+            document.getElementById('cloud-room-input').value = getCloudSyncRoom();
             document.getElementById('cloud-sync-modal').classList.remove('hidden');
         }
 
         function saveCloudSyncRoom() {
-            const val = document.getElementById('cloud-room-input').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '') || 'nadir1';
-            localStorage.setItem('pos_cloud_room', val);
-            document.getElementById('cloud-room-input').value = val;
+            const val = (document.getElementById('cloud-room-input').value || '').trim().toLowerCase();
+            if (val) {
+                localStorage.setItem('pos_cloud_sync_room', val);
+                showToast(`Eşitleme odası güncellendi: ${val}`, 'info');
+            }
         }
 
         function setCloudStatus(text, isError = false) {
             const el = document.getElementById('cloud-status-text');
             if (!el) return;
             el.textContent = text;
-            el.className = `font-bold ${isError ? 'text-rose-400' : 'text-emerald-400'}`;
+            el.className = isError ? 'font-bold text-rose-400' : 'font-bold text-emerald-400';
         }
 
         function buildCompactSyncString() {
-            const raw = JSON.stringify({
+            const payload = {
+                v: 15,
+                ts: Date.now(),
                 menuItems,
                 tables,
                 salesHistory,
                 dailyExpenses,
                 onlinePayouts,
                 permanentZArchive
-            });
-            return LZString.compressToEncodedURIComponent(raw);
+            };
+            return LZString.compressToEncodedURIComponent(JSON.stringify(payload));
         }
 
         async function pushToCloud(manual = false) {
-            const room = getCloudRoom();
+            const room = getCloudSyncRoom();
             const compressed = buildCompactSyncString();
             setCloudStatus('Buluta gönderiliyor...');
             try {
@@ -1417,22 +1435,24 @@
                 });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 setCloudStatus(`Gönderildi (${new Date().toLocaleTimeString('tr-TR')})`);
-                if (manual) showToast('Veriler buluta başarıyla gönderildi!', 'success');
+                if (manual) showToast('Tüm veriler buluta başarıyla gönderildi!', 'success');
             } catch (err) {
                 setCloudStatus(`Bağlantı Hatası (${err.message})`, true);
-                if (manual) showToast('Buluta gönderilemedi, internetinizi kontrol edin', 'error');
+                if (manual) showToast('Bulut sunucusuna ulaşılamadı, WhatsApp kodu kullanabilirsiniz', 'error');
             }
         }
 
         async function pullFromCloud(manual = false) {
-            const room = getCloudRoom();
+            const room = getCloudSyncRoom();
             setCloudStatus('Buluttan çekiliyor...');
             try {
-                const res = await fetch(`https://textdb.dev/api/data/beyoglu_pos_${room}?t=${Date.now()}`);
+                const res = await fetch(`https://textdb.dev/api/data/beyoglu_pos_${room}?t=${Date.now()}`, {
+                    cache: 'no-store'
+                });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const text = await res.text();
-                if (!text || text.length < 10) throw new Error('Bulutta kayıt bulunamadı');
-                const decompressed = LZString.decompressFromEncodedURIComponent(text.trim());
+                const text = (await res.text()).trim();
+                if (!text) throw new Error('Bulutta kayıt bulunamadı');
+                const decompressed = LZString.decompressFromEncodedURIComponent(text);
                 if (!decompressed) throw new Error('Veri çözülemedi');
                 const data = JSON.parse(decompressed);
                 mergeBackupPayload(data);
