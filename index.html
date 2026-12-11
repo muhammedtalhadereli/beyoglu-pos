@@ -866,45 +866,161 @@
 
         function renderSpecialDayBanner() {
             const tr = getTurkeyDateTime();
+            const year = tr.getFullYear();
             const day = tr.getDate();
             const month = tr.getMonth() + 1;
             const dow = tr.getDay();
+            const dateKey = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
             const banner = document.getElementById('special-day-banner');
             const badge = document.getElementById('special-day-badge');
             const title = document.getElementById('special-day-title');
             const sub = document.getElementById('special-day-sub');
+            const icon = document.getElementById('special-day-icon');
             if (!banner) return;
 
+            // Dini Günler ve Kandiller Takvimi (2026 - 2027 Diyanet Takvimi)
+            const ISLAMIC_SPECIAL_DATES = {
+                "2026-01-15": { badge: "✨ MÜBAREK KANDİL", title: "Miraç Kandiliniz Mübarek Olsun", sub: "Bu mübarek gecenin ülkemize, ailemize ve tüm İslam âlemine hayırlar getirmesini dileriz." },
+                "2026-02-02": { badge: "✨ MÜBAREK KANDİL", title: "Berat Kandiliniz Mübarek Olsun", sub: "Rahmet ve mağfiret gecesi Berat Kandiliniz mübarek olsun. Hayırlı ve bereketli işler dileriz." },
+                "2026-03-16": { badge: "🌙 BİN AYDAN HAYIRLI GECE", title: "Kadir Geceniz Mübarek Olsun", sub: "Kur'an-ı Kerim'in indirildiği bu mübarek gecede dualarınız kabul olsun." },
+                "2026-03-20": { badge: "🍬 BAYRAMINIZ MÜBAREK OLSUN", title: "Ramazan Bayramınız Mübarek Olsun (1. Gün)", sub: "Beyoğlu Sandviç ailesi olarak sağlık, huzur ve bereket dolu bir bayram dileriz." },
+                "2026-03-21": { badge: "🍬 BAYRAMINIZ MÜBAREK OLSUN", title: "Ramazan Bayramınız Mübarek Olsun (2. Gün)", sub: "Sevdiklerinizle birlikte nice mutlu ve bereketli bayramlara." },
+                "2026-03-22": { badge: "🍬 BAYRAMINIZ MÜBAREK OLSUN", title: "Ramazan Bayramınız Mübarek Olsun (3. Gün)", sub: "Bayramın bereketi ve huzuru üzerinize olsun." },
+                "2026-05-27": { badge: "🐑 BAYRAMINIZ MÜBAREK OLSUN", title: "Kurban Bayramınız Mübarek Olsun (1. Gün)", sub: "Kurban Bayramınız mübarek olsun; sofranızdan bereket, gönlünüzden huzur eksik olmasın." },
+                "2026-05-28": { badge: "🐑 BAYRAMINIZ MÜBAREK OLSUN", title: "Kurban Bayramınız Mübarek Olsun (2. Gün)", sub: "Sağlık, afiyet ve kardeşlik dolu hayırlı bayramlar dileriz." },
+                "2026-05-29": { badge: "🐑 BAYRAMINIZ MÜBAREK OLSUN", title: "Kurban Bayramınız Mübarek Olsun (3. Gün)", sub: "Bayramınız mübarek, kazancınız bereketli olsun." },
+                "2026-05-30": { badge: "🐑 BAYRAMINIZ MÜBAREK OLSUN", title: "Kurban Bayramınız Mübarek Olsun (4. Gün)", sub: "Nice sağlıklı ve huzurlu bayramlara kavuşmak dileğiyle." },
+                "2026-06-16": { badge: "🌙 HİCRİ YILBAŞI", title: "Hicri Yılbaşınız Mübarek Olsun", sub: "Yeni Hicri yılın hayır, sağlık ve bereket getirmesini dileriz." },
+                "2026-06-25": { badge: "✨ AŞURE GÜNÜ", title: "Muharrem Ayı ve Aşure Gününüz Mübarek Olsun", sub: "Paylaşmanın ve bereketin simgesi Aşure Gününüz kutlu olsun." },
+                "2026-08-24": { badge: "🌹 MÜBAREK KANDİL", title: "Mevlid Kandiliniz Mübarek Olsun", sub: "Âlemlere rahmet olarak gönderilen Peygamber Efendimizin (s.a.v.) veladet gecesi mübarek olsun." },
+                "2026-12-10": { badge: "✨ MÜBAREK KANDİL GECESİ", title: "Regaip Kandiliniz Mübarek Olsun", sub: "Üç ayların müjdecisi Regaip Kandiliniz mübarek olsun. Hayırlı ve bereketli günler dileriz." },
+                "2027-01-04": { badge: "✨ MÜBAREK KANDİL", title: "Miraç Kandiliniz Mübarek Olsun", sub: "Miraç Kandiliniz mübarek olsun; dualarınız kabul, işleriniz bereketli olsun." },
+                "2027-01-22": { badge: "✨ MÜBAREK KANDİL", title: "Berat Kandiliniz Mübarek Olsun", sub: "Berat Kandiliniz mübarek olsun. Hayırlı ve bereketli kazançlar dileriz." },
+                "2027-03-05": { badge: "🌙 BİN AYDAN HAYIRLI GECE", title: "Kadir Geceniz Mübarek Olsun", sub: "Bin aydan hayırlı Kadir Geceniz mübarek olsun." },
+                "2027-03-09": { badge: "🍬 BAYRAMINIZ MÜBAREK OLSUN", title: "Ramazan Bayramınız Mübarek Olsun", sub: "Beyoğlu Sandviç ailesi olarak hayırlı ve bereketli bayramlar dileriz." }
+            };
+
+            // Ramazan Ayı Her Güne Özel Farklı Ayetler (30 Gün)
+            const RAMADAN_VERSES = [
+                { ref: "Bakara Suresi, 183. Ayet", text: "Ey iman edenler! Allah'a karşı gelmekten sakınmanız için oruç, sizden öncekilere farz kılındığı gibi size de farz kılındı." },
+                { ref: "Bakara Suresi, 185. Ayet", text: "Ramazan ayı, insanlara yol gösterici, doğrunun ve doğruyu eğriden ayırmanın açık delilleri olarak Kur'an'ın indirildiği aydır." },
+                { ref: "Bakara Suresi, 186. Ayet", text: "Kullarım sana beni sorduğunda (söyle onlara): Ben çok yakınım. Bana dua ettiği vakit dua edenin dileğine karşılık veririm." },
+                { ref: "İnşirah Suresi, 5-6. Ayet", text: "Şüphesiz güçlükle beraber bir kolaylık vardır. Gerçekten, güçlükle beraber bir kolaylık vardır." },
+                { ref: "Bakara Suresi, 152. Ayet", text: "Öyle ise siz beni (ibadetle) anın ki ben de sizi anayım. Bana şükredin; sakın bana nankörlük etmeyin!" },
+                { ref: "İbrahim Suresi, 7. Ayet", text: "Andolsun, eğer şükrederseniz elbette size nimetimi artırırım." },
+                { ref: "Bakara Suresi, 261. Ayet", text: "Mallarını Allah yolunda harcayanların durumu, yedi başak bitiren ve her başakta yüz tane bulunan bir tohum gibidir. Allah dilediğine kat kat verir." },
+                { ref: "Zümer Suresi, 53. Ayet", text: "De ki: Ey kendi nefisleri aleyhine haddi aşan kullarım! Allah'ın rahmetinden ümit kesmeyin." },
+                { ref: "Ra'd Suresi, 28. Ayet", text: "Bilesiniz ki, kalpler ancak Allah'ı anmakla huzur bulur." },
+                { ref: "Talak Suresi, 3. Ayet", text: "Kim Allah'a tevekkül ederse, O kendisine yeter. Şüphesiz Allah, emrini yerine getirendir." },
+                { ref: "Âl-i İmrân Suresi, 139. Ayet", text: "Gevşeklik göstermeyin, üzüntüye kapılmayın. Eğer inanmışsanız, üstün gelecek olan sizsiniz." },
+                { ref: "Hud Suresi, 88. Ayet", text: "Benim başarım ancak Allah'ın yardımı iledir. Yalnız O'na dayandım ve yalnız O'na yöneliyorum." },
+                { ref: "Nahl Suresi, 90. Ayet", text: "Şüphesiz Allah, adaleti, iyilik yapmayı, yakınlara yardım etmeyi emreder." },
+                { ref: "Furkan Suresi, 74. Ayet", text: "Rabbimiz! Bize gözümüzü aydınlatacak eşler ve zürriyetler bağışla ve bizi takva sahiplerine önder kıl!" },
+                { ref: "Bakara Suresi, 201. Ayet", text: "Rabbimiz! Bize dünyada da iyilik ver, ahirette de iyilik ver ve bizi ateş azabından koru." },
+                { ref: "Enfal Suresi, 46. Ayet", text: "Sabredin; çünkü Allah sabredenlerle beraberdir." },
+                { ref: "Ankebut Suresi, 69. Ayet", text: "Bizim uğrumuzda cihad edenlere gelince, biz onları mutlaka yollarımıza eriştireceğiz. Şüphesiz Allah iyilik yapanlarla beraberdir." },
+                { ref: "Duha Suresi, 5. Ayet", text: "Rabbin sana verecek ve sen de hoşnut olacaksın." },
+                { ref: "Bakara Suresi, 286. Ayet", text: "Allah bir kimseyi ancak gücünün yettiği şeyle yükümlü kılar." },
+                { ref: "Mülk Suresi, 15. Ayet", text: "Yeryüzünü sizin emrinize veren O'dur. Öyleyse onun omuzlarında yürüyün ve Allah'ın rızkından yiyin." },
+                { ref: "İsra Suresi, 80. Ayet", text: "Rabbim! Gireceğim yere doğrulukla girmemi sağla, çıkacağım yerden de doğrulukla çıkmamı sağla." },
+                { ref: "Şura Suresi, 19. Ayet", text: "Allah kullarına çok lütufkârdır, dilediğini rızıklandırır." },
+                { ref: "Nisa Suresi, 29. Ayet", text: "Ey iman edenler! Mallarınızı aranızda batıl yollarla yemeyin; ancak karşılıklı rıza ile yapılan ticaretle yiyin." },
+                { ref: "Mutaffifin Suresi, 1-3. Ayet", text: "Ölçüde ve tartıda hile yapanların vay haline! Onlar insanlardan alırken ölçüp tarttıklarında tam, onlara vermek için ölçüp tarttıklarında ise noksan yaparlar." },
+                { ref: "Fatır Suresi, 29. Ayet", text: "Allah'ın kitabını okuyanlar, namazı kılanlar ve kendilerine verdiğimiz rızıktan gizli ve açık olarak hayra sarf edenler, asla zarar etmeyecek bir kazanç umabilirler." },
+                { ref: "Hucurat Suresi, 10. Ayet", text: "Müminler ancak kardeştirler. Öyleyse kardeşlerinizin arasını düzeltin ve Allah'tan korkun ki rahmete eresiniz." },
+                { ref: "Kadir Suresi, 1-3. Ayet", text: "Şüphesiz, biz onu (Kur'an'ı) Kadir gecesinde indirdik. Kadir gecesinin ne olduğunu sen ne bileceksin! Kadir gecesi bin aydan daha hayırlıdır." },
+                { ref: "Taha Suresi, 114. Ayet", text: "De ki: Rabbim! İlmimi artır." },
+                { ref: "A'la Suresi, 14-15. Ayet", text: "Arınan ve Rabbinin adını anıp namaz kılan kimse mutlaka kurtuluşa ermiştir." },
+                { ref: "Asr Suresi, 1-3. Ayet", text: "Asra yemin olsun ki insan gerçekten ziyan içindedir. Ancak iman edip salih ameller işleyenler, birbirlerine hakkı ve sabrı tavsiye edenler müstesna." }
+            ];
+
+            // Her Cuma Gününe Özel Farklı Ayetler
+            const FRIDAY_VERSES = [
+                { ref: "Cuma Suresi, 9. Ayet", text: "Ey iman edenler! Cuma günü namaz için çağrı yapıldığı zaman, hemen Allah'ın zikrine koşun ve alışverişi bırakın. Eğer bilirseniz bu sizin için daha hayırlıdır." },
+                { ref: "Cuma Suresi, 10. Ayet", text: "Namaz kılınınca artık yeryüzüne dağılın ve Allah'ın lütfundan nasibinizi arayın. Allah'ı çok zikredin ki kurtuluşa eresiniz." },
+                { ref: "Ahzab Suresi, 56. Ayet", text: "Şüphesiz Allah ve melekleri Peygamber'e salât ediyorlar. Ey iman edenler! Siz de ona salât edin, selam edin." },
+                { ref: "Nahl Suresi, 97. Ayet", text: "Erkek veya kadın, kim mümin olarak iyi iş işlerse, elbette ona hoş bir hayat yaşatacağız ve onların mükâfatlarını yapmakta olduklarının en güzeli ile vereceğiz." },
+                { ref: "Bakara Suresi, 195. Ayet", text: "İyilik edin; şüphesiz Allah iyilik edenleri sever." },
+                { ref: "Hud Suresi, 112. Ayet", text: "Emrolunduğun gibi dosdoğru ol!" },
+                { ref: "Zariyat Suresi, 58. Ayet", text: "Şüphesiz rızık veren, güç ve kuvvet sahibi olan ancak Allah'tır." },
+                { ref: "Kehf Suresi, 46. Ayet", text: "Servet ve oğullar, dünya hayatının süsüdür; ölümsüz olan iyi işler ise Rabbinin nezdinde hem sevapça daha hayırlı, hem de ümit bağlamaya daha layıktır." },
+                { ref: "İsra Suresi, 35. Ayet", text: "Ölçtüğünüz zaman tastamam ölçün ve doğru terazi ile tartın. Bu, hem daha iyidir hem de neticesi bakımından daha güzeldir." },
+                { ref: "Şura Suresi, 30. Ayet", text: "Başınıza gelen herhangi bir musibet, kendi ellerinizle işledikleriniz yüzündendir. (Bununla beraber) Allah çoğunu affeder." },
+                { ref: "Yunus Suresi, 62. Ayet", text: "Bilesiniz ki, Allah'ın dostlarına hiçbir korku yoktur. Onlar üzülmeyeceklerdir de." },
+                { ref: "Fussilet Suresi, 34. Ayet", text: "İyilikle kötülük bir olmaz. Sen (kötülüğü) en güzel bir şekilde önle." }
+            ];
+
+            // Ramazan Başlangıç Tarihleri (2026: 19 Şubat, 2027: 8 Şubat)
+            function getRamadanDayNumber(d) {
+                const start2026 = new Date(2026, 1, 19); // 19 Şubat 2026
+                const start2027 = new Date(2027, 1, 8);  // 8 Şubat 2027
+                const curr = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+                const diff26 = Math.floor((curr - start2026) / 86400000);
+                if (diff26 >= 0 && diff26 < 30) return diff26 + 1;
+                const diff27 = Math.floor((curr - start2027) / 86400000);
+                if (diff27 >= 0 && diff27 < 30) return diff27 + 1;
+                return null;
+            }
+
             let info = null;
-            // Aile Doğum Günleri (Pazar kapalı olduğundan Pazar ise Cumartesi kutlar)
+            const ramadanDay = getRamadanDayNumber(tr);
+            const weekIndex = Math.floor((tr.getTime() / 86400000) / 7);
+
+            // 1. Aile Doğum Günleri (Pazar kapalı olduğundan Pazar ise Cumartesi kutlar)
             if ((month === 1 && day === 6 && dow !== 0) || (month === 1 && day === 5 && dow === 6)) {
-                info = { badge: '🎂 DOĞUM GÜNÜ KUTLAMASI', title: 'İyi ki Doğdun Nadir Dereli!', sub: 'Sağlıklı, huzurlu ve bereketli nice güzel yaşlara!' };
+                info = { badge: '🎂 DOĞUM GÜNÜ KUTLAMASI', title: 'İyi ki Doğdun Nadir Dereli!', sub: 'Sağlıklı, huzurlu ve bereketli nice güzel yaşlara!', icon: 'fa-cake-candles' };
             } else if ((month === 7 && day === 4 && dow !== 0) || (month === 7 && day === 3 && dow === 6)) {
-                info = { badge: '💐 DOĞUM GÜNÜ KUTLAMASI', title: 'İyi ki Doğdun Hediye Dereli!', sub: 'Sevdiklerinle mutlu, sağlıklı ve huzurlu nice yıllara!' };
-            } else if (month === 1 && day === 1) {
-                info = { badge: '✨ YENİ YIL', title: 'Yeni Yılınız Kutlu Olsun', sub: 'Beyoğlu Sandviç ailesi olarak bereketli ve sağlıklı bir yıl dileriz.' };
+                info = { badge: '💐 DOĞUM GÜNÜ KUTLAMASI', title: 'İyi ki Doğdun Hediye Dereli!', sub: 'Sevdiklerinle mutlu, sağlıklı ve huzurlu nice yıllara!', icon: 'fa-cake-candles' };
+            }
+            // 2. Kandiller ve Dini Bayramlar
+            else if (ISLAMIC_SPECIAL_DATES[dateKey]) {
+                info = { ...ISLAMIC_SPECIAL_DATES[dateKey], icon: 'fa-moon' };
+            }
+            // 3. Resmi & Milli Bayramlar
+            else if (month === 1 && day === 1) {
+                info = { badge: '✨ YENİ YIL', title: 'Yeni Yılınız Kutlu Olsun', sub: 'Beyoğlu Sandviç ailesi olarak bereketli ve sağlıklı bir yıl dileriz.', icon: 'fa-sparkles' };
             } else if (month === 4 && day === 23) {
-                info = { badge: '🇹🇷 MİLLİ BAYRAM', title: '23 Nisan Ulusal Egemenlik ve Çocuk Bayramı Kutlu Olsun', sub: 'Gazi Mustafa Kemal Atatürk ve tüm çocuklarımızın bayramı kutlu olsun.' };
+                info = { badge: '🇹🇷 MİLLİ BAYRAM', title: '23 Nisan Ulusal Egemenlik ve Çocuk Bayramı Kutlu Olsun', sub: 'Gazi Mustafa Kemal Atatürk ve tüm çocuklarımızın bayramı kutlu olsun.', icon: 'fa-flag' };
             } else if (month === 5 && day === 1) {
-                info = { badge: '🛠️ EMEK GÜNÜ', title: '1 Mayıs Emek ve Dayanışma Günü Kutlu Olsun', sub: 'Alın teriyle çalışan tüm emekçilerimizin günü kutlu olsun.' };
+                info = { badge: '🛠️ EMEK GÜNÜ', title: '1 Mayıs Emek ve Dayanışma Günü Kutlu Olsun', sub: 'Alın teriyle çalışan tüm emekçilerimizin günü kutlu olsun.', icon: 'fa-handshake' };
             } else if (month === 5 && day === 19) {
-                info = { badge: '🇹🇷 MİLLİ BAYRAM', title: '19 Mayıs Atatürk’ü Anma, Gençlik ve Spor Bayramı Kutlu Olsun', sub: 'Gençliğimizle geleceğe umutla yürüyoruz.' };
+                info = { badge: '🇹🇷 MİLLİ BAYRAM', title: '19 Mayıs Atatürk’ü Anma, Gençlik ve Spor Bayramı Kutlu Olsun', sub: 'Gençliğimizle geleceğe umutla yürüyoruz.', icon: 'fa-flag' };
             } else if (month === 7 && day === 15) {
-                info = { badge: '🇹🇷 MİLLİ BİRLİK', title: '15 Temmuz Demokrasi ve Millî Birlik Günü', sub: 'Aziz şehitlerimizi rahmet ve minnetle anıyoruz.' };
+                info = { badge: '🇹🇷 MİLLİ BİRLİK', title: '15 Temmuz Demokrasi ve Millî Birlik Günü', sub: 'Aziz şehitlerimizi rahmet ve minnetle anıyoruz.', icon: 'fa-flag' };
             } else if (month === 8 && day === 30) {
-                info = { badge: '🇹🇷 ZAFER BAYRAMI', title: '30 Ağustos Zafer Bayramımız Kutlu Olsun', sub: 'Büyük Zafer’in yıl dönümünde minnet ve gururla!' };
+                info = { badge: '🇹🇷 ZAFER BAYRAMI', title: '30 Ağustos Zafer Bayramımız Kutlu Olsun', sub: 'Büyük Zafer’in yıl dönümünde minnet ve gururla!', icon: 'fa-flag' };
             } else if (month === 10 && day === 29) {
-                info = { badge: '🇹🇷 CUMHURİYET BAYRAMI', title: '29 Ekim Cumhuriyet Bayramımız Kutlu Olsun', sub: 'Yaşasın Cumhuriyet!' };
+                info = { badge: '🇹🇷 CUMHURİYET BAYRAMI', title: '29 Ekim Cumhuriyet Bayramımız Kutlu Olsun', sub: 'Yaşasın Cumhuriyet!', icon: 'fa-flag' };
             } else if (month === 11 && day === 10) {
-                info = { badge: '🖤 SAYGIYLA ANIYORUZ', title: '10 Kasım Atatürk’ü Anma Günü', sub: 'Ulu Önder Gazi Mustafa Kemal Atatürk’ü saygı ve özlemle anıyoruz.' };
-            } else if (tr.getFullYear() === 2026 && month === 12 && day === 10) {
-                info = { badge: '✨ MÜBAREK KANDİL GECESİ', title: 'Regaip Kandiliniz Mübarek Olsun', sub: 'Üç ayların müjdecisi Regaip Kandiliniz mübarek olsun. Hayırlı ve bereketli günler dileriz.' };
+                info = { badge: '🖤 SAYGIYLA ANIYORUZ', title: '10 Kasım Atatürk’ü Anma Günü', sub: 'Ulu Önder Gazi Mustafa Kemal Atatürk’ü saygı ve özlemle anıyoruz.', icon: 'fa-ribbon' };
+            }
+            // 4. Ramazan Ayı (Her güne özel farklı ayet; Cuma gününe denk gelirse Hayırlı Cumalar + Ramazan ayeti)
+            else if (ramadanDay !== null) {
+                const verse = RAMADAN_VERSES[(ramadanDay - 1) % RAMADAN_VERSES.length];
+                const isFriday = dow === 5;
+                info = {
+                    badge: isFriday ? `🕌 HAYIRLI CUMALAR • RAMAZAN ${ramadanDay}. GÜN` : `🌙 RAMAZAN-I ŞERİF • ${ramadanDay}. GÜN`,
+                    title: `${verse.ref}`,
+                    sub: `"${verse.text}"`,
+                    icon: 'fa-mosque'
+                };
+            }
+            // 5. Normal Haftalarda Her Cuma Gününe Özel Farklı Ayet
+            else if (dow === 5) {
+                const fridayVerse = FRIDAY_VERSES[Math.abs(weekIndex) % FRIDAY_VERSES.length];
+                info = {
+                    badge: '🕌 HAYIRLI CUMALAR • GÜNÜN AYETİ',
+                    title: `Hayırlı Cumalar • ${fridayVerse.ref}`,
+                    sub: `"${fridayVerse.text}"`,
+                    icon: 'fa-mosque'
+                };
             }
 
             if (info) {
                 badge.textContent = info.badge;
                 title.textContent = info.title;
                 sub.textContent = info.sub;
+                if (icon && info.icon) icon.className = `fa-solid ${info.icon}`;
                 banner.classList.remove('hidden');
             } else {
                 banner.classList.add('hidden');
