@@ -13,15 +13,10 @@
     <link id="pwa-manifest-link" rel="manifest">
     <link id="apple-touch-icon-link" rel="apple-touch-icon">
     <title>BEYOĞLU Sandviç POS - Profesyonel Adisyon & Sesli Sipariş</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Tone.js for Notification Sound -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-    <!-- LZ-String Compression for Instant Single-Packet Cloud Sync -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
     <style>
         body { font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; background-color: #020617; color: #f1f5f9; }
@@ -32,7 +27,6 @@
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         
-        /* Zjiang ZJ-5890K / POS58 (48mm x 210mm) Mac & Windows Termal Yazıcı Özel Baskı Ayarları */
         @page {
             size: 48mm 210mm;
             margin: 0mm;
@@ -90,7 +84,6 @@
             </div>
         </div>
 
-        <!-- Masaüstü Navigasyon Sekmeleri -->
         <nav class="hidden lg:flex items-center bg-slate-800/80 p-1 rounded-xl border border-slate-700/50">
             <button onclick="switchTab('tables')" id="tab-tables" class="nav-btn active px-3 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 bg-emerald-600 text-white shadow">
                 <i class="fa-solid fa-chair"></i> <span>Masalar</span>
@@ -112,7 +105,6 @@
             </button>
         </nav>
 
-        <!-- Canlı Durum & Hızlı İşlem Butonları -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button onclick="openCloudSyncModal()" id="cloud-sync-badge" class="bg-indigo-600/20 hover:bg-indigo-600/40 border border-indigo-500/40 text-indigo-200 text-xs font-semibold px-2.5 sm:px-3 py-2 rounded-xl flex items-center gap-1.5 transition" title="Bulut Eşitleme">
                 <i id="cloud-sync-icon" class="fa-solid fa-cloud-arrow-up text-indigo-400"></i>
@@ -134,10 +126,9 @@
         </div>
     </header>
 
-    <!-- BİLDİRİM TOAST ALANI -->
     <div id="toast-container" class="fixed bottom-16 lg:bottom-4 right-3 sm:right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- ÖZEL GÜN, BAYRAM, CUMA, RAMAZAN & DOĞUM GÜNÜ KUTLAMA BANDI -->
+    <!-- ÖZEL GÜN & DOĞUM GÜNÜ KUTLAMA BANDI -->
     <div id="special-day-banner" class="hidden px-3 sm:px-4 py-2 border-b border-slate-800 bg-slate-900/70 transition-all shrink-0">
         <div class="max-w-7xl mx-auto flex items-center gap-2.5">
             <div id="special-day-icon" class="w-8 h-8 rounded-xl flex items-center justify-center text-base shrink-0 shadow bg-slate-800 text-emerald-400">📅</div>
@@ -171,7 +162,6 @@
                 <div id="tables-grid" class="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-4 pb-4"></div>
             </div>
 
-            <!-- Sağ Taraf (Masaüstü) / Tam Ekran Kaplama (Mobil): Seçili Masa Adisyonu -->
             <div id="table-order-panel" class="hidden lg:flex fixed inset-0 z-30 lg:static lg:z-auto w-full lg:w-[460px] xl:w-[510px] bg-slate-900 lg:border-l border-slate-800 flex-col h-full transition-all">
                 <div id="no-table-selected" class="flex-1 flex flex-col items-center justify-center p-6 text-center text-slate-500">
                     <i class="fa-solid fa-hand-pointer text-5xl mb-4 text-slate-700"></i>
@@ -251,14 +241,10 @@
                     </div>
                 </div>
 
-                <!-- Kategori Filtreleri -->
                 <div id="counter-category-tabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-2.5 mb-3 border-b border-slate-800"></div>
-
-                <!-- Hızlı Ürün Kartları -->
                 <div id="counter-products-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-3"></div>
             </div>
 
-            <!-- Mobil Alt Sepet Özet Çubuğu -->
             <div id="mobile-counter-bar" class="lg:hidden fixed bottom-14 left-0 right-0 z-20 px-3 py-2 bg-slate-900/95 backdrop-blur border-t border-amber-500/40 flex items-center justify-between gap-2">
                 <button onclick="toggleMobileCounterCart(true)" class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2.5 px-4 rounded-xl text-xs flex items-center justify-between shadow-lg">
                     <span class="flex items-center gap-2"><i class="fa-solid fa-bag-shopping"></i> Tezgah Sepeti (<span id="mobile-counter-qty">0</span> Ürün)</span>
@@ -266,7 +252,6 @@
                 </button>
             </div>
 
-            <!-- Sağ Taraf (Masaüstü) / Tam Ekran Kaplama (Mobil): Gel-Al Sepeti -->
             <div id="counter-cart-panel" class="hidden lg:flex fixed inset-0 z-30 lg:static lg:z-auto w-full lg:w-[440px] xl:w-[480px] bg-slate-900 lg:border-l border-slate-800 flex-col h-full">
                 <div class="p-3 sm:p-4 bg-slate-800/80 border-b border-slate-800 flex items-center justify-between shrink-0">
                     <div class="flex items-center gap-2.5">
@@ -557,7 +542,7 @@
                     </div>
                 </div>
 
-                <!-- TRENDYOL / ONLINE HAKEDİŞ (HAFTALIK YATAN PARA) TAKİBİ -->
+                <!-- TRENDYOL / ONLINE HAKEDİŞ TAKİBİ -->
                 <div class="bg-slate-900 rounded-2xl border border-orange-500/30 overflow-hidden">
                     <div class="p-3.5 sm:p-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-orange-950/20">
                         <h3 class="font-bold text-orange-400 text-xs sm:text-sm flex items-center gap-2">
@@ -748,7 +733,7 @@
         </div>
     </div>
 
-    <!-- HESAP BÖLME (ALMAN USULÜ) MODALI -->
+    <!-- HESAP BÖLME MODALI -->
     <div id="split-payment-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl flex flex-col">
             <div class="p-4 border-b border-slate-800 flex items-center justify-between">
@@ -1266,7 +1251,7 @@
         }
 
         // ==========================================
-        // ÇOKLU CİHAZ BULUT SENKRONİZASYON MOTORU (GÜVENLİ PARÇALI NTFY BULUT)
+        // HIZLI ÇOKLU CİHAZ BULUT SENKRONİZASYON MOTORU (TEK PAKET LZ-STRING + NTFY)
         // ==========================================
         let cloudSyncRoom = localStorage.getItem('pos_cloud_sync_room') || 'nadir1';
         let lastKnownCloudTimestamp = Number(localStorage.getItem('pos_cloud_last_ts') || 0);
@@ -1279,55 +1264,22 @@
         }
 
         function getCloudTopicUrl(roomCode) {
-            const cleanCode = getCleanRoomCode(roomCode);
-            return `https://ntfy.sh/beyoglu_pos_sync_v14_${cleanCode}`;
+            return `https://ntfy.sh/beyoglu_pos_sync_v15_${getCleanRoomCode(roomCode)}`;
         }
 
-        function encodeUnicodeBase64(str) {
+        function compressSyncData(str) {
             if (typeof LZString !== 'undefined' && LZString.compressToEncodedURIComponent) {
                 return 'LZ:' + LZString.compressToEncodedURIComponent(str);
             }
             return btoa(unescape(encodeURIComponent(str)));
         }
 
-        function decodeUnicodeBase64(b64) {
-            if (typeof b64 === 'string' && b64.startsWith('LZ:') && typeof LZString !== 'undefined') {
-                const decompressed = LZString.decompressFromEncodedURIComponent(b64.slice(3));
-                if (decompressed) return decompressed;
+        function decompressSyncData(raw) {
+            if (typeof raw === 'string' && raw.startsWith('LZ:') && typeof LZString !== 'undefined') {
+                const out = LZString.decompressFromEncodedURIComponent(raw.slice(3));
+                if (out) return out;
             }
-            return decodeURIComponent(escape(atob(b64)));
-        }
-
-        async function fetchWithRetryCloud(url, options = {}, attempts = 2) {
-            let lastErr = null;
-            for (let a = 0; a < attempts; a++) {
-                try {
-                    const res = await fetch(url, options);
-                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                    return res;
-                } catch (err) {
-                    lastErr = err;
-                    if (a < attempts - 1) {
-                        await new Promise(r => setTimeout(r, 800));
-                    }
-                }
-            }
-            throw lastErr || new Error('Sunucuya bağlanılamadı');
-        }
-
-        function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), timeoutMs);
-            return fetch(url, { ...options, signal: controller.signal })
-                .finally(() => clearTimeout(timer));
-        }
-
-        function encodeUnicodeBase64(str) {
-            return btoa(unescape(encodeURIComponent(str)));
-        }
-
-        function decodeUnicodeBase64(b64) {
-            return decodeURIComponent(escape(atob(b64)));
+            return decodeURIComponent(escape(atob(raw)));
         }
 
         function updateCloudStatusUI(state, labelText, debugDetail = '') {
@@ -1593,43 +1545,32 @@
             }
             isCloudSyncing = true;
             hasUnsyncedLocalChanges = false;
-            updateCloudStatusUI('syncing', 'Buluta Gönderiliyor...', 'Veriler sıkıştırılıp buluta gönderiliyor...');
+            updateCloudStatusUI('syncing', 'Buluta Gönderiliyor...', 'Veriler gönderiliyor...');
 
             try {
                 const nowTs = Math.max(Date.now() + 2000, lastKnownCloudTimestamp + 100);
                 lastKnownCloudTimestamp = nowTs;
                 localStorage.setItem('pos_cloud_last_ts', String(nowTs));
 
-                const compactJsonStr = buildCompactSyncString(nowTs);
-                const encodedPayload = encodeUnicodeBase64(compactJsonStr);
-                const chunkSize = 3200;
-                const totalChunks = Math.max(1, Math.ceil(encodedPayload.length / chunkSize));
+                const compressed = compressSyncData(buildCompactSyncString(nowTs));
+                const chunkSize = 3500;
+                const totalChunks = Math.max(1, Math.ceil(compressed.length / chunkSize));
                 const topicUrl = getCloudTopicUrl(cloudSyncRoom);
 
                 for (let idx = 0; idx < totalChunks; idx++) {
-                    const partData = encodedPayload.slice(idx * chunkSize, (idx + 1) * chunkSize);
-                    const packetStr = JSON.stringify({
-                        u: nowTs,
-                        i: idx,
-                        n: totalChunks,
-                        d: partData
-                    });
-
-                    await fetchWithRetryCloud(topicUrl, {
+                    const partData = compressed.slice(idx * chunkSize, (idx + 1) * chunkSize);
+                    const res = await fetch(topicUrl, {
                         method: 'POST',
                         headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-                        body: packetStr
-                    }, 2);
-
-                    if (idx < totalChunks - 1) {
-                        await new Promise(r => setTimeout(r, 300));
-                    }
+                        body: JSON.stringify({ u: nowTs, i: idx, n: totalChunks, d: partData })
+                    });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 }
 
-                updateCloudStatusUI('connected', 'Bulut Güncel', `Gönderildi (${totalChunks} paket) • ${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu`);
+                updateCloudStatusUI('connected', 'Bulut Güncel', `Gönderildi • ${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu`);
                 if (showNotify) {
                     playNotificationSound();
-                    showToast(`Buluta gönderildi! (${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu) — Telefonda "Buluttan Çek" basın.`, 'success');
+                    showToast(`Buluta gönderildi! (${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu)`, 'success');
                 }
             } catch (e) {
                 hasUnsyncedLocalChanges = true;
@@ -1637,9 +1578,7 @@
                 if (showNotify) showToast('Bulut gönderimi başarısız: ' + (e.message || 'Bağlantı hatası'), 'info');
             } finally {
                 isCloudSyncing = false;
-                if (hasUnsyncedLocalChanges && !showNotify) {
-                    scheduleCloudPush();
-                }
+                if (hasUnsyncedLocalChanges && !showNotify) scheduleCloudPush();
             }
         }
 
@@ -1647,9 +1586,7 @@
             if (!cloudSyncRoom) return;
             hasUnsyncedLocalChanges = true;
             if (cloudPushDebounceTimer) clearTimeout(cloudPushDebounceTimer);
-            cloudPushDebounceTimer = setTimeout(() => {
-                pushToCloud(false);
-            }, 1500);
+            cloudPushDebounceTimer = setTimeout(() => pushToCloud(false), 1200);
         }
 
         async function pullFromCloud(manualTrigger = false) {
@@ -1663,14 +1600,15 @@
             if (!manualTrigger && (hasUnsyncedLocalChanges || cloudPushDebounceTimer)) return false;
 
             isCloudSyncing = true;
-            if (manualTrigger) updateCloudStatusUI('syncing', 'Buluttan Çekiliyor...', 'Bulut paketleri okunuyor...');
+            if (manualTrigger) updateCloudStatusUI('syncing', 'Buluttan Çekiliyor...', 'Bulut verisi okunuyor...');
 
             try {
                 const topicUrl = getCloudTopicUrl(cloudSyncRoom);
-                const res = await fetchWithRetryCloud(`${topicUrl}/json?poll=1&since=all&_t=${Date.now()}`, {
+                const res = await fetch(`${topicUrl}/json?poll=1&since=all&_t=${Date.now()}`, {
                     method: 'GET',
                     cache: 'no-store'
-                }, 2);
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
                 const rawText = await res.text();
                 const lines = rawText.trim().split('\n').filter(Boolean);
@@ -1682,9 +1620,7 @@
                         if (!env || !env.message) return;
                         const pkt = JSON.parse(env.message);
                         if (pkt && pkt.u && typeof pkt.i === 'number' && typeof pkt.n === 'number' && typeof pkt.d === 'string') {
-                            if (!batches[pkt.u]) {
-                                batches[pkt.u] = { total: pkt.n, parts: {} };
-                            }
+                            if (!batches[pkt.u]) batches[pkt.u] = { total: pkt.n, parts: {} };
                             batches[pkt.u].parts[pkt.i] = pkt.d;
                         }
                     } catch (e) {}
@@ -1697,19 +1633,16 @@
 
                 if (completeTimestamps.length === 0) {
                     updateCloudStatusUI('connected', 'Bulut Hazır', `"${cloudSyncRoom}" kodunda henüz kayıt yok. Önce PC'de "Buluta Gönder" basın.`);
-                    if (manualTrigger) showToast(`"${cloudSyncRoom}" kodunda henüz bulut kaydı yok. Önce PC'de "Buluta Gönder" basın.`, 'info');
+                    if (manualTrigger) showToast(`"${cloudSyncRoom}" kodunda henüz bulut kaydı yok.`, 'info');
                     return false;
                 }
 
                 const latestTs = completeTimestamps[0];
                 const latestBatch = batches[latestTs];
-                let fullBase64 = '';
-                for (let idx = 0; idx < latestBatch.total; idx++) {
-                    fullBase64 += latestBatch.parts[idx];
-                }
+                let fullStr = '';
+                for (let idx = 0; idx < latestBatch.total; idx++) fullStr += latestBatch.parts[idx];
 
-                const latestCompact = JSON.parse(decodeUnicodeBase64(fullBase64));
-
+                const latestCompact = JSON.parse(decompressSyncData(fullStr));
                 const hasMissingLocalItemDetails = permanentZArchive.some(z => {
                     normalizeZRecordItems(z);
                     return !Array.isArray(z.itemsSummary) || z.itemsSummary.length === 0;
@@ -1750,49 +1683,43 @@
                 onlinePayouts,
                 permanentZArchive: normalizedArchive
             };
-            const code = 'BEYOGLU_DATA:' + encodeUnicodeBase64(JSON.stringify(payload));
+            const code = 'BEYOGLU_DATA:' + compressSyncData(JSON.stringify(payload));
             const temp = document.createElement('textarea');
             temp.value = code;
             document.body.appendChild(temp);
             temp.select();
             document.execCommand('copy');
             document.body.removeChild(temp);
-            showToast('Tüm veriler aktarım kodu olarak kopyalandı! WhatsApp\'tan kendinize gönderip telefonda yapıştırabilirsiniz.', 'success');
+            showToast('Tüm veriler aktarım kodu olarak kopyalandı!', 'success');
         }
 
         async function pasteTransferCodeFromInput() {
             let raw = '';
-            try {
-                raw = await navigator.clipboard.readText();
-            } catch (e) {
+            try { raw = await navigator.clipboard.readText(); } catch (e) {
                 raw = document.getElementById('cloud-sync-room-input')?.value || '';
             }
             if (!raw || !raw.includes('BEYOGLU_DATA:')) {
-                showToast('Panoda aktarım kodu bulunamadı. Önce MacBook\'tan "Aktarım Kodunu Kopyala" butonuna basın veya kodu yukarıdaki kutuya yapıştırın.', 'info');
+                showToast('Panoda aktarım kodu bulunamadı.', 'info');
                 return;
             }
             try {
-                const b64 = raw.split('BEYOGLU_DATA:')[1].trim();
-                const parsed = JSON.parse(decodeUnicodeBase64(b64));
+                const payloadPart = raw.split('BEYOGLU_DATA:')[1].trim();
+                const parsed = JSON.parse(decompressSyncData(payloadPart));
                 applySyncedPayload(parsed, true);
                 closeCloudSyncModal();
                 playNotificationSound();
-                showToast(`Aktarım kodu başarıyla yüklendi! (${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu)`, 'success');
+                showToast(`Aktarım kodu yüklendi! (${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu)`, 'success');
             } catch (err) {
-                showToast('Aktarım kodu okunamadı, eksik kopyalanmış olabilir.', 'info');
+                showToast('Aktarım kodu okunamadı.', 'info');
             }
         }
 
         function toggleFullScreen() {
             const icon = document.getElementById('fullscreen-icon');
             if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen().then(() => {
-                    if (icon) icon.className = 'fa-solid fa-compress';
-                }).catch(() => {});
+                document.documentElement.requestFullscreen().then(() => { if (icon) icon.className = 'fa-solid fa-compress'; }).catch(() => {});
             } else {
-                document.exitFullscreen().then(() => {
-                    if (icon) icon.className = 'fa-solid fa-expand';
-                }).catch(() => {});
+                document.exitFullscreen().then(() => { if (icon) icon.className = 'fa-solid fa-expand'; }).catch(() => {});
             }
         }
 
@@ -1807,9 +1734,7 @@
             lastKnownCloudTimestamp = Math.max(Date.now(), lastKnownCloudTimestamp + 1);
             localStorage.setItem('pos_cloud_last_ts', String(lastKnownCloudTimestamp));
 
-            if (cloudSyncRoom) {
-                scheduleCloudPush();
-            }
+            if (cloudSyncRoom) scheduleCloudPush();
         }
 
         // ==========================================
@@ -1825,16 +1750,10 @@
             const activeTables = tables.filter(t => t.orders.length > 0).map(t => `${t.name} (${t.orders.length} kalem)`);
 
             const productCounts = {};
-            salesHistory.forEach(s => {
-                (s.items || []).forEach(it => {
-                    productCounts[it.name] = (productCounts[it.name] || 0) + it.qty;
-                });
-            });
+            salesHistory.forEach(s => (s.items || []).forEach(it => { productCounts[it.name] = (productCounts[it.name] || 0) + it.qty; }));
             permanentZArchive.forEach(z => {
                 normalizeZRecordItems(z);
-                (z.itemsSummary || []).forEach(it => {
-                    productCounts[it.name] = (productCounts[it.name] || 0) + Number(it.qty || 0);
-                });
+                (z.itemsSummary || []).forEach(it => { productCounts[it.name] = (productCounts[it.name] || 0) + Number(it.qty || 0); });
             });
 
             return `
@@ -1907,10 +1826,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                         text: `Sen BEYOĞLU Sandviç işletmesinin uzman yapay zeka finans, menü ve operasyon danışmanısın. Yanıtlarını net, samimi, uygulanabilir ve Türkçe ver. Gerçek dükkan verileri aşağıdadır:\n\n${businessContext}`
                     }]
                 },
-                contents: [{
-                    role: 'user',
-                    parts: [{ text: userPrompt }]
-                }]
+                contents: [{ role: 'user', parts: [{ text: userPrompt }] }]
             };
 
             return await fetchGeminiWithRetry(payload);
@@ -1926,16 +1842,10 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             const qLower = query.toLowerCase();
 
             const productCounts = {};
-            salesHistory.forEach(s => {
-                (s.items || []).forEach(it => {
-                    productCounts[it.name] = (productCounts[it.name] || 0) + it.qty;
-                });
-            });
+            salesHistory.forEach(s => (s.items || []).forEach(it => { productCounts[it.name] = (productCounts[it.name] || 0) + it.qty; }));
             permanentZArchive.forEach(z => {
                 normalizeZRecordItems(z);
-                (z.itemsSummary || []).forEach(it => {
-                    productCounts[it.name] = (productCounts[it.name] || 0) + Number(it.qty || 0);
-                });
+                (z.itemsSummary || []).forEach(it => { productCounts[it.name] = (productCounts[it.name] || 0) + Number(it.qty || 0); });
             });
             const topProducts = Object.entries(productCounts).sort((a, b) => b[1] - a[1]).slice(0, 3);
             const topStr = topProducts.length > 0
@@ -1943,14 +1853,14 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                 : 'Karışık Sandviç, Sucuk Kaşar Tost, Kavurmalı Sandviç';
 
             if (qLower.includes('kombo') || qLower.includes('menü')) {
-                return `🥪 BEYOĞLU Sandviç Özel Kombo Menü Önerileri:\n\n1. **Beyoğlu Klasik Menü (280 ₺):** Karışık Sandviç (230 ₺) + Gazoz (60 ₺) — Tekli alıma göre 10 ₺ avantajlı, içecek satışını %40 artırır.\n2. **Efsane Kavurmalı İkili (335 ₺):** Kavurmalı Sandviç (290 ₺) + Gazoz (60 ₺) — Yüksek kâr marjlı yıldız ürün.\n3. **Sabah Kahvaltı Tabağı / Tost İkilisi (240 ₺):** Menemen (210 ₺) veya Sucuk Kaşar Tost (220 ₺) + 2 Küçük Çay (40 ₺) — Sabah 08:00-11:30 arası hızlı sirkülasyon sağlar.`;
+                return `🥪 BEYOĞLU Sandviç Özel Kombo Menü Önerileri:\n\n1. **Beyoğlu Klasik Menü (280 ₺):** Karışık Sandviç (230 ₺) + Gazoz (60 ₺)\n2. **Efsane Kavurmalı İkili (335 ₺):** Kavurmalı Sandviç (290 ₺) + Gazoz (60 ₺)\n3. **Sabah Kahvaltı Tabağı / Tost İkilisi (240 ₺):** Menemen (210 ₺) veya Sucuk Kaşar Tost (220 ₺) + 2 Küçük Çay (40 ₺)`;
             }
 
             if (qLower.includes('stok') || qLower.includes('malzeme')) {
-                return `📦 Yarın İçin Akıllı Malzeme & Hazırlık Tahmini:\n\n• **Sandviç Ekmeği & Tost Ekmeği:** Aktif gün ve ${permanentZArchive.length} arşivlenmiş gün ortalamasına göre en az 65-80 adet taze ekmek planlanmalı.\n• **Şarküteri (Kavurma, Sucuk, Kaşar):** En yüksek talep *Etli Karışık Sandviç (340 ₺)* ve *Kavurmalı Sandviç (290 ₺)* grubunda yoğunlaşıyor; kavurma porsiyonlarını önceden gramajlayıp hazırlamak mutfak hızını %30 artırır.\n• **İçecek Dolabı:** Coca Cola, Teneke İçecekler, Gazoz ve Soda stoklarını akşam kapanışta soğutucuya dizmeyi unutmayın.`;
+                return `📦 Yarın İçin Akıllı Malzeme & Hazırlık Tahmini:\n\n• **Sandviç Ekmeği & Tost Ekmeği:** En az 65-80 adet taze ekmek planlanmalı.\n• **Şarküteri (Kavurma, Sucuk, Kaşar):** Kavurma porsiyonlarını önceden gramajlayıp hazırlamak mutfak hızını %30 artırır.\n• **İçecek Dolabı:** Coca Cola, Teneke İçecekler, Gazoz ve Soda stoklarını akşam kapanışta soğutucuya dizin.`;
             }
 
-            return `📊 BEYOĞLU Sandviç İşletme & Finans Analizi (${formatLiveClockString(getTurkeyDateTime())}):\n\n• **Aktif Gün Cirosu:** ${totalRev.toFixed(2)} ₺ (${salesHistory.length} işlem)\n• **Kasa Gideri / İskonto:** ${totalExp.toFixed(2)} ₺ gider • ${totalDisc.toFixed(2)} ₺ iskonto\n• **Gün Sonu Z-Raporu Toplamı (${permanentZArchive.length} Gün):** ${archiveTotal.toFixed(2)} ₺\n• **Trendyol / Online Hakediş Toplamı:** ${payoutTotal.toFixed(2)} ₺\n• **Anlık Salon Durumu:** ${activeTablesCount} / 15 masa dolu\n• **En Çok Satan Ürünler:** ${topStr}\n\n💡 **Öneri:** Yüksek tutarlı *Etli Karışık Sandviç (340 ₺)* ve *Mega Karışık Tost (320 ₺)* siparişlerinde yanına içecek önerisi yapmak masa başı adisyon ortalamasını yukarı çeker.`;
+            return `📊 BEYOĞLU Sandviç İşletme & Finans Analizi (${formatLiveClockString(getTurkeyDateTime())}):\n\n• **Aktif Gün Cirosu:** ${totalRev.toFixed(2)} ₺ (${salesHistory.length} işlem)\n• **Kasa Gideri / İskonto:** ${totalExp.toFixed(2)} ₺ gider • ${totalDisc.toFixed(2)} ₺ iskonto\n• **Gün Sonu Z-Raporu Toplamı (${permanentZArchive.length} Gün):** ${archiveTotal.toFixed(2)} ₺\n• **Trendyol / Online Hakediş Toplamı:** ${payoutTotal.toFixed(2)} ₺\n• **Anlık Salon Durumu:** ${activeTablesCount} / 15 masa dolu\n• **En Çok Satan Ürünler:** ${topStr}`;
         }
 
         // ==========================================
@@ -2109,37 +2019,18 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                 const { title, items, discountAmount, total, dateStr } = lastPrintedReceiptData;
                 const encoder = new TextEncoder();
 
-                let esc = '\x1B\x40';
-                esc += '\x1B\x61\x01';
-                esc += '\x1B\x21\x10';
-                esc += 'BEYOGLU SANDVIC\n';
-                esc += '\x1B\x21\x00';
-                esc += `${normalizeTurkishForEscPos(dateStr)}\n`;
-                esc += `${normalizeTurkishForEscPos(title)}\n`;
+                let esc = '\x1B\x40\x1B\x61\x01\x1B\x21\x10BEYOGLU SANDVIC\n\x1B\x21\x00';
+                esc += `${normalizeTurkishForEscPos(dateStr)}\n${normalizeTurkishForEscPos(title)}\n--------------------------------\n\x1B\x61\x00`;
+                items.forEach(it => { esc += padColumns32(`${it.qty}x ${it.name}`, `${(it.price * it.qty).toFixed(2)} TL`); });
                 esc += '--------------------------------\n';
-                esc += '\x1B\x61\x00';
-
-                items.forEach(it => {
-                    esc += padColumns32(`${it.qty}x ${it.name}`, `${(it.price * it.qty).toFixed(2)} TL`);
-                });
-
-                esc += '--------------------------------\n';
-                if (discountAmount > 0) {
-                    esc += padColumns32('Iskonto:', `-${discountAmount.toFixed(2)} TL`);
-                }
-                esc += '\x1B\x21\x08';
-                esc += padColumns32('TOPLAM:', `${total.toFixed(2)} TL`);
-                esc += '\x1B\x21\x00';
-                esc += '\x1B\x61\x01';
-                esc += '\nAfiyet Olsun! Yine Bekleriz.\n\n\n\n';
+                if (discountAmount > 0) esc += padColumns32('Iskonto:', `-${discountAmount.toFixed(2)} TL`);
+                esc += '\x1B\x21\x08' + padColumns32('TOPLAM:', `${total.toFixed(2)} TL`) + '\x1B\x21\x00\x1B\x61\x01\nAfiyet Olsun! Yine Bekleriz.\n\n\n\n';
 
                 await device.transferOut(ep.endpointNumber, encoder.encode(esc));
                 await device.close();
                 showToast('Termal yazıcıdan fiş çıkarıldı!', 'success');
             } catch (err) {
-                if (err.name !== 'NotFoundError') {
-                    showToast('USB yazıcıya doğrudan bağlanılamadı, "Yazıcıya Gönder" ile yazdırabilirsiniz.', 'info');
-                }
+                if (err.name !== 'NotFoundError') showToast('USB yazıcıya doğrudan bağlanılamadı, "Yazıcıya Gönder" ile yazdırabilirsiniz.', 'info');
             }
         }
 
@@ -2149,13 +2040,8 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
         function toggleMobileCounterCart(open) {
             const panel = document.getElementById('counter-cart-panel');
             if (!panel) return;
-            if (open) {
-                panel.classList.remove('hidden');
-                panel.classList.add('flex');
-            } else {
-                panel.classList.add('hidden');
-                panel.classList.remove('flex');
-            }
+            if (open) { panel.classList.remove('hidden'); panel.classList.add('flex'); }
+            else { panel.classList.add('hidden'); panel.classList.remove('flex'); }
         }
 
         function renderCounterView() {
@@ -2169,10 +2055,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                 `).join('');
             }
 
-            const filtered = activeCounterCategory === 'Tümü'
-                ? menuItems
-                : menuItems.filter(m => m.category === activeCounterCategory);
-
+            const filtered = activeCounterCategory === 'Tümü' ? menuItems : menuItems.filter(m => m.category === activeCounterCategory);
             const grid = document.getElementById('counter-products-grid');
             if (grid) {
                 grid.innerHTML = filtered.map(item => `
@@ -2185,23 +2068,17 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                     </button>
                 `).join('');
             }
-
             renderCounterCart();
         }
 
-        function setCounterCategory(cat) {
-            activeCounterCategory = cat;
-            renderCounterView();
-        }
+        function setCounterCategory(cat) { activeCounterCategory = cat; renderCounterView(); }
 
         function addToCounterCart(menuItemId) {
             const product = menuItems.find(m => m.id === menuItemId);
             if (!product) return;
-
             const existing = counterCart.find(c => c.name === product.name);
             if (existing) existing.qty += 1;
             else counterCart.push({ name: product.name, price: product.price, qty: 1 });
-
             renderCounterCart();
             showToast(`${product.name} sepete eklendi`, 'success');
         }
@@ -2223,14 +2100,11 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             const subtotal = counterCart.reduce((sum, i) => sum + (i.price * i.qty), 0);
             let discountAmount = 0;
             if (counterDiscount && counterDiscount.value > 0 && subtotal > 0) {
-                if (counterDiscount.type === 'percent') {
-                    discountAmount = Math.min(subtotal, (subtotal * counterDiscount.value) / 100);
-                } else {
-                    discountAmount = Math.min(subtotal, counterDiscount.value);
-                }
+                discountAmount = counterDiscount.type === 'percent'
+                    ? Math.min(subtotal, (subtotal * counterDiscount.value) / 100)
+                    : Math.min(subtotal, counterDiscount.value);
             }
-            const finalTotal = Math.max(0, subtotal - discountAmount);
-            return { subtotal, discountAmount, finalTotal };
+            return { subtotal, discountAmount, finalTotal: Math.max(0, subtotal - discountAmount) };
         }
 
         function renderCounterCart() {
@@ -2247,18 +2121,11 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
 
             if (mobQtyEl) mobQtyEl.innerText = totalQty;
             if (mobTotEl) mobTotEl.innerText = `${finalTotal.toFixed(2)} ₺`;
-
             if (!list || !totalEl) return;
 
             if (counterCart.length === 0) {
                 counterDiscount = { type: 'percent', value: 0 };
-                list.innerHTML = `
-                    <div class="h-full flex flex-col items-center justify-center text-slate-500 py-8 text-center">
-                        <i class="fa-solid fa-bag-shopping text-3xl mb-2 text-slate-700"></i>
-                        <p class="text-sm">Tezgah sepeti boş.</p>
-                        <p class="text-xs mt-1">Ürünlere dokunarak hızlı satış başlatın.</p>
-                    </div>
-                `;
+                list.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-slate-500 py-8 text-center"><i class="fa-solid fa-bag-shopping text-3xl mb-2 text-slate-700"></i><p class="text-sm">Tezgah sepeti boş.</p></div>`;
                 if (subEl) subEl.innerText = '0.00 ₺';
                 if (discEl) discEl.innerText = '-0.00 ₺';
                 if (discLabelEl) discLabelEl.innerText = 'İskonto Ekle / Düzenle';
@@ -2301,7 +2168,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                 platform: 'Gel-Al / Tezgah',
                 orderNo: Math.floor(1000 + Math.random() * 9000),
                 items: counterCart,
-                discountAmount: discountAmount,
+                discountAmount,
                 total: finalTotal
             });
         }
@@ -2316,8 +2183,8 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                 id: Date.now(),
                 time: getTurkeyDateTime().toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' }),
                 source: 'Gel-Al / Tezgah',
-                method: method,
-                discountAmount: discountAmount,
+                method,
+                discountAmount,
                 items: counterCart.map(i => ({ ...i })),
                 total: finalTotal
             });
@@ -2334,18 +2201,12 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
             if (!container) return;
-            const colors = {
-                success: 'bg-emerald-600 text-white border-emerald-400',
-                info: 'bg-slate-800 text-slate-100 border-slate-600'
-            };
+            const colors = { success: 'bg-emerald-600 text-white border-emerald-400', info: 'bg-slate-800 text-slate-100 border-slate-600' };
             const el = document.createElement('div');
             el.className = `px-4 py-3 rounded-xl border shadow-2xl text-xs font-semibold flex items-center gap-2 transition-all ${colors[type] || colors.info}`;
             el.innerHTML = `<i class="fa-solid fa-bell"></i> <span>${message}</span>`;
             container.appendChild(el);
-            setTimeout(() => {
-                el.style.opacity = '0';
-                setTimeout(() => el.remove(), 300);
-            }, 3000);
+            setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3000);
         }
 
         function playNotificationSound() {
@@ -2380,10 +2241,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
         }
 
         function stopMoodCamera() {
-            if (moodStream) {
-                moodStream.getTracks().forEach(t => t.stop());
-                moodStream = null;
-            }
+            if (moodStream) { moodStream.getTracks().forEach(t => t.stop()); moodStream = null; }
             document.getElementById('mood-video').classList.add('hidden');
             document.getElementById('cam-placeholder').classList.remove('hidden');
             document.getElementById('btn-start-cam').classList.remove('hidden');
@@ -2437,10 +2295,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
         }
 
         function stopMoodMusic() {
-            if (moodMusicInterval) {
-                clearInterval(moodMusicInterval);
-                moodMusicInterval = null;
-            }
+            if (moodMusicInterval) { clearInterval(moodMusicInterval); moodMusicInterval = null; }
             const statusText = document.getElementById('music-status-text');
             if (statusText) statusText.innerText = 'Durduruldu';
         }
@@ -2456,17 +2311,9 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             if (!navigator.onLine) {
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
                 text.innerText = 'Çevrimdışı (Yerel Mod)';
-                if (manualTrigger) showToast('Cihaz internete bağlı değil. Masa ve adisyon işlemleri yerel hafızada çalışmaya devam eder.', 'info');
+                if (manualTrigger) showToast('Cihaz internete bağlı değil.', 'info');
                 return;
             }
-
-            if (window.location.protocol === 'file:' || window.location.protocol === 'content:') {
-                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
-                text.innerText = 'Çevrimiçi (Yerel)';
-                if (manualTrigger) showToast('Ağ bağlantısı aktif! Tüm POS modülleri sorunsuz çalışıyor.', 'success');
-                return;
-            }
-
             dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
             text.innerText = 'İnternet Bağlı';
             if (manualTrigger) showToast('İnternet bağlantısı aktif ve sorunsuz!', 'success');
@@ -2474,7 +2321,6 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
 
         window.addEventListener('online', () => {
             checkInternetConnection(false);
-            checkForAppUpdates(false);
             if (cloudSyncRoom) pullFromCloud(false);
         });
         window.addEventListener('offline', () => checkInternetConnection(false));
@@ -2482,16 +2328,12 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
         function appendAIChatMessage(sender, text) {
             const chatBox = document.getElementById('ai-chat-box');
             const wrapper = document.createElement('div');
-            
             if (sender === 'user') {
                 wrapper.className = 'flex items-start justify-end gap-3';
                 wrapper.innerHTML = `<div class="bg-emerald-600 text-white rounded-2xl rounded-tr-none px-4 py-3 text-xs sm:text-sm max-w-[85%]">${text}</div>`;
             } else {
                 wrapper.className = 'flex items-start gap-3';
-                wrapper.innerHTML = `
-                    <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center shrink-0 text-white text-sm"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
-                    <div class="bg-slate-800/80 border border-slate-700 rounded-2xl rounded-tl-none p-3.5 text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-line max-w-[88%]">${text}</div>
-                `;
+                wrapper.innerHTML = `<div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center shrink-0 text-white text-sm"><i class="fa-solid fa-wand-magic-sparkles"></i></div><div class="bg-slate-800/80 border border-slate-700 rounded-2xl rounded-tl-none p-3.5 text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-line max-w-[88%]">${text}</div>`;
             }
             chatBox.appendChild(wrapper);
             chatBox.scrollTop = chatBox.scrollHeight;
@@ -2534,25 +2376,20 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             const subtotal = table.orders.reduce((sum, i) => sum + (i.price * i.qty), 0);
             let discountAmount = 0;
             if (table.discount && table.discount.value > 0 && subtotal > 0) {
-                if (table.discount.type === 'percent') {
-                    discountAmount = Math.min(subtotal, (subtotal * table.discount.value) / 100);
-                } else {
-                    discountAmount = Math.min(subtotal, table.discount.value);
-                }
+                discountAmount = table.discount.type === 'percent'
+                    ? Math.min(subtotal, (subtotal * table.discount.value) / 100)
+                    : Math.min(subtotal, table.discount.value);
             }
-            const finalTotal = Math.max(0, subtotal - discountAmount);
-            return { subtotal, discountAmount, finalTotal };
+            return { subtotal, discountAmount, finalTotal: Math.max(0, subtotal - discountAmount) };
         }
 
         function renderTables() {
             const grid = document.getElementById('tables-grid');
             if (!grid) return;
-
             grid.innerHTML = tables.map(table => {
                 const isOccupied = table.orders.length > 0;
                 const { finalTotal } = getTableFinancials(table);
                 const isSelected = selectedTableId === table.id;
-
                 return `
                     <button onclick="selectTable(${table.id})" class="text-left p-3 sm:p-4 rounded-2xl border transition-all flex flex-col justify-between min-h-[96px] sm:min-h-[125px] shadow-lg ${
                         isSelected
@@ -2580,10 +2417,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
         function selectTable(tableId) {
             selectedTableId = tableId;
             const panel = document.getElementById('table-order-panel');
-            if (panel) {
-                panel.classList.remove('hidden');
-                panel.classList.add('flex');
-            }
+            if (panel) { panel.classList.remove('hidden'); panel.classList.add('flex'); }
             renderTables();
             renderActiveTablePanel();
         }
@@ -2591,10 +2425,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
         function closeTablePanel() {
             selectedTableId = null;
             const panel = document.getElementById('table-order-panel');
-            if (panel) {
-                panel.classList.add('hidden');
-                panel.classList.remove('flex');
-            }
+            if (panel) { panel.classList.add('hidden'); panel.classList.remove('flex'); }
             document.getElementById('no-table-selected').classList.remove('hidden');
             document.getElementById('active-table-content').classList.add('hidden');
             renderTables();
@@ -2611,13 +2442,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
 
             const list = document.getElementById('order-items-list');
             if (table.orders.length === 0) {
-                list.innerHTML = `
-                    <div class="h-full flex flex-col items-center justify-center text-slate-500 py-8 text-center">
-                        <i class="fa-solid fa-receipt text-3xl mb-2 text-slate-700"></i>
-                        <p class="text-sm">Bu masada henüz ürün yok.</p>
-                        <button onclick="openProductSelectorModal()" class="mt-3 text-xs bg-emerald-600 text-white px-4 py-2 rounded-xl font-bold shadow">+ İlk Ürünü Ekle</button>
-                    </div>
-                `;
+                list.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-slate-500 py-8 text-center"><i class="fa-solid fa-receipt text-3xl mb-2 text-slate-700"></i><p class="text-sm">Bu masada henüz ürün yok.</p><button onclick="openProductSelectorModal()" class="mt-3 text-xs bg-emerald-600 text-white px-4 py-2 rounded-xl font-bold shadow">+ İlk Ürünü Ekle</button></div>`;
             } else {
                 list.innerHTML = table.orders.map((item, idx) => `
                     <div class="bg-slate-800/70 border border-slate-700/60 p-3 rounded-xl flex items-center justify-between gap-2">
@@ -2650,16 +2475,12 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
         function updateOrderItemQty(itemIndex, delta) {
             const table = tables.find(t => t.id === selectedTableId);
             if (!table || !table.orders[itemIndex]) return;
-
             table.orders[itemIndex].qty += delta;
-            if (table.orders[itemIndex].qty <= 0) {
-                table.orders.splice(itemIndex, 1);
-            }
+            if (table.orders[itemIndex].qty <= 0) table.orders.splice(itemIndex, 1);
             if (table.orders.length === 0) {
                 table.openedAt = null;
                 table.discount = { type: 'percent', value: 0 };
             }
-
             saveData();
             renderTables();
             renderActiveTablePanel();
@@ -2671,22 +2492,19 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                 showToast('Tahsil edilecek açık sipariş bulunmuyor.', 'info');
                 return;
             }
-
             const { discountAmount, finalTotal } = getTableFinancials(table);
             salesHistory.unshift({
                 id: Date.now(),
                 time: getTurkeyDateTime().toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' }),
                 source: table.name,
-                method: method,
-                discountAmount: discountAmount,
+                method,
+                discountAmount,
                 items: table.orders.map(o => ({ ...o })),
                 total: finalTotal
             });
-
             table.orders = [];
             table.openedAt = null;
             table.discount = { type: 'percent', value: 0 };
-
             saveData();
             closeTablePanel();
             playNotificationSound();
@@ -2697,23 +2515,14 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
         // ÜRÜN SEÇİM MODALI
         // ==========================================
         function openProductSelectorModal() {
-            if (!selectedTableId) {
-                showToast('Önce sol taraftan bir masa seçin.', 'info');
-                return;
-            }
+            if (!selectedTableId) { showToast('Önce sol taraftan bir masa seçin.', 'info'); return; }
             activeModalCategory = 'Tümü';
             renderProductSelectorModal();
             document.getElementById('product-modal').classList.remove('hidden');
         }
 
-        function closeProductSelectorModal() {
-            document.getElementById('product-modal').classList.add('hidden');
-        }
-
-        function setModalCategory(cat) {
-            activeModalCategory = cat;
-            renderProductSelectorModal();
-        }
+        function closeProductSelectorModal() { document.getElementById('product-modal').classList.add('hidden'); }
+        function setModalCategory(cat) { activeModalCategory = cat; renderProductSelectorModal(); }
 
         function renderProductSelectorModal() {
             const categories = ['Tümü', ...new Set(menuItems.map(m => m.category))];
@@ -2723,10 +2532,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                 }">${cat}</button>
             `).join('');
 
-            const filtered = activeModalCategory === 'Tümü'
-                ? menuItems
-                : menuItems.filter(m => m.category === activeModalCategory);
-
+            const filtered = activeModalCategory === 'Tümü' ? menuItems : menuItems.filter(m => m.category === activeModalCategory);
             document.getElementById('modal-products-grid').innerHTML = filtered.map(item => `
                 <button onclick="addProductToSelectedTable(${item.id})" class="bg-slate-800/80 hover:bg-slate-700 border border-slate-700 hover:border-emerald-500 p-3 rounded-xl text-left transition flex flex-col justify-between">
                     <div>
@@ -2746,7 +2552,6 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             if (!table.openedAt) {
                 table.openedAt = getTurkeyDateTime().toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' });
             }
-
             const existing = table.orders.find(o => o.name === product.name);
             if (existing) existing.qty += 1;
             else table.orders.push({ name: product.name, price: product.price, qty: 1 });
@@ -2763,31 +2568,22 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
         function openDiscountModal(target = 'table') {
             discountTarget = target;
             if (discountTarget === 'counter') {
-                if (counterCart.length === 0) {
-                    showToast('İskonto uygulamak için önce tezgah sepetine ürün ekleyin.', 'info');
-                    return;
-                }
+                if (counterCart.length === 0) { showToast('İskonto uygulamak için önce tezgah sepetine ürün ekleyin.', 'info'); return; }
                 currentDiscountType = counterDiscount?.type || 'percent';
                 setDiscountType(currentDiscountType);
                 document.getElementById('discount-value-input').value = counterDiscount?.value || '';
                 document.getElementById('discount-modal').classList.remove('hidden');
                 return;
             }
-
             const table = tables.find(t => t.id === selectedTableId);
-            if (!table || table.orders.length === 0) {
-                showToast('İskonto uygulamak için önce masaya ürün ekleyin.', 'info');
-                return;
-            }
+            if (!table || table.orders.length === 0) { showToast('İskonto uygulamak için önce masaya ürün ekleyin.', 'info'); return; }
             currentDiscountType = table.discount?.type || 'percent';
             setDiscountType(currentDiscountType);
             document.getElementById('discount-value-input').value = table.discount?.value || '';
             document.getElementById('discount-modal').classList.remove('hidden');
         }
 
-        function closeDiscountModal() {
-            document.getElementById('discount-modal').classList.add('hidden');
-        }
+        function closeDiscountModal() { document.getElementById('discount-modal').classList.add('hidden'); }
 
         function setDiscountType(type) {
             currentDiscountType = type;
@@ -2865,10 +2661,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
         // ==========================================
         function openTransferMergeModal() {
             const source = tables.find(t => t.id === selectedTableId);
-            if (!source || source.orders.length === 0) {
-                showToast('Taşınacak açık adisyon bulunmuyor.', 'info');
-                return;
-            }
+            if (!source || source.orders.length === 0) { showToast('Taşınacak açık adisyon bulunmuyor.', 'info'); return; }
             document.getElementById('transfer-source-title').innerText = `${source.name} → Taşı / Birleştir`;
             document.getElementById('transfer-target-grid').innerHTML = tables
                 .filter(t => t.id !== source.id)
@@ -2883,26 +2676,21 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             document.getElementById('transfer-merge-modal').classList.remove('hidden');
         }
 
-        function closeTransferMergeModal() {
-            document.getElementById('transfer-merge-modal').classList.add('hidden');
-        }
+        function closeTransferMergeModal() { document.getElementById('transfer-merge-modal').classList.add('hidden'); }
 
         function executeTransferOrMerge(targetId) {
             const source = tables.find(t => t.id === selectedTableId);
             const target = tables.find(t => t.id === targetId);
             if (!source || !target) return;
-
             source.orders.forEach(item => {
                 const existing = target.orders.find(o => o.name === item.name);
                 if (existing) existing.qty += item.qty;
                 else target.orders.push({ ...item });
             });
-
             if (!target.openedAt) target.openedAt = source.openedAt;
             source.orders = [];
             source.openedAt = null;
             source.discount = { type: 'percent', value: 0 };
-
             saveData();
             closeTransferMergeModal();
             selectTable(target.id);
@@ -2916,23 +2704,17 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
 
         function openSplitPaymentModal() {
             const table = tables.find(t => t.id === selectedTableId);
-            if (!table || table.orders.length === 0) {
-                showToast('Bölünecek açık sipariş bulunmuyor.', 'info');
-                return;
-            }
+            if (!table || table.orders.length === 0) { showToast('Bölünecek açık sipariş bulunmuyor.', 'info'); return; }
             splitSelection = {};
             renderSplitItemsList();
             document.getElementById('split-payment-modal').classList.remove('hidden');
         }
 
-        function closeSplitPaymentModal() {
-            document.getElementById('split-payment-modal').classList.add('hidden');
-        }
+        function closeSplitPaymentModal() { document.getElementById('split-payment-modal').classList.add('hidden'); }
 
         function renderSplitItemsList() {
             const table = tables.find(t => t.id === selectedTableId);
             if (!table) return;
-
             document.getElementById('split-items-list').innerHTML = table.orders.map((item, idx) => {
                 const selQty = splitSelection[idx] || 0;
                 return `
@@ -2952,9 +2734,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
 
             const { subtotal, discountAmount } = getTableFinancials(table);
             let rawSelected = 0;
-            table.orders.forEach((item, idx) => {
-                rawSelected += (splitSelection[idx] || 0) * Number(item.price || 0);
-            });
+            table.orders.forEach((item, idx) => { rawSelected += (splitSelection[idx] || 0) * Number(item.price || 0); });
             const proportionalDiscount = subtotal > 0 ? (rawSelected / subtotal) * discountAmount : 0;
             const total = Math.max(0, rawSelected - proportionalDiscount);
             document.getElementById('split-selected-total').innerText = `${total.toFixed(2)} ₺`;
@@ -2964,15 +2744,13 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             const table = tables.find(t => t.id === selectedTableId);
             if (!table || !table.orders[idx]) return;
             const current = splitSelection[idx] || 0;
-            const next = Math.max(0, Math.min(table.orders[idx].qty, current + delta));
-            splitSelection[idx] = next;
+            splitSelection[idx] = Math.max(0, Math.min(table.orders[idx].qty, current + delta));
             renderSplitItemsList();
         }
 
         function processSplitPayment(method) {
             const table = tables.find(t => t.id === selectedTableId);
             if (!table) return;
-
             const { subtotal, discountAmount } = getTableFinancials(table);
             let rawPaidTotal = 0;
             const paidItems = [];
@@ -2988,18 +2766,13 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                 }
             }
 
-            if (rawPaidTotal <= 0) {
-                showToast('Ödeme almak için en az 1 ürün seçin.', 'info');
-                return;
-            }
-
+            if (rawPaidTotal <= 0) { showToast('Ödeme almak için en az 1 ürün seçin.', 'info'); return; }
             const proportionalDiscount = subtotal > 0 ? (rawPaidTotal / subtotal) * discountAmount : 0;
             const paidTotal = Math.max(0, rawPaidTotal - proportionalDiscount);
 
             if (table.discount && table.discount.type === 'amount' && proportionalDiscount > 0) {
                 table.discount.value = Math.max(0, Number((table.discount.value - proportionalDiscount).toFixed(2)));
             }
-
             if (table.orders.length === 0) {
                 table.openedAt = null;
                 table.discount = { type: 'percent', value: 0 };
@@ -3009,7 +2782,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                 id: Date.now(),
                 time: getTurkeyDateTime().toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' }),
                 source: `${table.name} (Parçalı)`,
-                method: method,
+                method,
                 discountAmount: proportionalDiscount,
                 items: paidItems,
                 total: paidTotal
@@ -3032,41 +2805,34 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             const modal = document.getElementById('voice-order-modal');
             const transcriptBox = document.getElementById('voice-transcript-box');
             const titleEl = document.getElementById('voice-modal-title');
-
             modal.classList.remove('hidden');
 
             if (!SpeechRec) {
                 titleEl.innerText = 'Tarayıcı Ses Desteği Bulunamadı';
-                transcriptBox.innerText = 'Lütfen Chrome veya Safari tarayıcısı üzerinden güvenli bağlantı (https://) ile açın.';
+                transcriptBox.innerText = 'Lütfen Chrome veya Safari tarayıcısı üzerinden açın.';
                 return;
             }
-
             try {
                 speechRecognition = new SpeechRec();
                 speechRecognition.lang = 'tr-TR';
                 speechRecognition.interimResults = true;
                 speechRecognition.continuous = false;
-
                 titleEl.innerText = 'Sesli Sipariş Dinleniyor...';
                 transcriptBox.innerText = 'Konuşmaya başlayın...';
 
                 speechRecognition.onresult = (event) => {
                     let text = '';
-                    for (let i = event.resultIndex; i < event.results.length; i++) {
-                        text += event.results[i][0].transcript;
-                    }
+                    for (let i = event.resultIndex; i < event.results.length; i++) text += event.results[i][0].transcript;
                     transcriptBox.innerText = text;
                     if (event.results[event.results.length - 1].isFinal) {
                         parseAndExecuteVoiceCommand(text);
                         stopVoiceOrder();
                     }
                 };
-
                 speechRecognition.onerror = () => {
                     titleEl.innerText = 'Mikrofona Erişilemedi';
-                    transcriptBox.innerText = 'Mikrofon izni kapalı veya tarayıcı dosya modunda kısıtlı.';
+                    transcriptBox.innerText = 'Mikrofon izni kapalı olabilir.';
                 };
-
                 speechRecognition.start();
             } catch (e) {
                 titleEl.innerText = 'Mikrofona Erişilemedi';
@@ -3075,10 +2841,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
         }
 
         function stopVoiceOrder() {
-            if (speechRecognition) {
-                try { speechRecognition.stop(); } catch (e) {}
-                speechRecognition = null;
-            }
+            if (speechRecognition) { try { speechRecognition.stop(); } catch (e) {} speechRecognition = null; }
             document.getElementById('voice-order-modal').classList.add('hidden');
         }
 
@@ -3086,11 +2849,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             const text = rawText.toLocaleLowerCase('tr-TR');
             const tableMatch = text.match(/masa\s*(\d+)/);
             let targetTable = tableMatch ? tables.find(t => t.id === parseInt(tableMatch[1], 10)) : tables.find(t => t.id === selectedTableId);
-
-            if (!targetTable) {
-                showToast('Masa numarası anlaşılamadı. Örn: "Masa 3\'e iki karışık sandviç"', 'info');
-                return;
-            }
+            if (!targetTable) { showToast('Masa numarası anlaşılamadı.', 'info'); return; }
 
             const numWords = { 'bir': 1, 'iki': 2, 'üç': 3, 'dört': 4, 'beş': 5, 'altı': 6, 'yedi': 7, 'sekiz': 8, 'dokuz': 9, 'on': 10 };
             let addedCount = 0;
@@ -3132,28 +2891,18 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
         function renderMenuManagement() {
             const tbody = document.getElementById('menu-management-list');
             tbody.innerHTML = menuItems.map((item, idx) => `
-                <tr draggable="true"
-                    ondragstart="handleMenuDragStart(event, ${idx})"
-                    ondragover="handleMenuDragOver(event)"
-                    ondrop="handleMenuDrop(event, ${idx})"
-                    class="hover:bg-slate-800/40 transition cursor-move">
+                <tr draggable="true" ondragstart="handleMenuDragStart(event, ${idx})" ondragover="handleMenuDragOver(event)" ondrop="handleMenuDrop(event, ${idx})" class="hover:bg-slate-800/40 transition cursor-move">
                     <td class="p-3 sm:p-4">
                         <div class="flex items-center gap-1">
-                            <button onclick="moveMenuItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-emerald-600 disabled:opacity-30 disabled:hover:bg-slate-800 text-slate-200 hover:text-white text-xs flex items-center justify-center transition" title="Yukarı Taşı">
-                                <i class="fa-solid fa-arrow-up"></i>
-                            </button>
-                            <button onclick="moveMenuItem(${idx}, 1)" ${idx === menuItems.length - 1 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-emerald-600 disabled:opacity-30 disabled:hover:bg-slate-800 text-slate-200 hover:text-white text-xs flex items-center justify-center transition" title="Aşağı Taşı">
-                                <i class="fa-solid fa-arrow-down"></i>
-                            </button>
+                            <button onclick="moveMenuItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-emerald-600 disabled:opacity-30 text-slate-200 hover:text-white text-xs flex items-center justify-center transition"><i class="fa-solid fa-arrow-up"></i></button>
+                            <button onclick="moveMenuItem(${idx}, 1)" ${idx === menuItems.length - 1 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-emerald-600 disabled:opacity-30 text-slate-200 hover:text-white text-xs flex items-center justify-center transition"><i class="fa-solid fa-arrow-down"></i></button>
                         </div>
                     </td>
                     <td class="p-3 sm:p-4 font-medium text-white">${item.name}</td>
                     <td class="p-3 sm:p-4 text-slate-400"><span class="bg-slate-800 px-2 py-1 rounded-lg text-[11px]">${item.category}</span></td>
                     <td class="p-3 sm:p-4 font-bold text-emerald-400">${item.price.toFixed(2)} ₺</td>
                     <td class="p-3 sm:p-4 text-right">
-                        <button onclick="deleteMenuItem(${item.id})" class="text-rose-400 hover:text-rose-300 p-1.5 rounded-lg hover:bg-rose-500/10 transition" title="Sil">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
+                        <button onclick="deleteMenuItem(${item.id})" class="text-rose-400 hover:text-rose-300 p-1.5 rounded-lg hover:bg-rose-500/10 transition"><i class="fa-solid fa-trash"></i></button>
                     </td>
                 </tr>
             `).join('');
@@ -3168,16 +2917,8 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             renderMenuManagement();
         }
 
-        function handleMenuDragStart(e, index) {
-            draggedMenuIndex = index;
-            e.dataTransfer.effectAllowed = 'move';
-        }
-
-        function handleMenuDragOver(e) {
-            e.preventDefault();
-            e.dataTransfer.dropEffect = 'move';
-        }
-
+        function handleMenuDragStart(e, index) { draggedMenuIndex = index; e.dataTransfer.effectAllowed = 'move'; }
+        function handleMenuDragOver(e) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; }
         function handleMenuDrop(e, targetIndex) {
             e.preventDefault();
             if (draggedMenuIndex === null || draggedMenuIndex === targetIndex) return;
@@ -3195,7 +2936,6 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             const category = document.getElementById('new-item-category').value;
             const price = parseFloat(document.getElementById('new-item-price').value);
             if (!name || isNaN(price)) return;
-
             menuItems.push({ id: Date.now(), name, category, price });
             saveData();
             renderMenuManagement();
@@ -3220,17 +2960,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             const note = document.getElementById('payout-note').value.trim() || 'Haftalık Hakediş Ödemesi';
             const amount = parseFloat(document.getElementById('payout-amount').value);
             if (!dateVal || isNaN(amount) || amount <= 0) return;
-
-            const monthKey = dateVal.slice(0, 7);
-            onlinePayouts.unshift({
-                id: Date.now(),
-                date: dateVal,
-                monthKey: monthKey,
-                platform: platform,
-                note: note,
-                amount: amount
-            });
-
+            onlinePayouts.unshift({ id: Date.now(), date: dateVal, monthKey: dateVal.slice(0, 7), platform, note, amount });
             saveData();
             document.getElementById('payout-note').value = '';
             document.getElementById('payout-amount').value = '';
@@ -3255,12 +2985,10 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
         function renderOnlinePayoutsList(selectedMonth) {
             const tbody = document.getElementById('online-payouts-list');
             const badge = document.getElementById('online-payout-period-total');
-            if (!tbody) return;
+            if (!tbody) return 0;
 
-            const filtered = onlinePayouts.filter(p => {
-                const mk = p.monthKey || (p.date ? p.date.slice(0, 7) : '');
-                return mk === selectedMonth;
-            }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+            const filtered = onlinePayouts.filter(p => (p.monthKey || (p.date ? p.date.slice(0, 7) : '')) === selectedMonth)
+                .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
             const total = filtered.reduce((s, p) => s + Number(p.amount || 0), 0);
             if (badge) badge.innerText = `${total.toFixed(2)} ₺`;
@@ -3276,14 +3004,9 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                     <td class="p-2.5"><span class="bg-orange-500/15 text-orange-300 border border-orange-500/30 px-2 py-0.5 rounded font-semibold">${p.platform}</span></td>
                     <td class="p-2.5 text-white">${p.note || '-'}</td>
                     <td class="p-2.5 text-right font-extrabold text-orange-400">+${Number(p.amount || 0).toFixed(2)} ₺</td>
-                    <td class="p-2.5 text-right">
-                        <button onclick="deleteOnlinePayout(${p.id})" class="text-rose-400 hover:text-rose-300 p-1 rounded hover:bg-rose-500/10" title="Sil">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
-                    </td>
+                    <td class="p-2.5 text-right"><button onclick="deleteOnlinePayout(${p.id})" class="text-rose-400 hover:text-rose-300 p-1 rounded hover:bg-rose-500/10"><i class="fa-solid fa-trash"></i></button></td>
                 </tr>
             `).join('');
-
             return total;
         }
 
@@ -3318,9 +3041,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
 
             const monthInput = document.getElementById('report-month-filter');
             const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-            if (monthInput && !monthInput.value) {
-                monthInput.value = currentMonthKey;
-            }
+            if (monthInput && !monthInput.value) monthInput.value = currentMonthKey;
             const selectedMonth = monthInput ? monthInput.value : currentMonthKey;
 
             const monthlyOnlineTotal = renderOnlinePayoutsList(selectedMonth) || 0;
@@ -3383,18 +3104,10 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                             <td class="p-3 text-rose-400">${(z.expenseTotal || 0).toFixed(2)} ₺</td>
                             <td class="p-3 font-extrabold text-emerald-400">${(z.totalRevenue || 0).toFixed(2)} ₺</td>
                             <td class="p-3 text-right space-x-1 whitespace-nowrap">
-                                <button onclick="printZReportReceipt(${z.id})" class="text-emerald-400 hover:text-emerald-300 p-1.5 rounded-lg hover:bg-emerald-500/10 transition" title="Z-Raporu Fişi Yazdır">
-                                    <i class="fa-solid fa-print"></i>
-                                </button>
-                                <button onclick="openZDetailModal(${z.id})" class="text-indigo-400 hover:text-indigo-300 p-1.5 rounded-lg hover:bg-indigo-500/10 transition" title="Detay">
-                                    <i class="fa-solid fa-eye"></i>
-                                </button>
-                                <button onclick="openEditZModal(${z.id})" class="text-amber-400 hover:text-amber-300 p-1.5 rounded-lg hover:bg-amber-500/10 transition" title="Düzenle">
-                                    <i class="fa-solid fa-pen"></i>
-                                </button>
-                                <button onclick="deleteZReport(${z.id})" class="text-rose-400 hover:text-rose-300 p-1.5 rounded-lg hover:bg-rose-500/10 transition" title="Sil">
-                                    <i class="fa-solid fa-trash"></i>
-                                </button>
+                                <button onclick="printZReportReceipt(${z.id})" class="text-emerald-400 hover:text-emerald-300 p-1.5 rounded-lg hover:bg-emerald-500/10 transition" title="Z-Raporu Fişi Yazdır"><i class="fa-solid fa-print"></i></button>
+                                <button onclick="openZDetailModal(${z.id})" class="text-indigo-400 hover:text-indigo-300 p-1.5 rounded-lg hover:bg-indigo-500/10 transition" title="Detay"><i class="fa-solid fa-eye"></i></button>
+                                <button onclick="openEditZModal(${z.id})" class="text-amber-400 hover:text-amber-300 p-1.5 rounded-lg hover:bg-amber-500/10 transition" title="Düzenle"><i class="fa-solid fa-pen"></i></button>
+                                <button onclick="deleteZReport(${z.id})" class="text-rose-400 hover:text-rose-300 p-1.5 rounded-lg hover:bg-rose-500/10 transition" title="Sil"><i class="fa-solid fa-trash"></i></button>
                             </td>
                         </tr>
                     `).join('');
@@ -3405,9 +3118,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             let dailyTotalItemQty = 0;
             salesHistory.forEach(sale => {
                 (sale.items || []).forEach(it => {
-                    if (!dailyItemMap[it.name]) {
-                        dailyItemMap[it.name] = { name: it.name, qty: 0, total: 0 };
-                    }
+                    if (!dailyItemMap[it.name]) dailyItemMap[it.name] = { name: it.name, qty: 0, total: 0 };
                     dailyItemMap[it.name].qty += it.qty;
                     dailyItemMap[it.name].total += (it.price * it.qty);
                     dailyTotalItemQty += it.qty;
@@ -3444,18 +3155,13 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                     <td class="p-3 text-slate-400 font-mono text-xs">${sale.time}</td>
                     <td class="p-3 font-medium text-white">${sale.source}</td>
                     <td class="p-3">
-                        <button onclick="toggleSalePaymentMethod(${sale.id})" title="Nakit / Kredi Kartı arasında değiştirmek için tıklayın" class="text-xs px-2 py-1 rounded-lg font-semibold inline-flex items-center gap-1 transition cursor-pointer ${sale.method === 'Nakit' ? 'bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/30' : 'bg-blue-500/15 hover:bg-blue-500/30 text-blue-400 border border-blue-500/30'}">
-                            <span>${sale.method}</span>
-                            <i class="fa-solid fa-rotate text-[10px] opacity-75"></i>
+                        <button onclick="toggleSalePaymentMethod(${sale.id})" class="text-xs px-2 py-1 rounded-lg font-semibold inline-flex items-center gap-1 transition cursor-pointer ${sale.method === 'Nakit' ? 'bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/30' : 'bg-blue-500/15 hover:bg-blue-500/30 text-blue-400 border border-blue-500/30'}">
+                            <span>${sale.method}</span><i class="fa-solid fa-rotate text-[10px] opacity-75"></i>
                         </button>
                     </td>
                     <td class="p-3 text-purple-400 text-xs">${sale.discountAmount > 0 ? '-' + sale.discountAmount.toFixed(2) + ' ₺' : '-'}</td>
                     <td class="p-3 text-right font-bold text-white">${sale.total.toFixed(2)} ₺</td>
-                    <td class="p-3 text-right">
-                        <button onclick="openDeleteSaleConfirmModal(${sale.id})" class="text-rose-400 hover:text-rose-300 p-1.5 rounded-lg hover:bg-rose-500/10 transition" title="Bu Hesabı Sil">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
-                    </td>
+                    <td class="p-3 text-right"><button onclick="openDeleteSaleConfirmModal(${sale.id})" class="text-rose-400 hover:text-rose-300 p-1.5 rounded-lg hover:bg-rose-500/10 transition"><i class="fa-solid fa-trash"></i></button></td>
                 </tr>
             `).join('');
         }
@@ -3473,17 +3179,12 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             document.getElementById('delete-sale-confirm-modal').classList.remove('hidden');
         }
 
-        function closeDeleteSaleConfirmModal() {
-            document.getElementById('delete-sale-confirm-modal').classList.add('hidden');
-        }
+        function closeDeleteSaleConfirmModal() { document.getElementById('delete-sale-confirm-modal').classList.add('hidden'); }
 
         function confirmDeleteSaleHistory() {
             const saleId = Number(document.getElementById('delete-sale-target-id').value);
             const target = salesHistory.find(s => s.id === saleId);
-            if (!target) {
-                closeDeleteSaleConfirmModal();
-                return;
-            }
+            if (!target) { closeDeleteSaleConfirmModal(); return; }
             salesHistory = salesHistory.filter(s => s.id !== saleId);
             const deletedSaleIds = JSON.parse(localStorage.getItem('pos_deleted_sale_ids') || '[]');
             if (!deletedSaleIds.includes(saleId)) {
@@ -3493,7 +3194,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             saveData();
             closeDeleteSaleConfirmModal();
             renderReports();
-            showToast(`${target.source} (${Number(target.total || 0).toFixed(2)} ₺) ve içindeki ürünler aktif gün özetinden düşüldü!`, 'info');
+            showToast(`${target.source} (${Number(target.total || 0).toFixed(2)} ₺) aktif gün özetinden düşüldü!`, 'info');
         }
 
         function toggleSalePaymentMethod(saleId) {
@@ -3502,7 +3203,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             sale.method = (sale.method === 'Nakit') ? 'Kredi Kartı' : 'Nakit';
             saveData();
             renderReports();
-            showToast(`${sale.source} (${sale.total.toFixed(2)} ₺) ödeme yöntemi "${sale.method}" olarak güncellendi!`, 'success');
+            showToast(`${sale.source} ödeme yöntemi "${sale.method}" olarak güncellendi!`, 'success');
         }
 
         function archiveAndCloseDay() {
@@ -3510,7 +3211,6 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                 showToast('Gün sonu arşive kaydedilecek satış veya gider bulunmuyor.', 'info');
                 return;
             }
-
             const totalRev = salesHistory.reduce((s, i) => s + i.total, 0);
             const cashRev = salesHistory.filter(i => i.method === 'Nakit').reduce((s, i) => s + i.total, 0);
             const cardRev = salesHistory.filter(i => i.method !== 'Nakit').reduce((s, i) => s + i.total, 0);
@@ -3521,7 +3221,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
 
             const newRecord = normalizeZRecordItems({
                 id: Date.now(),
-                monthKey: monthKey,
+                monthKey,
                 closedAt: formatLiveClockString(now),
                 orderCount: salesHistory.length,
                 cashRevenue: cashRev,
@@ -3534,7 +3234,6 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             });
 
             permanentZArchive.unshift(newRecord);
-
             salesHistory = [];
             dailyExpenses = [];
             saveData();
@@ -3566,30 +3265,20 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                     });
                 });
             } else if (Array.isArray(record.itemsSummary) && record.itemsSummary.length > 0) {
-                record.itemsSummary.forEach(it => {
-                    itemMap[it.name] = { name: it.name, qty: Number(it.qty || 0), total: Number(it.total || 0) };
-                });
+                record.itemsSummary.forEach(it => { itemMap[it.name] = { name: it.name, qty: Number(it.qty || 0), total: Number(it.total || 0) }; });
             }
             const sortedItems = Object.values(itemMap).sort((a, b) => b.qty - a.qty);
 
             const receiptItems = [
-                { name: `Islem Adedi (${record.orderCount || 0})`, price: 0, qty: 1, customRight: `${record.orderCount || 0} Adet` },
+                { name: `Islem Adedi (${record.orderCount || 0})`, price: 0, qty: 1 },
                 { name: 'Nakit Tahsilat', price: cash, qty: 1 },
                 { name: 'Kredi Karti', price: card, qty: 1 },
                 { name: 'Kasa Gideri', price: expense, qty: 1 },
                 { name: 'Net Kasa Nakit', price: netCash, qty: 1 }
             ];
-            sortedItems.forEach(it => {
-                receiptItems.push({ name: it.name, price: it.total / Math.max(1, it.qty), qty: it.qty });
-            });
+            sortedItems.forEach(it => receiptItems.push({ name: it.name, price: it.total / Math.max(1, it.qty), qty: it.qty }));
 
-            lastPrintedReceiptData = {
-                title: 'GUN SONU Z-RAPORU',
-                items: receiptItems,
-                discountAmount: discount,
-                total: total,
-                dateStr: record.closedAt
-            };
+            lastPrintedReceiptData = { title: 'GUN SONU Z-RAPORU', items: receiptItems, discountAmount: discount, total, dateStr: record.closedAt };
 
             const summaryRowsHtml = `
                 <div style="display:flex; justify-content:space-between; margin-bottom:2px;"><span>Islem Sayisi:</span><span>${record.orderCount || 0} Adet</span></div>
@@ -3601,19 +3290,10 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             `;
 
             const productsHtml = sortedItems.length > 0
-                ? `<div style="border-top:1px dashed #334155; margin-top:4px; padding-top:4px;">
-                    <div style="font-weight:bold; margin-bottom:3px; font-size:10px;">SATILAN URUN DOKUMU:</div>
-                    ${sortedItems.map(it => `
-                        <div style="display:flex; justify-content:space-between; gap:4px; margin-bottom:2px;">
-                            <span style="flex:1; word-break:break-word;">${it.qty}x ${it.name}</span>
-                            <span style="white-space:nowrap;">${it.total.toFixed(2)} TL</span>
-                        </div>
-                    `).join('')}
-                   </div>`
+                ? `<div style="border-top:1px dashed #334155; margin-top:4px; padding-top:4px;"><div style="font-weight:bold; margin-bottom:3px; font-size:10px;">SATILAN URUN DOKUMU:</div>${sortedItems.map(it => `<div style="display:flex; justify-content:space-between; gap:4px; margin-bottom:2px;"><span style="flex:1; word-break:break-word;">${it.qty}x ${it.name}</span><span style="white-space:nowrap;">${it.total.toFixed(2)} TL</span></div>`).join('')}</div>`
                 : '';
 
             const combinedBodyHtml = summaryRowsHtml + productsHtml;
-
             const visualPaper = document.getElementById('visual-receipt-paper');
             if (visualPaper) {
                 visualPaper.innerHTML = `
@@ -3623,16 +3303,9 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                         <div style="font-size:9px; color:#64748b; margin-top:2px;">${record.closedAt}</div>
                         <div style="font-weight:bold; font-size:12px; margin-top:3px;">GÜN SONU RAPORU</div>
                     </div>
-                    <div style="border-bottom:1px dashed #334155; padding-bottom:6px; margin-bottom:6px;">
-                        ${combinedBodyHtml}
-                    </div>
-                    <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:13px;">
-                        <span>TOPLAM CİRO:</span>
-                        <span>${total.toFixed(2)} ₺</span>
-                    </div>
-                    <div style="text-align:center; margin-top:10px; font-size:9px; color:#475569;">
-                        Hayırlı İşler, Bereketli Kazançlar!
-                    </div>
+                    <div style="border-bottom:1px dashed #334155; padding-bottom:6px; margin-bottom:6px;">${combinedBodyHtml}</div>
+                    <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:13px;"><span>TOPLAM CİRO:</span><span>${total.toFixed(2)} ₺</span></div>
+                    <div style="text-align:center; margin-top:10px; font-size:9px; color:#475569;">Hayırlı İşler, Bereketli Kazançlar!</div>
                 `;
             }
 
@@ -3641,7 +3314,6 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             document.getElementById('print-items').innerHTML = combinedBodyHtml;
             document.getElementById('print-discount-row').innerText = '';
             document.getElementById('print-total').innerText = `${total.toFixed(2)} TL`;
-
             document.getElementById('receipt-preview-modal').classList.remove('hidden');
         }
 
@@ -3651,15 +3323,11 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             const desc = document.getElementById('expense-desc').value.trim();
             const amount = parseFloat(document.getElementById('expense-amount').value);
             if (!desc || isNaN(amount) || amount <= 0) return;
-
             dailyExpenses.unshift({
                 id: Date.now(),
                 time: getTurkeyDateTime().toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' }),
-                category,
-                desc,
-                amount
+                category, desc, amount
             });
-
             saveData();
             e.target.reset();
             renderReports();
@@ -3686,11 +3354,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                     <td class="p-2.5"><span class="bg-rose-500/10 text-rose-300 px-2 py-0.5 rounded">${exp.category}</span></td>
                     <td class="p-2.5 text-white font-medium">${exp.desc}</td>
                     <td class="p-2.5 text-right font-bold text-rose-400">-${exp.amount.toFixed(2)} ₺</td>
-                    <td class="p-2.5 text-right">
-                        <button onclick="deleteDailyExpense(${exp.id})" class="text-rose-400 hover:text-rose-300 p-1 rounded hover:bg-rose-500/10" title="Sil">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
-                    </td>
+                    <td class="p-2.5 text-right"><button onclick="deleteDailyExpense(${exp.id})" class="text-rose-400 hover:text-rose-300 p-1 rounded hover:bg-rose-500/10"><i class="fa-solid fa-trash"></i></button></td>
                 </tr>
             `).join('');
         }
@@ -3709,15 +3373,12 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             document.getElementById('edit-z-modal').classList.remove('hidden');
         }
 
-        function closeEditZModal() {
-            document.getElementById('edit-z-modal').classList.add('hidden');
-        }
+        function closeEditZModal() { document.getElementById('edit-z-modal').classList.add('hidden'); }
 
         function saveEditedZReport() {
             const zId = parseInt(document.getElementById('edit-z-id').value, 10);
             const record = permanentZArchive.find(z => z.id === zId);
             if (!record) return;
-
             const closedAt = document.getElementById('edit-z-date').value.trim();
             const cash = parseFloat(document.getElementById('edit-z-cash').value) || 0;
             const card = parseFloat(document.getElementById('edit-z-card').value) || 0;
@@ -3732,7 +3393,6 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             record.expenseTotal = expense;
             record.orderCount = count;
             record.totalRevenue = cash + card + expense;
-
             const m = record.closedAt.match(/(\d{2})\.(\d{2})\.(\d{4})/);
             if (m) record.monthKey = `${m[3]}-${m[2]}`;
 
@@ -3753,9 +3413,7 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             document.getElementById('delete-z-confirm-modal').classList.remove('hidden');
         }
 
-        function closeDeleteZConfirmModal() {
-            document.getElementById('delete-z-confirm-modal').classList.add('hidden');
-        }
+        function closeDeleteZConfirmModal() { document.getElementById('delete-z-confirm-modal').classList.add('hidden'); }
 
         function confirmDeleteZReport() {
             const zId = parseInt(document.getElementById('delete-z-target-id').value, 10);
@@ -3789,22 +3447,17 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
             if (Array.isArray(record.transactions) && record.transactions.length > 0) {
                 record.transactions.forEach(tx => {
                     (tx.items || []).forEach(it => {
-                        if (!itemMap[it.name]) {
-                            itemMap[it.name] = { name: it.name, qty: 0, total: 0 };
-                        }
+                        if (!itemMap[it.name]) itemMap[it.name] = { name: it.name, qty: 0, total: 0 };
                         itemMap[it.name].qty += Number(it.qty || 0);
                         itemMap[it.name].total += (Number(it.price || 0) * Number(it.qty || 0));
                     });
                 });
             } else if (Array.isArray(record.itemsSummary) && record.itemsSummary.length > 0) {
-                record.itemsSummary.forEach(it => {
-                    itemMap[it.name] = { name: it.name, qty: Number(it.qty || 0), total: Number(it.total || 0) };
-                });
+                record.itemsSummary.forEach(it => { itemMap[it.name] = { name: it.name, qty: Number(it.qty || 0), total: Number(it.total || 0) }; });
             }
 
             const sortedItems = Object.values(itemMap).sort((a, b) => b.qty - a.qty);
             const listEl = document.getElementById('z-detail-items-list');
-
             if (sortedItems.length === 0) {
                 listEl.innerHTML = `<tr><td colspan="3" class="p-4 text-center text-slate-500">Bu gün sonu kaydı için ürün detayı bulunamadı.</td></tr>`;
             } else {
@@ -3816,32 +3469,24 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                     </tr>
                 `).join('');
             }
-
             document.getElementById('z-detail-modal').classList.remove('hidden');
         }
 
-        function closeZDetailModal() {
-            document.getElementById('z-detail-modal').classList.add('hidden');
-        }
+        function closeZDetailModal() { document.getElementById('z-detail-modal').classList.add('hidden'); }
 
         function exportFullBackup() {
             const normalizedArchive = permanentZArchive.map(z => normalizeZRecordItems({ ...z }));
             const backupPayload = {
                 app: 'BEYOGLU_SANDVIC_POS',
                 exportedAt: getTurkeyDateTime().toISOString(),
-                menuItems,
-                tables,
-                salesHistory,
-                dailyExpenses,
-                onlinePayouts,
+                menuItems, tables, salesHistory, dailyExpenses, onlinePayouts,
                 permanentZArchive: normalizedArchive
             };
             const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            const dateStr = getTurkeyDateTime().toISOString().slice(0, 10);
             a.href = url;
-            a.download = `Beyoglu_Sandvic_POS_Yedek_${dateStr}.json`;
+            a.download = `Beyoglu_Sandvic_POS_Yedek_${getTurkeyDateTime().toISOString().slice(0, 10)}.json`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -3851,62 +3496,45 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
 
         function triggerBackupImport() {
             const input = document.getElementById('backup-file-input');
-            if (input) {
-                input.value = '';
-                input.click();
-            }
+            if (input) { input.value = ''; input.click(); }
         }
 
         function importFullBackup(event) {
             const file = event.target.files && event.target.files[0];
             if (!file) return;
-
             const reader = new FileReader();
             reader.onload = (e) => {
                 try {
                     const data = JSON.parse(e.target.result);
-                    if (data.app !== 'BEYOGLU_SANDVIC_POS') {
-                        showToast('Geçersiz yedek dosyası! Lütfen Beyoğlu Sandviç POS yedek dosyasını seçin.', 'info');
-                        return;
-                    }
-
+                    if (data.app !== 'BEYOGLU_SANDVIC_POS') { showToast('Geçersiz yedek dosyası!', 'info'); return; }
                     if (Array.isArray(data.menuItems)) menuItems = data.menuItems;
                     if (Array.isArray(data.tables)) tables = data.tables;
                     if (Array.isArray(data.salesHistory)) salesHistory = data.salesHistory;
                     if (Array.isArray(data.dailyExpenses)) dailyExpenses = data.dailyExpenses;
                     if (Array.isArray(data.onlinePayouts)) onlinePayouts = data.onlinePayouts;
-                    if (Array.isArray(data.permanentZArchive)) {
-                        permanentZArchive = data.permanentZArchive.filter(Boolean).map(z => normalizeZRecordItems(z));
-                    }
-
+                    if (Array.isArray(data.permanentZArchive)) permanentZArchive = data.permanentZArchive.filter(Boolean).map(z => normalizeZRecordItems(z));
                     saveData();
-
                     renderTables();
                     renderMenuManagement();
                     renderReports();
                     if (selectedTableId) renderActiveTablePanel();
-
                     playNotificationSound();
-                    showToast('Tüm veriler (masalar, gün sonu kayıtları, Trendyol hakedişleri, menü) başarıyla geri yüklendi!', 'success');
+                    showToast('Tüm veriler başarıyla geri yüklendi!', 'success');
                 } catch (err) {
-                    showToast('Yedek dosyası okunamadı. Dosyanın bozuk olmadığından emin olun.', 'info');
+                    showToast('Yedek dosyası okunamadı.', 'info');
                 }
             };
             reader.readAsText(file);
         }
 
-        // Başlangıç Yüklemeleri
         window.onload = () => {
             setupDynamicPwaManifest();
             updateLiveClock();
             renderSpecialDayBanner();
-            setInterval(() => {
-                updateLiveClock();
-            }, 1000);
+            setInterval(updateLiveClock, 1000);
             setInterval(renderSpecialDayBanner, 60000);
 
             checkInternetConnection(false);
-            checkForAppUpdates(false);
             renderTables();
             if (cloudSyncRoom) {
                 updateCloudStatusUI('connected', 'Bulut Aktif');
@@ -3918,9 +3546,6 @@ Tüm Zamanlar Ürün Satış Adetleri: ${Object.entries(productCounts).map(([k, 
                 checkInternetConnection(false);
                 if (cloudSyncRoom) pullFromCloud(false);
             }, 6000);
-            setInterval(() => {
-                checkForAppUpdates(false);
-            }, 30000);
         };
     </script>
 </body>
