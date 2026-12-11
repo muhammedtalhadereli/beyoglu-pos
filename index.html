@@ -255,13 +255,25 @@
                 </div>
             </div>
 
-            <!-- Online Platform Hakediş Ödemeleri Listesi (Fotoğraftaki gibi) -->
+            <!-- Aktif Gün Satışları & Bugünkü Giderler (En Üstte) -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div class="lg:col-span-2 bg-[#0e1422] border border-slate-800/80 rounded-2xl p-4 space-y-2">
+                    <h3 class="text-xs font-extrabold text-slate-300 uppercase">Aktif Gün Satış Geçmişi (<span id="rep-sales-count">0</span>)</h3>
+                    <div id="rep-sales-list" class="divide-y divide-slate-800/80 max-h-80 overflow-y-auto"></div>
+                </div>
+                <div class="bg-[#0e1422] border border-slate-800/80 rounded-2xl p-4 space-y-2">
+                    <h3 class="text-xs font-extrabold text-slate-300 uppercase">Bugünkü Giderler</h3>
+                    <div id="rep-expenses-list" class="divide-y divide-slate-800/80 max-h-80 overflow-y-auto"></div>
+                </div>
+            </div>
+
+            <!-- Online Platform Hakediş Ödemeleri Listesi -->
             <div class="bg-[#0e1422] border border-slate-800/80 rounded-2xl p-4 space-y-2">
                 <h3 class="text-xs font-extrabold text-amber-400 uppercase tracking-wider">Online Platform Hakediş Ödemeleri</h3>
                 <div id="rep-online-list" class="divide-y divide-slate-800/80"></div>
             </div>
 
-            <!-- 2026-12 DÖNEMİ AY SONU TOPLAM CİROSU KARTI (Orijinal Fotoğraftaki Tasarım) -->
+            <!-- 2026-12 DÖNEMİ AY SONU TOPLAM CİROSU KARTI -->
             <div class="bg-gradient-to-br from-[#0b1f1c] via-[#0d1924] to-[#0e1422] border border-emerald-500/35 rounded-2xl p-5 space-y-3 shadow-xl">
                 <p id="monthly-period-label" class="text-xs font-extrabold text-emerald-400 tracking-wider uppercase">2026-12 DÖNEMİ AY SONU TOPLAM CİROSU</p>
                 <p id="monthly-grand-total" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">0.00 ₺</p>
@@ -273,7 +285,7 @@
                 </div>
             </div>
 
-            <!-- GÜN SONU Z-RAPORU KAYITLARI TABLOSU (Orijinal Fotoğraftaki Tasarım) -->
+            <!-- GÜN SONU Z-RAPORU KAYITLARI TABLOSU -->
             <div class="bg-[#0e1422] border border-slate-800/80 rounded-2xl p-4 space-y-3">
                 <div class="flex items-center justify-between">
                     <h3 class="text-sm font-extrabold text-emerald-400 flex items-center gap-2">
@@ -296,18 +308,6 @@
                         </thead>
                         <tbody id="rep-z-table-body" class="divide-y divide-slate-800/70 text-xs"></tbody>
                     </table>
-                </div>
-            </div>
-
-            <!-- Aktif Gün Satışları & Bugünkü Giderler -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <div class="lg:col-span-2 bg-[#0e1422] border border-slate-800/80 rounded-2xl p-4 space-y-2">
-                    <h3 class="text-xs font-extrabold text-slate-300 uppercase">Aktif Gün Satış Geçmişi (<span id="rep-sales-count">0</span>)</h3>
-                    <div id="rep-sales-list" class="divide-y divide-slate-800/80 max-h-80 overflow-y-auto"></div>
-                </div>
-                <div class="bg-[#0e1422] border border-slate-800/80 rounded-2xl p-4 space-y-2">
-                    <h3 class="text-xs font-extrabold text-slate-300 uppercase">Bugünkü Giderler</h3>
-                    <div id="rep-expenses-list" class="divide-y divide-slate-800/80 max-h-80 overflow-y-auto"></div>
                 </div>
             </div>
         </section>
@@ -618,15 +618,128 @@
                 { id: 1796648488881, date: "2026-12-07", monthKey: "2026-12", platform: "Trendyol Yemek", note: "Haftalık Hakediş Ödemesi", amount: 460 }
             ],
             permanentZArchive: [
-                { id: 1796903214379, monthKey: "2026-12", closedAt: "10.12.2026 14:46:54", orderCount: 26, cashRevenue: 3880, cardRevenue: 4630, discountTotal: 80, expenseTotal: 1320, totalRevenue: 8510 },
-                { id: 1796817223780, monthKey: "2026-12", closedAt: "09.12.2026 14:53:43", orderCount: 24, cashRevenue: 2570, cardRevenue: 6860, discountTotal: 110, expenseTotal: 380, totalRevenue: 9430 },
-                { id: 1796733251211, monthKey: "2026-12", closedAt: "08.12.2026 15:34:11", orderCount: 19, cashRevenue: 4640, cardRevenue: 2670, discountTotal: 40, expenseTotal: 340, totalRevenue: 7310 },
+                {
+                    id: 1796903214379, monthKey: "2026-12", closedAt: "10.12.2026 14:46:54", orderCount: 26, cashRevenue: 3880, cardRevenue: 4630, discountTotal: 80, expenseTotal: 1320, totalRevenue: 8510,
+                    itemsSummary: [
+                        { name: "Karışık Sandviç", qty: 16, total: 3680 }, { name: "Büyük Çay", qty: 12, total: 360 }, { name: "Küçük Çay", qty: 4, total: 80 }, { name: "su", qty: 4, total: 80 },
+                        { name: "Menemen", qty: 3, total: 630 }, { name: "Etli Karışık Sandviç", qty: 3, total: 1020 }, { name: "Kavurmalı Sandviç", qty: 3, total: 870 },
+                        { name: "Coca Cola", qty: 2, total: 160 }, { name: "Sade Omlet", qty: 2, total: 300 }, { name: "Gazoz", qty: 2, total: 120 },
+                        { name: "Teneke İçecekler", qty: 1, total: 80 }, { name: "kahvaltı tabağı", qty: 1, total: 250 }, { name: "Tatlı Sandviç", qty: 1, total: 230 },
+                        { name: "Kavurmalı Yumurta", qty: 1, total: 220 }, { name: "Sucuklu Yumurta", qty: 1, total: 200 }, { name: "peynir tabağı", qty: 1, total: 60 }, { name: "Kavurma Kaşar Tost", qty: 1, total: 250 }
+                    ],
+                    expenses: [
+                        { id: 1796901209770, time: "14:13", category: "Toptancı / Şarküteri", desc: "Ayçiçek Yağı", amount: 220 },
+                        { id: 1796893383580, time: "12:03", category: "Toptancı / Şarküteri", desc: "kaymak", amount: 710 },
+                        { id: 1796885585257, time: "09:53", category: "Fırın / Ekmek", desc: "ekmek", amount: 390 }
+                    ],
+                    transactions: [
+                        { id: 1796902470977, time: "14:34", source: "Gel-Al / Tezgah", method: "Nakit", discountAmount: 20, total: 400, items: [{ name: "Menemen", price: 210, qty: 2 }] },
+                        { id: 1796901660177, time: "14:21", source: "Gel-Al / Tezgah", method: "Nakit", discountAmount: 0, total: 420, items: [{ name: "Teneke İçecekler", price: 80, qty: 1 }, { name: "Etli Karışık Sandviç", price: 340, qty: 1 }] },
+                        { id: 1796900377307, time: "13:59", source: "Gel-Al / Tezgah", method: "Nakit", discountAmount: 0, total: 230, items: [{ name: "Karışık Sandviç", price: 230, qty: 1 }] },
+                        { id: 1796899671845, time: "13:47", source: "Masa 1", method: "Nakit", discountAmount: 0, total: 370, items: [{ name: "Kavurmalı Sandviç", price: 290, qty: 1 }, { name: "Coca Cola", price: 80, qty: 1 }] },
+                        { id: 1796899625603, time: "13:47", source: "Gel-Al / Tezgah", method: "Nakit", discountAmount: 0, total: 230, items: [{ name: "Karışık Sandviç", price: 230, qty: 1 }] },
+                        { id: 1796896496383, time: "12:54", source: "Gel-Al / Tezgah", method: "Nakit", discountAmount: 30, total: 200, items: [{ name: "Karışık Sandviç", price: 230, qty: 1 }] },
+                        { id: 1796894384655, time: "12:19", source: "Masa 1", method: "Kredi Kartı", discountAmount: 0, total: 150, items: [{ name: "Sade Omlet", price: 150, qty: 1 }] },
+                        { id: 1796894340592, time: "12:19", source: "Masa 1 (Parçalı)", method: "Kredi Kartı", discountAmount: 0, total: 320, items: [{ name: "Büyük Çay", price: 30, qty: 1 }, { name: "Kavurmalı Sandviç", price: 290, qty: 1 }] },
+                        { id: 1796894290450, time: "12:18", source: "Masa 1 (Parçalı)", method: "Kredi Kartı", discountAmount: 0, total: 60, items: [{ name: "Gazoz", price: 60, qty: 1 }] },
+                        { id: 1796893268040, time: "12:01", source: "Gel-Al / Tezgah", method: "Nakit", discountAmount: 0, total: 230, items: [{ name: "Karışık Sandviç", price: 230, qty: 1 }] },
+                        { id: 1796892710129, time: "11:51", source: "Gel-Al / Tezgah", method: "Nakit", discountAmount: 0, total: 230, items: [{ name: "Karışık Sandviç", price: 230, qty: 1 }] },
+                        { id: 1796890930049, time: "11:22", source: "Gel-Al / Tezgah", method: "Nakit", discountAmount: 30, total: 200, items: [{ name: "Karışık Sandviç", price: 230, qty: 1 }] },
+                        { id: 1796890869129, time: "11:21", source: "Gel-Al / Tezgah", method: "Kredi Kartı", discountAmount: 0, total: 800, items: [{ name: "Karışık Sandviç", price: 230, qty: 2 }, { name: "Etli Karışık Sandviç", price: 340, qty: 1 }] },
+                        { id: 1796883465945, time: "09:17", source: "Gel-Al / Tezgah", method: "Kredi Kartı", discountAmount: 0, total: 230, items: [{ name: "Karışık Sandviç", price: 230, qty: 1 }] },
+                        { id: 1796882083439, time: "08:54", source: "Masa 2", method: "Kredi Kartı", discountAmount: 0, total: 260, items: [{ name: "Karışık Sandviç", price: 230, qty: 1 }, { name: "Büyük Çay", price: 30, qty: 1 }] },
+                        { id: 1796881377065, time: "08:42", source: "Masa 1", method: "Kredi Kartı", discountAmount: 0, total: 320, items: [{ name: "kahvaltı tabağı", price: 250, qty: 1 }, { name: "Büyük Çay", price: 30, qty: 1 }, { name: "Küçük Çay", price: 20, qty: 1 }, { name: "su", price: 20, qty: 1 }] },
+                        { id: 1796881331568, time: "08:42", source: "Gel-Al / Tezgah", method: "Kredi Kartı", discountAmount: 0, total: 230, items: [{ name: "Karışık Sandviç", price: 230, qty: 1 }] },
+                        { id: 1796880904678, time: "08:35", source: "Gel-Al / Tezgah", method: "Nakit", discountAmount: 0, total: 250, items: [{ name: "Karışık Sandviç", price: 230, qty: 1 }, { name: "su", price: 20, qty: 1 }] },
+                        { id: 1796880480273, time: "08:28", source: "Gel-Al / Tezgah", method: "Nakit", discountAmount: 0, total: 230, items: [{ name: "Karışık Sandviç", price: 230, qty: 1 }] },
+                        { id: 1796880470396, time: "08:27", source: "Masa 2", method: "Kredi Kartı", discountAmount: 0, total: 850, items: [{ name: "Karışık Sandviç", price: 230, qty: 1 }, { name: "Kavurmalı Sandviç", price: 290, qty: 1 }, { name: "Tatlı Sandviç", price: 230, qty: 1 }, { name: "Büyük Çay", price: 30, qty: 2 }, { name: "Küçük Çay", price: 20, qty: 1 }, { name: "su", price: 20, qty: 1 }] },
+                        { id: 1796879740379, time: "08:15", source: "Masa 3", method: "Nakit", discountAmount: 0, total: 390, items: [{ name: "Büyük Çay", price: 30, qty: 1 }, { name: "Etli Karışık Sandviç", price: 340, qty: 1 }, { name: "Küçük Çay", price: 20, qty: 1 }] },
+                        { id: 1796879731156, time: "08:15", source: "Masa 1", method: "Kredi Kartı", discountAmount: 0, total: 460, items: [{ name: "Kavurmalı Yumurta", price: 220, qty: 1 }, { name: "Sade Omlet", price: 150, qty: 1 }, { name: "Büyük Çay", price: 30, qty: 1 }, { name: "Gazoz", price: 60, qty: 1 }] },
+                        { id: 1796879049891, time: "08:04", source: "Masa 2", method: "Kredi Kartı", discountAmount: 0, total: 620, items: [{ name: "Sucuklu Yumurta", price: 200, qty: 1 }, { name: "Menemen", price: 210, qty: 1 }, { name: "peynir tabağı", price: 60, qty: 1 }, { name: "Büyük Çay", price: 30, qty: 5 }] },
+                        { id: 1796878846522, time: "08:00", source: "Gel-Al / Tezgah", method: "Kredi Kartı", discountAmount: 0, total: 330, items: [{ name: "Karışık Sandviç", price: 230, qty: 1 }, { name: "su", price: 20, qty: 1 }, { name: "Coca Cola", price: 80, qty: 1 }] },
+                        { id: 1796877113559, time: "07:31", source: "Masa 3", method: "Nakit", discountAmount: 0, total: 250, items: [{ name: "Kavurma Kaşar Tost", price: 250, qty: 1 }] },
+                        { id: 1796877109440, time: "07:31", source: "Masa 4", method: "Nakit", discountAmount: 0, total: 250, items: [{ name: "Karışık Sandviç", price: 230, qty: 1 }, { name: "Küçük Çay", price: 20, qty: 1 }] }
+                    ]
+                },
+                {
+                    id: 1796817223780, monthKey: "2026-12", closedAt: "09.12.2026 14:53:43", orderCount: 24, cashRevenue: 2570, cardRevenue: 6860, discountTotal: 110, expenseTotal: 380, totalRevenue: 9430,
+                    itemsSummary: [
+                        { name: "Karışık Sandviç", qty: 25, total: 5750 }, { name: "Büyük Çay", qty: 11, total: 330 }, { name: "Küçük Çay", qty: 5, total: 100 },
+                        { name: "Sucuk Kaşar Tost", qty: 4, total: 880 }, { name: "Kutu İçecekler", qty: 4, total: 120 }, { name: "Teneke İçecekler", qty: 3, total: 240 },
+                        { name: "Etli Karışık Sandviç", qty: 2, total: 680 }, { name: "Kavurma Kaşar Tost", qty: 2, total: 500 }, { name: "Gazoz", qty: 1, total: 60 },
+                        { name: "Tatlı Sandviç", qty: 1, total: 230 }, { name: "Kavurmalı Sandviç", qty: 1, total: 290 }, { name: "Sucuklu Yumurta", qty: 1, total: 200 },
+                        { name: "peynir tabağı", qty: 1, total: 60 }, { name: "Coca Cola", qty: 1, total: 80 }, { name: "su", qty: 1, total: 20 }
+                    ],
+                    transactions: [
+                        { id: 1796812232644, time: "13:30", source: "Gel-Al / Tezgah", method: "Nakit", discountAmount: 0, items: [{ name: "Sucuk Kaşar Tost", price: 220, qty: 1 }], total: 220 },
+                        { id: 1796812005066, time: "13:26", source: "Gel-Al / Tezgah", method: "Nakit", discountAmount: 0, items: [{ name: "Sucuk Kaşar Tost", price: 220, qty: 1 }], total: 220 },
+                        { id: 1796810959007, time: "13:09", source: "Gel-Al / Tezgah", method: "Kredi Kartı", discountAmount: 0, items: [{ name: "Etli Karışık Sandviç", price: 340, qty: 1 }], total: 340 },
+                        { id: 1796809344824, time: "12:42", source: "Masa 3", method: "Kredi Kartı", discountAmount: 0, items: [{ name: "Kavurma Kaşar Tost", price: 250, qty: 1 }, { name: "Teneke İçecekler", price: 80, qty: 1 }], total: 330 },
+                        { id: 1796809298544, time: "12:41", source: "Masa 3 (Parçalı)", method: "Kredi Kartı", discountAmount: 0, items: [{ name: "Küçük Çay", price: 20, qty: 2 }, { name: "Gazoz", price: 60, qty: 1 }, { name: "Kavurma Kaşar Tost", price: 250, qty: 1 }], total: 350 },
+                        { id: 1796809104940, time: "12:38", source: "Gel-Al / Tezgah", method: "Kredi Kartı", discountAmount: 0, items: [{ name: "Tatlı Sandviç", price: 230, qty: 1 }], total: 230 },
+                        { id: 1796807889800, time: "12:18", source: "Masa 2", method: "Kredi Kartı", discountAmount: 0, items: [{ name: "Kavurmalı Sandviç", price: 290, qty: 1 }, { name: "Büyük Çay", price: 30, qty: 1 }], total: 320 },
+                        { id: 1796807863942, time: "12:17", source: "Masa 2 (Parçalı)", method: "Kredi Kartı", discountAmount: 0, items: [{ name: "Büyük Çay", price: 30, qty: 1 }, { name: "Etli Karışık Sandviç", price: 340, qty: 1 }], total: 370 },
+                        { id: 1796806490835, time: "11:54", source: "Masa 2", method: "Nakit", discountAmount: 0, items: [{ name: "Sucuklu Yumurta", price: 200, qty: 1 }, { name: "peynir tabağı", price: 60, qty: 1 }, { name: "Büyük Çay", price: 30, qty: 1 }], total: 290 },
+                        { id: 1796805898989, time: "11:44", source: "Gel-Al / Tezgah", method: "Kredi Kartı", discountAmount: 0, items: [{ name: "Karışık Sandviç", price: 230, qty: 2 }], total: 460 },
+                        { id: 1796804625799, time: "11:23", source: "Gel-Al / Tezgah", method: "Nakit", discountAmount: 30, items: [{ name: "Karışık Sandviç", price: 230, qty: 1 }], total: 200 },
+                        { id: 1796803466257, time: "11:04", source: "Gel-Al / Tezgah", method: "Kredi Kartı", discountAmount: 0, total: 480, items: [{ name: "Karışık Sandviç", price: 230, qty: 2 }, { name: "Küçük Çay", price: 20, qty: 1 }] },
+                        { id: 1796799870113, time: "10:04", source: "Gel-Al / Tezgah", method: "Kredi Kartı", discountAmount: 0, total: 140, items: [{ name: "Büyük Çay", price: 30, qty: 2 }, { name: "Coca Cola", price: 80, qty: 1 }] },
+                        { id: 1796799857946, time: "10:04", source: "Masa 1", method: "Nakit", discountAmount: 30, total: 200, items: [{ name: "Karışık Sandviç", price: 230, qty: 1 }] },
+                        { id: 1796798252884, time: "09:37", source: "Gel-Al / Tezgah", method: "Kredi Kartı", discountAmount: 0, total: 620, items: [{ name: "Karışık Sandviç", price: 230, qty: 2 }, { name: "Teneke İçecekler", price: 80, qty: 2 }] },
+                        { id: 1796796197689, time: "09:03", source: "Masa 1", method: "Nakit", discountAmount: 0, total: 490, items: [{ name: "Karışık Sandviç", price: 230, qty: 2 }, { name: "Büyük Çay", price: 30, qty: 1 }] },
+                        { id: 1796795852601, time: "08:57", source: "Masa 1", method: "Kredi Kartı", discountAmount: 0, total: 510, items: [{ name: "Karışık Sandviç", price: 230, qty: 1 }, { name: "Sucuk Kaşar Tost", price: 220, qty: 1 }, { name: "Büyük Çay", price: 30, qty: 2 }] },
+                        { id: 1796793007331, time: "08:10", source: "Gel-Al / Tezgah", method: "Kredi Kartı", discountAmount: 0, total: 1150, items: [{ name: "Karışık Sandviç", price: 230, qty: 5 }] },
+                        { id: 1796792438290, time: "08:00", source: "Gel-Al / Tezgah", method: "Nakit", discountAmount: 10, total: 220, items: [{ name: "Karışık Sandviç", price: 230, qty: 1 }] },
+                        { id: 1796791645412, time: "07:47", source: "Gel-Al / Tezgah", method: "Kredi Kartı", discountAmount: 10, total: 1040, items: [{ name: "Karışık Sandviç", price: 230, qty: 3 }, { name: "Kutu İçecekler", price: 30, qty: 4 }, { name: "Sucuk Kaşar Tost", price: 220, qty: 1 }, { name: "su", price: 20, qty: 1 }] },
+                        { id: 1796791428800, time: "07:43", source: "Gel-Al / Tezgah", method: "Nakit", discountAmount: 30, total: 200, items: [{ name: "Karışık Sandviç", price: 230, qty: 1 }] },
+                        { id: 1796790634155, time: "07:30", source: "Masa 3", method: "Nakit", discountAmount: 0, total: 250, items: [{ name: "Karışık Sandviç", price: 230, qty: 1 }, { name: "Küçük Çay", price: 20, qty: 1 }] },
+                        { id: 1796790629029, time: "07:30", source: "Masa 1", method: "Kredi Kartı", discountAmount: 0, total: 520, items: [{ name: "Karışık Sandviç", price: 230, qty: 2 }, { name: "Büyük Çay", price: 30, qty: 2 }] },
+                        { id: 1796789699973, time: "07:14", source: "Gel-Al / Tezgah", method: "Nakit", discountAmount: 0, total: 280, items: [{ name: "Karışık Sandviç", price: 230, qty: 1 }, { name: "Büyük Çay", price: 30, qty: 1 }, { name: "Küçük Çay", price: 20, qty: 1 }] }
+                    ]
+                },
+                {
+                    id: 1796733251211, monthKey: "2026-12", closedAt: "08.12.2026 15:34:11", orderCount: 19, cashRevenue: 4640, cardRevenue: 2670, discountTotal: 40, expenseTotal: 340, totalRevenue: 7310,
+                    itemsSummary: [
+                        { name: "Karışık Sandviç", qty: 15, total: 3450 }, { name: "Büyük Çay", qty: 12, total: 360 }, { name: "Küçük Çay", qty: 8, total: 160 },
+                        { name: "su", qty: 4, total: 80 }, { name: "Kavurmalı Sandviç", qty: 3, total: 870 }, { name: "Kavurma Kaşar Tost", qty: 2, total: 500 },
+                        { name: "Menemen", qty: 2, total: 420 }, { name: "Teneke İçecekler", qty: 2, total: 160 }, { name: "Etli Karışık Sandviç", qty: 1, total: 340 },
+                        { name: "Gazoz", qty: 1, total: 60 }, { name: "Tatlı Sandviç", qty: 1, total: 230 }, { name: "peynirli yumurta", qty: 1, total: 180 },
+                        { name: "Sucuk Kaşar Tost", qty: 1, total: 220 }, { name: "Ton Balıklı Sandviç", qty: 1, total: 290 }, { name: "Soda", qty: 1, total: 30 }
+                    ],
+                    transactions: [
+                        { id: 1796730349399, time: "14:45", source: "Gel-Al / Tezgah", method: "Nakit", discountAmount: 0, items: [{ name: "Karışık Sandviç", price: 230, qty: 1 }], total: 230 },
+                        { id: 1796730339813, time: "14:45", source: "Masa 3", method: "Nakit", discountAmount: 0, items: [{ name: "Kavurma Kaşar Tost", price: 250, qty: 2 }, { name: "Küçük Çay", price: 20, qty: 4 }, { name: "Büyük Çay", price: 30, qty: 2 }], total: 640 },
+                        { id: 1796724350466, time: "13:05", source: "Gel-Al / Tezgah", method: "Kredi Kartı", discountAmount: 0, items: [{ name: "su", price: 20, qty: 1 }], total: 20 },
+                        { id: 1796722958051, time: "12:42", source: "Gel-Al / Tezgah", method: "Kredi Kartı", discountAmount: 0, items: [{ name: "Etli Karışık Sandviç", price: 340, qty: 1 }, { name: "Gazoz", price: 60, qty: 1 }], total: 400 },
+                        { id: 1796722376644, time: "12:32", source: "Gel-Al / Tezgah", method: "Kredi Kartı", discountAmount: 0, items: [{ name: "Karışık Sandviç", price: 230, qty: 1 }], total: 230 },
+                        { id: 1796722360573, time: "12:32", source: "Gel-Al / Tezgah", method: "Nakit", discountAmount: 0, items: [{ name: "Karışık Sandviç", price: 230, qty: 1 }, { name: "Büyük Çay", price: 30, qty: 1 }], total: 260 },
+                        { id: 1796720148270, time: "11:55", source: "Masa 1", method: "Kredi Kartı", discountAmount: 0, items: [{ name: "Karışık Sandviç", price: 230, qty: 1 }, { name: "Kavurmalı Sandviç", price: 290, qty: 1 }, { name: "Büyük Çay", price: 30, qty: 3 }, { name: "su", price: 20, qty: 1 }, { name: "Küçük Çay", price: 20, qty: 1 }], total: 650 },
+                        { id: 1796718385094, time: "11:26", source: "Gel-Al / Tezgah", method: "Nakit", discountAmount: 0, items: [{ name: "Karışık Sandviç", price: 230, qty: 2 }], total: 460 },
+                        { id: 1796717489971, time: "11:11", source: "Masa 2", method: "Nakit", discountAmount: 0, items: [{ name: "Menemen", price: 210, qty: 1 }, { name: "Büyük Çay", price: 30, qty: 1 }], total: 240 },
+                        { id: 1796716834143, time: "11:00", source: "Masa 3", method: "Nakit", discountAmount: 0, items: [{ name: "Tatlı Sandviç", price: 230, qty: 1 }, { name: "Büyük Çay", price: 30, qty: 1 }], total: 260 },
+                        { id: 1796715059026, time: "10:30", source: "Gel-Al / Tezgah", method: "Kredi Kartı", discountAmount: 0, items: [{ name: "Karışık Sandviç", price: 230, qty: 1 }], total: 230 },
+                        { id: 1796712540092, time: "09:49", source: "Masa 3", method: "Kredi Kartı", discountAmount: 0, items: [{ name: "Teneke İçecekler", price: 80, qty: 2 }, { name: "Kavurmalı Sandviç", price: 290, qty: 1 }, { name: "Karışık Sandviç", price: 230, qty: 1 }], total: 680 },
+                        { id: 1796709311986, time: "08:55", source: "Masa 1", method: "Kredi Kartı", discountAmount: 10, items: [{ name: "Menemen", price: 210, qty: 1 }, { name: "peynirli yumurta", price: 180, qty: 1 }, { name: "Büyük Çay", price: 30, qty: 2 }, { name: "su", price: 20, qty: 1 }], total: 460 },
+                        { id: 1796709051476, time: "08:50", source: "Masa 3", method: "Nakit", discountAmount: 0, items: [{ name: "Karışık Sandviç", price: 230, qty: 2 }, { name: "Büyük Çay", price: 30, qty: 2 }, { name: "su", price: 20, qty: 1 }], total: 540 },
+                        { id: 1796704682488, time: "07:38", source: "Gel-Al / Tezgah", method: "Nakit", discountAmount: 30, items: [{ name: "Karışık Sandviç", price: 230, qty: 1 }], total: 200 },
+                        { id: 1796704513821, time: "07:35", source: "Gel-Al / Tezgah", method: "Nakit", discountAmount: 0, items: [{ name: "Sucuk Kaşar Tost", price: 220, qty: 1 }], total: 220 },
+                        { id: 1796703215959, time: "07:13", source: "Gel-Al / Tezgah", method: "Nakit", discountAmount: 0, items: [{ name: "Kavurmalı Sandviç", price: 290, qty: 1 }, { name: "Karışık Sandviç", price: 230, qty: 1 }], total: 520 },
+                        { id: 1796702727152, time: "07:05", source: "Masa 1", method: "Nakit", discountAmount: 0, items: [{ name: "Karışık Sandviç", price: 230, qty: 2 }, { name: "Küçük Çay", price: 20, qty: 2 }], total: 500 },
+                        { id: 1796700693690, time: "06:31", source: "Gel-Al / Tezgah", method: "Nakit", discountAmount: 0, items: [{ name: "Karışık Sandviç", price: 230, qty: 1 }, { name: "Ton Balıklı Sandviç", price: 290, qty: 1 }, { name: "Soda", price: 30, qty: 1 }, { name: "Küçük Çay", price: 20, qty: 1 }], total: 570 }
+                    ]
+                },
                 { id: 1796645313932, monthKey: "2026-12", closedAt: "07.12.2026 15:08:33", orderCount: 27, cashRevenue: 2970, cardRevenue: 6380, discountTotal: 40, expenseTotal: 460, totalRevenue: 9350 },
                 { id: 1796473052499, monthKey: "2026-12", closedAt: "5.12.2026 15:17:32", orderCount: 31, cashRevenue: 8080, cardRevenue: 3170, discountTotal: 50, expenseTotal: 380, totalRevenue: 11250 },
                 { id: 1796387067296, monthKey: "2026-12", closedAt: "4.12.2026 15:24:27", orderCount: 33, cashRevenue: 8530, cardRevenue: 9620, discountTotal: 35, expenseTotal: 3210, totalRevenue: 18150 },
                 { id: 1796299238887, monthKey: "2026-12", closedAt: "3.12.2026 15:00:38", orderCount: 21, cashRevenue: 4370, cardRevenue: 3240, discountTotal: 10, expenseTotal: 340, totalRevenue: 7610 },
                 { id: 1796213033065, monthKey: "2026-12", closedAt: "2.12.2026 15:03:53", orderCount: 25, cashRevenue: 3940, cardRevenue: 4860, discountTotal: 110, expenseTotal: 420, totalRevenue: 8800 },
-                { id: 1796000001001, monthKey: "2026-12", closedAt: "01.12.2026 22:00:00", orderCount: 0, cashRevenue: 3500, cardRevenue: 1840, discountTotal: 0, expenseTotal: 970, totalRevenue: 6310 }
+                {
+                    id: 1796000001001, monthKey: "2026-12", closedAt: "01.12.2026 22:00:00", orderCount: 0, cashRevenue: 3500, cardRevenue: 1840, discountTotal: 0, expenseTotal: 970, totalRevenue: 6310,
+                    expenses: [
+                        { id: 1796000001002, time: "14:00", category: "Fırın / Ekmek", desc: "Ekmek", amount: 340 },
+                        { id: 1796000001003, time: "18:00", category: "Personel / Fatura / Diğer", desc: "Genel Gider", amount: 630 }
+                    ]
+                }
             ]
         };
 
@@ -649,17 +762,33 @@
             const exp = Number(z.expenseTotal ?? z.expensesTotal ?? 0);
             const rawTot = Number(z.totalRevenue ?? z.grandTotal ?? z.total ?? 0);
             const finalTot = rawTot > 0 ? rawTot : (cash + card);
+            const txs = Array.isArray(z.transactions) ? z.transactions.map(normalizeSale) : [];
+            let summary = Array.isArray(z.itemsSummary) ? z.itemsSummary : [];
+            if (summary.length === 0 && Array.isArray(z.it)) {
+                summary = z.it.map(arr => ({ name: arr[0], qty: Number(arr[1] || 0), total: Number(arr[2] || 0) }));
+            }
+            if (summary.length === 0 && txs.length > 0) {
+                const map = new Map();
+                txs.forEach(t => (t.items || []).forEach(it => {
+                    const cur = map.get(it.name) || { name: it.name, qty: 0, total: 0 };
+                    cur.qty += Number(it.qty || 0);
+                    cur.total += Number(it.price || 0) * Number(it.qty || 0);
+                    map.set(it.name, cur);
+                }));
+                summary = Array.from(map.values()).sort((a, b) => b.qty - a.qty);
+            }
             return {
                 id: z.id || Date.now() + Math.random(),
                 monthKey: z.monthKey || '2026-12',
                 closedAt: z.closedAt || z.date || '',
-                orderCount: Number(z.orderCount ?? z.count ?? 0),
+                orderCount: Number(z.orderCount ?? z.count ?? txs.length ?? 0),
                 cashRevenue: cash,
                 cardRevenue: card,
                 discountTotal: Number(z.discountTotal ?? 0),
                 expenseTotal: exp,
                 totalRevenue: finalTot,
-                transactions: Array.isArray(z.transactions) ? z.transactions.map(normalizeSale) : [],
+                itemsSummary: summary,
+                transactions: txs,
                 expenses: Array.isArray(z.expenses) ? z.expenses : []
             };
         }
@@ -1163,15 +1292,64 @@
         function viewZReportDetail(zId) {
             const z = permanentZArchive.find(item => item.id === zId);
             if (!z) return;
-            document.getElementById('z-detail-title').textContent = `Z-Raporu Detayı • ${z.closedAt}`;
+            const norm = normalizeZReport(z);
+            document.getElementById('z-detail-title').textContent = `Z-Raporu Detayı • ${norm.closedAt}`;
+
+            const summaryHtml = (norm.itemsSummary && norm.itemsSummary.length > 0)
+                ? `<div class="space-y-1.5">
+                    <p class="text-[11px] font-extrabold text-emerald-400 uppercase tracking-wider">O Gün Satılan Ürünler Özeti</p>
+                    <div class="bg-[#090d16] border border-slate-800 rounded-xl divide-y divide-slate-800/80">
+                        ${norm.itemsSummary.map(it => `
+                            <div class="px-3 py-2 flex items-center justify-between text-xs">
+                                <span class="font-bold text-white">${it.qty}x ${it.name}</span>
+                                <span class="font-extrabold text-emerald-400">${Number(it.total || 0).toFixed(2)} ₺</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                   </div>`
+                : `<p class="text-[11px] text-slate-500 italic">Bu eski kayıt için ürün bazlı özet bulunmuyor.</p>`;
+
+            const expensesHtml = (norm.expenses && norm.expenses.length > 0)
+                ? `<div class="space-y-1.5 pt-2">
+                    <p class="text-[11px] font-extrabold text-rose-400 uppercase tracking-wider">O Günkü Kasa Giderleri</p>
+                    <div class="bg-[#090d16] border border-slate-800 rounded-xl divide-y divide-slate-800/80">
+                        ${norm.expenses.map(ex => `
+                            <div class="px-3 py-2 flex items-center justify-between text-xs">
+                                <span><b>${ex.desc}</b> <span class="text-slate-400">(${ex.time} • ${ex.category})</span></span>
+                                <span class="font-extrabold text-rose-400">-${Number(ex.amount || 0).toFixed(2)} ₺</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                   </div>`
+                : '';
+
+            const txHtml = (norm.transactions && norm.transactions.length > 0)
+                ? `<div class="space-y-1.5 pt-2">
+                    <p class="text-[11px] font-extrabold text-indigo-400 uppercase tracking-wider">Tüm Satış & Adisyon Dökümü (${norm.transactions.length} İşlem)</p>
+                    <div class="bg-[#090d16] border border-slate-800 rounded-xl divide-y divide-slate-800/80">
+                        ${norm.transactions.map(t => `
+                            <div class="px-3 py-2 space-y-0.5 text-xs">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-bold text-white">${t.time} • ${t.source} <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${t.method}</span></span>
+                                    <span class="font-extrabold text-emerald-400">${Number(t.total || 0).toFixed(2)} ₺</span>
+                                </div>
+                                <p class="text-[11px] text-slate-400">${(t.items || []).map(i => `${i.qty}x ${i.name}`).join(', ')}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                   </div>`
+                : '';
+
             document.getElementById('z-detail-body').innerHTML = `
                 <div class="grid grid-cols-2 gap-2 bg-[#090d16] p-3 rounded-xl border border-slate-800">
-                    <div>Nakit: <b class="text-emerald-400">${Number(z.cashRevenue).toFixed(2)} ₺</b></div>
-                    <div>Kart: <b class="text-blue-400">${Number(z.cardRevenue).toFixed(2)} ₺</b></div>
-                    <div>Gider: <b class="text-rose-400">${Number(z.expenseTotal).toFixed(2)} ₺</b></div>
-                    <div>Toplam Ciro: <b class="text-white">${Number(z.totalRevenue).toFixed(2)} ₺</b></div>
+                    <div>Nakit: <b class="text-emerald-400">${Number(norm.cashRevenue).toFixed(2)} ₺</b></div>
+                    <div>Kart: <b class="text-blue-400">${Number(norm.cardRevenue).toFixed(2)} ₺</b></div>
+                    <div>Gider: <b class="text-rose-400">${Number(norm.expenseTotal).toFixed(2)} ₺</b></div>
+                    <div>Toplam Ciro: <b class="text-white">${Number(norm.totalRevenue).toFixed(2)} ₺</b></div>
                 </div>
-                <p class="text-[11px] text-slate-400 pt-1">Adisyon Sayısı: ${z.orderCount}</p>
+                ${summaryHtml}
+                ${expensesHtml}
+                ${txHtml}
             `;
             document.getElementById('z-detail-modal').classList.remove('hidden');
         }
@@ -1405,6 +1583,8 @@
                     const nextVal = Number(norm.totalRevenue ?? norm.total ?? norm.amount ?? 0);
                     if (prevVal === 0 && nextVal > 0) {
                         map.set(key, norm);
+                    } else if (Array.isArray(norm.transactions) && norm.transactions.length > (prev.transactions?.length || 0)) {
+                        map.set(key, { ...prev, transactions: norm.transactions, itemsSummary: norm.itemsSummary, expenses: norm.expenses?.length ? norm.expenses : prev.expenses });
                     }
                 }
             });
@@ -1439,7 +1619,13 @@
 
         function applyEmbeddedBackupDirectly() {
             const deletedZ = new Set(getDeletedZIds());
-            healAndRestoreEmbeddedBaseline();
+            const alreadySeeded = localStorage.getItem('pos_baseline_2026_12_11_seeded') === 'true';
+            const hasNoRealData = permanentZArchive.length === 0 && salesHistory.length === 0;
+
+            if (!alreadySeeded || hasNoRealData) {
+                healAndRestoreEmbeddedBaseline();
+                localStorage.setItem('pos_baseline_2026_12_11_seeded', 'true');
+            }
             permanentZArchive = permanentZArchive.filter(z => !deletedZ.has(String(z.id)));
             persistAllData();
         }
