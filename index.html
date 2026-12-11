@@ -1246,12 +1246,39 @@
             banner.classList.add('hidden');
         }
 
-        function checkForAppUpdates(manual = false) {
-            if (manual) showToast('Uygulama güncel sürümde çalışıyor.', 'success');
+        // ==========================================
+        // OTOMATİK CANLI SAYFA GÜNCELLEME (KENDİ KENDİNE YENİLEME)
+        // ==========================================
+        let initialPageSignature = null;
+        let isReloadingForUpdate = false;
+
+        async function checkForAppUpdates(manual = false) {
+            if (isReloadingForUpdate) return;
+            try {
+                const pageUrl = window.location.href.split('#')[0].split('?')[0];
+                if (!pageUrl.startsWith('http')) return;
+                const res = await fetch(`${pageUrl}?_v=${Date.now()}`, { cache: 'no-store' });
+                if (!res.ok) return;
+                const html = await res.text();
+                if (!html || html.length < 1000) return;
+                const sig = html.length + '_' + html.slice(-400);
+                if (!initialPageSignature) {
+                    initialPageSignature = sig;
+                    if (manual) showToast('Uygulama güncel sürümde çalışıyor.', 'success');
+                } else if (sig !== initialPageSignature) {
+                    isReloadingForUpdate = true;
+                    showToast('Yeni güncelleme algılandı, sayfa otomatik yenileniyor...', 'info');
+                    setTimeout(() => {
+                        window.location.replace(`${pageUrl}?_r=${Date.now()}`);
+                    }, 1200);
+                } else if (manual) {
+                    showToast('Uygulama güncel sürümde çalışıyor.', 'success');
+                }
+            } catch (e) {}
         }
 
         // ==========================================
-        // HIZLI ÇOKLU CİHAZ BULUT SENKRONİZASYON MOTORU (TEK PAKET LZ-STRING + NTFY)
+        // ÇOKLU CİHAZ BULUT SENKRONİZASYON MOTORU (ÖNCEKİ ÇALIŞAN MİMARİ)
         // ==========================================
         let cloudSyncRoom = localStorage.getItem('pos_cloud_sync_room') || 'nadir1';
         let lastKnownCloudTimestamp = Number(localStorage.getItem('pos_cloud_last_ts') || 0);
@@ -1264,11 +1291,7 @@
         }
 
         function getCloudTopicUrl(roomCode) {
-            return `https://ntfy.sh/beyoglu_pos_sync_v16_${getCleanRoomCode(roomCode)}`;
-        }
-
-        function getCloudBackupTopicUrl(roomCode) {
-            return `https://ntfy.sh/beyoglu_pos_bkp_v16_${getCleanRoomCode(roomCode)}`;
+            return `https://ntfy.sh/beyoglu_pos_sync_v14_${getCleanRoomCode(roomCode)}`;
         }
 
         function compressSyncData(str) {
@@ -1311,7 +1334,7 @@
 
         function buildCompactSyncString(ts) {
             const compactObj = {
-                v: 16,
+                v: 14,
                 u: ts || Date.now(),
                 m: menuItems,
                 t: tables.filter(tb => (tb.orders && tb.orders.length > 0) || (tb.discount && tb.discount.value > 0)).map(tb => ({
@@ -1544,30 +1567,22 @@
 
             try {
                 const compressed = compressSyncData(buildCompactSyncString(nowTs));
-                const chunkSize = 2800;
+                const chunkSize = 2500;
                 const totalChunks = Math.max(1, Math.ceil(compressed.length / chunkSize));
-                const urls = [getCloudTopicUrl(cloudSyncRoom), getCloudBackupTopicUrl(cloudSyncRoom)];
-                let delivered = false;
-                let lastErr = null;
+                const topicUrl = getCloudTopicUrl(cloudSyncRoom);
 
-                for (const baseUrl of urls) {
-                    try {
-                        for (let idx = 0; idx < totalChunks; idx++) {
-                            const partData = compressed.slice(idx * chunkSize, (idx + 1) * chunkSize);
-                            const res = await fetch(baseUrl, {
-                                method: 'POST',
-                                body: JSON.stringify({ u: nowTs, i: idx, n: totalChunks, d: partData })
-                            });
-                            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                        }
-                        delivered = true;
-                        break;
-                    } catch (err) {
-                        lastErr = err;
+                for (let idx = 0; idx < totalChunks; idx++) {
+                    const partData = compressed.slice(idx * chunkSize, (idx + 1) * chunkSize);
+                    const res = await fetch(topicUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+                        body: JSON.stringify({ u: nowTs, i: idx, n: totalChunks, d: partData })
+                    });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    if (totalChunks > 1 && idx < totalChunks - 1) {
+                        await new Promise(r => setTimeout(r, 180));
                     }
                 }
-
-                if (!delivered) throw (lastErr || new Error('Bulut sunucusuna ulaşılamadı'));
 
                 updateCloudStatusUI('connected', 'Bulut Güncel', `Gönderildi • ${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu`);
                 if (showNotify) {
@@ -1590,26 +1605,14 @@
             if (forceShowToast) updateCloudStatusUI('syncing', 'Çekiliyor...', 'Buluttaki en son kayıt aranıyor...');
 
             try {
-                const urls = [getCloudTopicUrl(cloudSyncRoom), getCloudBackupTopicUrl(cloudSyncRoom)];
-                let rawText = '';
-                let fetchedOk = false;
+                const topicUrl = getCloudTopicUrl(cloudSyncRoom);
+                const res = await fetch(`${topicUrl}/json?poll=1&since=24h&_t=${Date.now()}`, {
+                    method: 'GET',
+                    cache: 'no-store'
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
-                for (const baseUrl of urls) {
-                    try {
-                        const res = await fetch(`${baseUrl}/json?poll=1&since=24h&_t=${Date.now()}`, {
-                            method: 'GET',
-                            cache: 'no-store'
-                        });
-                        if (res.ok) {
-                            rawText = await res.text();
-                            fetchedOk = true;
-                            break;
-                        }
-                    } catch (err) {}
-                }
-
-                if (!fetchedOk) throw new Error('Bulut sunucularına ulaşılamadı');
-
+                const rawText = await res.text();
                 const lines = rawText.trim().split('\n').filter(Boolean);
                 const batches = {};
 
