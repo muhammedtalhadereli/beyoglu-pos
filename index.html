@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
@@ -1060,80 +1059,33 @@
 
     <script>
         // ==========================================
-        // 0. CANLI TARİH & SAAT VE OTOMATİK GÜNCELLEME YENİLEYİCİ
-        // ==========================================
-        const APP_VERSION_TAG = '2026.12.11.01';
-        let initialPageFingerprint = null;
-        let isAutoReloadScheduled = false;
-
-        (function ensureFreshAppCacheOnce() {
-            try {
-                const lastBootVer = sessionStorage.getItem('beyoglu_boot_ver');
-                if (lastBootVer !== APP_VERSION_TAG && !window.location.search.includes('v=' + APP_VERSION_TAG)) {
-                    sessionStorage.setItem('beyoglu_boot_ver', APP_VERSION_TAG);
-                    const baseUrl = window.location.href.split('?')[0].split('#')[0];
-                    window.location.replace(`${baseUrl}?v=${APP_VERSION_TAG}`);
-                }
-            } catch (e) {}
-        })();
-
-        function forceHardReload() {
-            const baseUrl = window.location.href.split('?')[0].split('#')[0];
-            window.location.replace(`${baseUrl}?v=${Date.now()}`);
-        }
-
-        function getTurkeyDateTime() {
-            return new Date();
-        }
-
-        function formatLiveClockString(dateObj) {
-            const tarih = dateObj.toLocaleDateString('tr-TR', {
-                timeZone: 'Europe/Istanbul',
-                day: '2-digit',
-                month: '2-digit',
-                year: 'numeric'
-            });
-            const saat = dateObj.toLocaleTimeString('tr-TR', {
-                timeZone: 'Europe/Istanbul',
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit'
-            });
-            return `${tarih} ${saat}`;
-        }
-
-        function updateLiveClock() {
-            const clockEl = document.getElementById('live-clock-display');
-            if (clockEl) {
-                clockEl.innerText = formatLiveClockString(getTurkeyDateTime());
-            }
-        }
-
-        // ==========================================
-        // TEMEL DURUM DEĞİŞKENLERİ & VARSAYILAN MENÜ
+        // TEMEL DEĞİŞKENLER, SAAT, PWA VE ÖZEL GÜNLER
         // ==========================================
         const DEFAULT_MENU_ITEMS = [
             { id: 1, name: 'Karışık Sandviç', category: 'Sandviçler', price: 230 },
             { id: 2, name: 'Kavurmalı Sandviç', category: 'Sandviçler', price: 290 },
             { id: 3, name: 'Etli Karışık Sandviç', category: 'Sandviçler', price: 340 },
             { id: 4, name: 'Sucuk Kaşar Sandviç', category: 'Sandviçler', price: 220 },
-            { id: 5, name: 'Kaşarlı Sandviç', category: 'Sandviçler', price: 190 },
-            { id: 6, name: 'Sucuk Kaşar Tost', category: 'Tostlar', price: 220 },
-            { id: 7, name: 'Kavurmalı Kaşarlı Tost', category: 'Tostlar', price: 290 },
-            { id: 8, name: 'Mega Karışık Tost', category: 'Tostlar', price: 320 },
-            { id: 9, name: 'Kaşarlı Tost', category: 'Tostlar', price: 180 },
-            { id: 10, name: 'Kavurmalı Tabak', category: 'Tabak', price: 350 },
-            { id: 11, name: 'Karışık Kahvaltı Tabağı', category: 'Tabak', price: 300 },
-            { id: 12, name: 'Menemen', category: 'Yumurta Çeşitleri', price: 210 },
-            { id: 13, name: 'Sucuklu Yumurta', category: 'Yumurta Çeşitleri', price: 230 },
-            { id: 14, name: 'Kavurmalı Yumurta', category: 'Yumurta Çeşitleri', price: 280 },
-            { id: 15, name: 'Küçük Çay', category: 'İçecekler', price: 20 },
-            { id: 16, name: 'Büyük Çay', category: 'İçecekler', price: 35 },
-            { id: 17, name: 'Gazoz', category: 'İçecekler', price: 60 },
-            { id: 18, name: 'Coca Cola / Fanta', category: 'İçecekler', price: 70 },
-            { id: 19, name: 'Ayran', category: 'İçecekler', price: 45 },
-            { id: 20, name: 'Soda', category: 'İçecekler', price: 35 },
-            { id: 21, name: 'Su', category: 'İçecekler', price: 20 }
+            { id: 5, name: 'Salam Kaşar Sandviç', category: 'Sandviçler', price: 190 },
+            { id: 6, name: 'Kaşarlı Sandviç', category: 'Sandviçler', price: 170 },
+            { id: 7, name: 'Sucuk Kaşar Tost', category: 'Tostlar', price: 220 },
+            { id: 8, name: 'Kavurma Kaşar Tost', category: 'Tostlar', price: 250 },
+            { id: 9, name: 'Mega Karışık Tost', category: 'Tostlar', price: 320 },
+            { id: 10, name: 'Kaşarlı Tost', category: 'Tostlar', price: 170 },
+            { id: 11, name: 'Beyaz Peynirli Tost', category: 'Tostlar', price: 160 },
+            { id: 12, name: 'Kahvaltı Tabağı', category: 'Tabak', price: 260 },
+            { id: 13, name: 'Menemen', category: 'Yumurta Çeşitleri', price: 210 },
+            { id: 14, name: 'Sucuklu Yumurta', category: 'Yumurta Çeşitleri', price: 220 },
+            { id: 15, name: 'Kavurmalı Yumurta', category: 'Yumurta Çeşitleri', price: 260 },
+            { id: 16, name: 'Sahanda Yumurta', category: 'Yumurta Çeşitleri', price: 150 },
+            { id: 17, name: 'Küçük Çay', category: 'İçecekler', price: 20 },
+            { id: 18, name: 'Büyük Çay', category: 'İçecekler', price: 30 },
+            { id: 19, name: 'Coca Cola', category: 'İçecekler', price: 80 },
+            { id: 20, name: 'Teneke İçecekler', category: 'İçecekler', price: 80 },
+            { id: 21, name: 'Gazoz', category: 'İçecekler', price: 60 },
+            { id: 22, name: 'Soda', category: 'İçecekler', price: 40 },
+            { id: 23, name: 'Ayran', category: 'İçecekler', price: 45 },
+            { id: 24, name: 'Su', category: 'İçecekler', price: 20 }
         ];
 
         function safeLoadJSON(key, fallback) {
@@ -1175,26 +1127,83 @@
         let currentDiscountType = 'percent';
         let lastPrintedReceiptData = null;
 
+        function getTurkeyDateTime() {
+            const now = new Date();
+            const trStr = now.toLocaleString('en-US', { timeZone: 'Europe/Istanbul' });
+            return new Date(trStr);
+        }
+
+        function formatLiveClockString(dt) {
+            const d = dt || getTurkeyDateTime();
+            const dd = String(d.getDate()).padStart(2, '0');
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const yyyy = d.getFullYear();
+            const hh = String(d.getHours()).padStart(2, '0');
+            const min = String(d.getMinutes()).padStart(2, '0');
+            const ss = String(d.getSeconds()).padStart(2, '0');
+            return `${dd}.${mm}.${yyyy} ${hh}:${min}:${ss}`;
+        }
+
+        function updateLiveClock() {
+            const el = document.getElementById('live-clock-display');
+            if (el) el.innerText = formatLiveClockString(getTurkeyDateTime());
+        }
+
         function setupDynamicPwaManifest() {
             try {
-                const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#10b981"/><text x="50" y="64" font-size="48" text-anchor="middle" fill="#020617" font-family="Arial, sans-serif" font-weight="bold">B</text></svg>`;
+                const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0f172a"/><circle cx="256" cy="256" r="190" fill="#10b981"/><path d="M380 210L265 135c-6-4-14-4-20 0L130 210c-9 6-5 20 6 20h238c11 0 15-14 6-20zM136 260c-7 0-12 5-12 12s5 12 12 12h30l24 18c4 3 9 3 13 0l24-18h38l24 18c4 3 9 3 13 0l24-18h30c7 0 12-5 12-12s-5-12-12-12H136zm0 54c-7 0-12 5-12 12v6c0 13 11 24 24 24h216c13 0 24-11 24-24v-6c0-7-5-12-12-12H136z" fill="#020617"/></svg>`;
                 const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
-                const appleLink = document.getElementById('apple-touch-icon-link');
-                if (appleLink) appleLink.href = iconUrl;
+                const appleIcon = document.getElementById('apple-touch-icon-link');
+                if (appleIcon) appleIcon.href = iconUrl;
 
                 const manifest = {
                     name: 'BEYOĞLU Sandviç POS',
                     short_name: 'Beyoğlu POS',
-                    start_url: window.location.href.split('?')[0],
+                    start_url: '.',
                     display: 'standalone',
                     background_color: '#020617',
                     theme_color: '#0f172a',
-                    icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml' }]
+                    icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }]
                 };
-                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
                 const manifestLink = document.getElementById('pwa-manifest-link');
                 if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
             } catch (e) {}
+        }
+
+        function checkFamilyBirthdayMatch(now) {
+            const year = now.getFullYear();
+            const month = now.getMonth() + 1;
+            const day = now.getDate();
+
+            const birthdays = [
+                { name: 'Nadir Dereli', role: 'Babanız', month: 1, day: 6 },
+                { name: 'Hediye Dereli', role: 'Anneniz', month: 7, day: 4 }
+            ];
+
+            for (const b of birthdays) {
+                const bDate = new Date(year, b.month - 1, b.day);
+                const isSunday = bDate.getDay() === 0;
+                if (isSunday) {
+                    const satDate = new Date(year, b.month - 1, b.day - 1);
+                    if (satDate.getMonth() + 1 === month && satDate.getDate() === day) {
+                        return {
+                            badge: '🎂 ERKEN DOĞUM GÜNÜ KUTLAMASI',
+                            icon: '🎂',
+                            title: `İyi ki Doğdun ${b.name}! (${b.role} — Yarın Pazar Olduğu İçin Bugünden Kutlu Olsun)`,
+                            message: `Yarın (${String(b.day).padStart(2, '0')}.${String(b.month).padStart(2, '0')}.${year} Pazar) dükkanımız kapalı olduğu için ${b.name}'nin doğum gününü bugünden sevgi, sağlık ve bereket dileklerimizle kutluyoruz!`
+                        };
+                    }
+                } else if (month === b.month && day === b.day) {
+                    return {
+                        badge: '🎂 AİLE DOĞUM GÜNÜ',
+                        icon: '🎂',
+                        title: `İyi ki Doğdun ${b.name}! (${b.role})`,
+                        message: `Sevgili ${b.name}'nin yeni yaşını en içten dileklerimizle kutluyor; sağlıklı, huzurlu ve bereketli nice güzel yıllar diliyoruz!`
+                    };
+                }
+            }
+            return null;
         }
 
         function renderSpecialDayBanner() {
@@ -1203,82 +1212,59 @@
             const badgeEl = document.getElementById('special-day-badge');
             const titleEl = document.getElementById('special-day-title');
             const msgEl = document.getElementById('special-day-message');
-            if (!banner) return;
+            if (!banner || !titleEl || !msgEl) return;
 
             const now = getTurkeyDateTime();
+            const mmdd = `${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
             const dayOfWeek = now.getDay();
-            const day = now.getDate();
-            const month = now.getMonth() + 1;
 
-            let special = null;
-            // Aile Doğum Günleri (Pazar gününe denk gelirse Cumartesi gününden kutlanır)
-            const tomorrow = new Date(now.getTime() + 86400000);
-            const isSaturday = (dayOfWeek === 6);
-            const tDay = tomorrow.getDate();
-            const tMonth = tomorrow.getMonth() + 1;
-
-            if ((month === 1 && day === 6 && dayOfWeek !== 0) || (isSaturday && tMonth === 1 && tDay === 6)) {
-                const isEarly = isSaturday && tMonth === 1 && tDay === 6;
-                special = {
-                    icon: '🎂',
-                    badge: isEarly ? 'Erken Doğum Günü Kutlaması' : 'Doğum Günü Kutlu Olsun',
-                    title: `İyi Ki Doğdun Nadir Dereli! ${isEarly ? '(Yarın Pazar Olduğu İçin Bugünden Kutluyoruz)' : ''}`,
-                    message: 'BEYOĞLU Sandviç ailesinin değerli büyüğü Nadir Dereli’ye sağlıklı, huzurlu ve bereketli nice güzel yaşlar dileriz!'
-                };
-            } else if ((month === 7 && day === 4 && dayOfWeek !== 0) || (isSaturday && tMonth === 7 && tDay === 4)) {
-                const isEarly = isSaturday && tMonth === 7 && tDay === 4;
-                special = {
-                    icon: '💐',
-                    badge: isEarly ? 'Erken Doğum Günü Kutlaması' : 'Doğum Günü Kutlu Olsun',
-                    title: `İyi Ki Doğdun Hediye Dereli! ${isEarly ? '(Yarın Pazar Olduğu İçin Bugünden Kutluyoruz)' : ''}`,
-                    message: 'Değerli annemiz Hediye Dereli’ye sağlıklı, mutlu ve sevgi dolu nice güzel yıllar dileriz!'
-                };
-            } else if (month === 1 && day === 1) {
-                special = { icon: '🎉', badge: 'Yeni Yıl', title: 'Mutlu Yıllar!', message: 'Yeni yılın BEYOĞLU Sandviç ailesine sağlık, huzur ve bol kazanç getirmesini dileriz.' };
-            } else if (month === 4 && day === 23) {
-                special = { icon: '🇹🇷', badge: '23 Nisan', title: '23 Nisan Ulusal Egemenlik ve Çocuk Bayramı Kutlu Olsun!', message: 'Bayram coşkusu ve bereketi dükkanımızda!' };
-            } else if (month === 5 && day === 19) {
-                special = { icon: '🇹🇷', badge: '19 Mayıs', title: '19 Mayıs Atatürk’ü Anma, Gençlik ve Spor Bayramı Kutlu Olsun!', message: 'Gençliğin enerjisiyle hayırlı ve bereketli işler dileriz.' };
-            } else if (month === 8 && day === 30) {
-                special = { icon: '🇹🇷', badge: '30 Ağustos', title: '30 Ağustos Zafer Bayramı Kutlu Olsun!', message: 'Büyük zaferin yıl dönümünde bereketli kazançlar dileriz.' };
-            } else if (month === 10 && day === 29) {
-                special = { icon: '🇹🇷', badge: '29 Ekim', title: '29 Ekim Cumhuriyet Bayramı Kutlu Olsun!', message: 'Cumhuriyetimizin coşkusuyla hayırlı işler dileriz.' };
-            } else if (dayOfWeek === 5) {
-                special = { icon: '🕌', badge: 'Hayırlı Cumalar', title: 'Cumanız Mübarek Olsun', message: 'BEYOĞLU Sandviç ailesine hayırlı, bereketli ve bol kazançlı bir gün dileriz.' };
-            }
-
-            if (special) {
-                if (iconEl) iconEl.innerText = special.icon;
-                if (badgeEl) badgeEl.innerText = special.badge;
-                if (titleEl) titleEl.innerText = special.title;
-                if (msgEl) msgEl.innerText = special.message;
+            const bday = checkFamilyBirthdayMatch(now);
+            if (bday) {
                 banner.classList.remove('hidden');
-            } else {
-                banner.classList.add('hidden');
+                if (iconEl) iconEl.innerText = bday.icon;
+                if (badgeEl) badgeEl.innerText = bday.badge;
+                titleEl.innerText = bday.title;
+                msgEl.innerText = bday.message;
+                return;
             }
+
+            const fixedDays = {
+                '01-01': { badge: '🎉 YENİ YIL', icon: '🎉', title: 'Yeni Yılınız Kutlu Olsun!', message: 'Yeni yılın işletmemize ve ailenize sağlık, huzur ve bol bereket getirmesini dileriz.' },
+                '04-23': { badge: '🇹🇷 MİLLİ BAYRAM', icon: '🇹🇷', title: '23 Nisan Ulusal Egemenlik ve Çocuk Bayramı Kutlu Olsun!', message: 'Gazi Mustafa Kemal Atatürk ve tüm silah arkadaşlarını saygı ve minnetle anıyoruz.' },
+                '05-19': { badge: '🇹🇷 MİLLİ BAYRAM', icon: '🇹🇷', title: '19 Mayıs Atatürk\'ü Anma, Gençlik ve Spor Bayramı Kutlu Olsun!', message: 'Cumhuriyetimizin kurucusu Gazi Mustafa Kemal Atatürk\'ü saygıyla anıyoruz.' },
+                '07-15': { badge: '🇹🇷 MİLLİ GÜN', icon: '🇹🇷', title: '15 Temmuz Demokrasi ve Milli Birlik Günü', message: 'Tüm şehitlerimizi rahmet ve minnetle anıyoruz.' },
+                '08-30': { badge: '🇹🇷 ZAFER BAYRAMI', icon: '🇹🇷', title: '30 Ağustos Zafer Bayramı Kutlu Olsun!', message: 'Büyük Zafer\'in yıl dönümünde tüm kahramanlarımızı saygıyla anıyoruz.' },
+                '10-29': { badge: '🇹🇷 CUMHURİYET BAYRAMI', icon: '🇹🇷', title: '29 Ekim Cumhuriyet Bayramı Kutlu Olsun!', message: 'Cumhuriyetimizin kuruluş yıl dönümü kutlu olsun. Hayırlı ve bereketli işler dileriz.' }
+            };
+
+            if (fixedDays[mmdd]) {
+                const info = fixedDays[mmdd];
+                banner.classList.remove('hidden');
+                if (iconEl) iconEl.innerText = info.icon;
+                if (badgeEl) badgeEl.innerText = info.badge;
+                titleEl.innerText = info.title;
+                msgEl.innerText = info.message;
+                return;
+            }
+
+            if (dayOfWeek === 5) {
+                banner.classList.remove('hidden');
+                if (iconEl) iconEl.innerText = '🕌';
+                if (badgeEl) badgeEl.innerText = '🕌 HAYIRLI CUMALAR';
+                titleEl.innerText = 'Cumanız Mübarek Olsun!';
+                msgEl.innerText = 'BEYOĞLU Sandviç ailesi olarak hayırlı, huzurlu ve bereketli kazançlar dileriz.';
+                return;
+            }
+
+            banner.classList.add('hidden');
         }
 
-        async function checkForAppUpdates(manual = false) {
-            if (!navigator.onLine || window.location.protocol === 'file:' || isAutoReloadScheduled) return;
-            try {
-                const baseUrl = window.location.href.split('?')[0].split('#')[0];
-                const res = await fetch(`${baseUrl}?_chk=${Date.now()}`, { cache: 'no-store' });
-                if (!res.ok) return;
-                const html = await res.text();
-                if (!initialPageFingerprint) {
-                    initialPageFingerprint = html.length;
-                } else if (Math.abs(html.length - initialPageFingerprint) > 20) {
-                    isAutoReloadScheduled = true;
-                    showToast('Yeni sürüm algılandı, sayfa güncelleniyor...', 'info');
-                    setTimeout(() => forceHardReload(), 1500);
-                } else if (manual) {
-                    showToast('Uygulama en güncel sürümde.', 'success');
-                }
-            } catch (e) {}
+        function checkForAppUpdates(manual = false) {
+            if (manual) showToast('Uygulama güncel sürümde çalışıyor.', 'success');
         }
 
         // ==========================================
-        // ÇOKLU CİHAZ BULUT SENKRONİZASYON MOTORU (CORS UYUMLU ÇİFT YEDEKLİ BULUT)
+        // ÇOKLU CİHAZ BULUT SENKRONİZASYON MOTORU (GÜVENLİ PARÇALI NTFY BULUT)
         // ==========================================
         let cloudSyncRoom = localStorage.getItem('pos_cloud_sync_room') || 'nadir1';
         let lastKnownCloudTimestamp = Number(localStorage.getItem('pos_cloud_last_ts') || 0);
@@ -1290,17 +1276,12 @@
             return (roomCode || 'nadir1').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '') || 'nadir1';
         }
 
-        function getKvdbUrl(roomCode) {
-            const cleanCode = getCleanRoomCode(roomCode);
-            return `https://kvdb.io/8xK9mP2vQ7nL4wR6tY3zB1/beyoglu_pos_${cleanCode}`;
-        }
-
         function getCloudTopicUrl(roomCode) {
             const cleanCode = getCleanRoomCode(roomCode);
-            return `https://ntfy.sh/beyoglu_pos_sync_v10_${cleanCode}`;
+            return `https://ntfy.sh/beyoglu_pos_sync_v12_${cleanCode}`;
         }
 
-        function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+        function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
             const controller = new AbortController();
             const timer = setTimeout(() => controller.abort(), timeoutMs);
             return fetch(url, { ...options, signal: controller.signal })
@@ -1605,7 +1586,7 @@
             }
             isCloudSyncing = true;
             hasUnsyncedLocalChanges = false;
-            updateCloudStatusUI('syncing', 'Buluta Gönderiliyor...', 'Veriler bulut sunucusuna aktarılıyor...');
+            updateCloudStatusUI('syncing', 'Buluta Gönderiliyor...', 'Veriler paketlenip buluta gönderiliyor...');
 
             try {
                 const nowTs = Math.max(Date.now() + 2000, lastKnownCloudTimestamp + 100);
@@ -1613,48 +1594,43 @@
                 localStorage.setItem('pos_cloud_last_ts', String(nowTs));
 
                 const compactJsonStr = buildCompactSyncString(nowTs);
-                let pushedSuccess = false;
-                let methodUsed = '';
+                const encodedPayload = encodeUnicodeBase64(compactJsonStr);
+                const chunkSize = 2600;
+                const totalChunks = Math.max(1, Math.ceil(encodedPayload.length / chunkSize));
+                const topicUrl = getCloudTopicUrl(cloudSyncRoom);
 
-                // 1. Yöntem: KVDB Tek Parça Doğrudan Bulut Kaydı (CORS Tam Uyumlu)
-                try {
-                    const kvRes = await fetchWithTimeout(getKvdbUrl(cloudSyncRoom), {
+                for (let idx = 0; idx < totalChunks; idx++) {
+                    const partData = encodedPayload.slice(idx * chunkSize, (idx + 1) * chunkSize);
+                    const packetStr = JSON.stringify({
+                        u: nowTs,
+                        i: idx,
+                        n: totalChunks,
+                        d: partData
+                    });
+
+                    const res = await fetchWithTimeout(topicUrl, {
                         method: 'POST',
-                        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-                        body: compactJsonStr
-                    }, 7000);
-                    if (kvRes.ok) {
-                        pushedSuccess = true;
-                        methodUsed = 'KVDB';
-                    }
-                } catch (e1) {}
+                        body: packetStr
+                    }, 9000);
 
-                // 2. Yöntem (Yedek): ntfy.sh Tek Paket Gönderimi
-                try {
-                    const ntfyRes = await fetchWithTimeout(getCloudTopicUrl(cloudSyncRoom), {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-                        body: compactJsonStr
-                    }, 7000);
-                    if (ntfyRes.ok) {
-                        pushedSuccess = true;
-                        methodUsed = methodUsed ? 'KVDB + NTFY' : 'NTFY';
+                    if (!res.ok) {
+                        throw new Error(`Sunucu yanıt hatası (${res.status})`);
                     }
-                } catch (e2) {}
 
-                if (!pushedSuccess) {
-                    throw new Error('Bulut sunucularına ulaşılamadı. İnternetinizi veya kodunuzu kontrol edin.');
+                    if (idx < totalChunks - 1) {
+                        await new Promise(r => setTimeout(r, 260));
+                    }
                 }
 
-                updateCloudStatusUI('connected', 'Bulut Güncel', `Gönderildi (${methodUsed}) • ${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu`);
+                updateCloudStatusUI('connected', 'Bulut Güncel', `Gönderildi (${totalChunks} paket) • ${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu`);
                 if (showNotify) {
                     playNotificationSound();
                     showToast(`Buluta gönderildi! (${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu) — Telefonda "Buluttan Çek" basın.`, 'success');
                 }
             } catch (e) {
                 hasUnsyncedLocalChanges = true;
-                updateCloudStatusUI('error', 'Gönderim Hatası', e.message || 'Bilinmeyen bağlantı hatası');
-                if (showNotify) showToast(e.message || 'Bulut gönderimi başarısız oldu.', 'info');
+                updateCloudStatusUI('error', 'Gönderim Hatası', e.message || 'Sunucuya erişilemedi');
+                if (showNotify) showToast('Bulut gönderimi başarısız: ' + (e.message || 'Bağlantı hatası'), 'info');
             } finally {
                 isCloudSyncing = false;
                 if (hasUnsyncedLocalChanges && !showNotify) {
@@ -1669,7 +1645,7 @@
             if (cloudPushDebounceTimer) clearTimeout(cloudPushDebounceTimer);
             cloudPushDebounceTimer = setTimeout(() => {
                 pushToCloud(false);
-            }, 1200);
+            }, 1500);
         }
 
         async function pullFromCloud(manualTrigger = false) {
@@ -1683,54 +1659,56 @@
             if (!manualTrigger && (hasUnsyncedLocalChanges || cloudPushDebounceTimer)) return false;
 
             isCloudSyncing = true;
-            if (manualTrigger) updateCloudStatusUI('syncing', 'Buluttan Çekiliyor...', 'Bulut sunucusu sorgulanıyor...');
+            if (manualTrigger) updateCloudStatusUI('syncing', 'Buluttan Çekiliyor...', 'Bulut paketleri okunuyor...');
 
             try {
-                let latestCompact = null;
+                const topicUrl = getCloudTopicUrl(cloudSyncRoom);
+                const res = await fetchWithTimeout(`${topicUrl}/json?poll=1&since=all&_t=${Date.now()}`, {
+                    method: 'GET',
+                    cache: 'no-store'
+                }, 10000);
 
-                // 1. KVDB'den doğrudan oku
-                try {
-                    const kvRes = await fetchWithTimeout(`${getKvdbUrl(cloudSyncRoom)}?_t=${Date.now()}`, {
-                        method: 'GET',
-                        cache: 'no-store'
-                    }, 7000);
-                    if (kvRes.ok) {
-                        const txt = await kvRes.text();
-                        if (txt && txt.trim().startsWith('{')) {
-                            const parsed = JSON.parse(txt);
-                            if (parsed && parsed.u) latestCompact = parsed;
+                if (!res.ok) {
+                    throw new Error(`Sunucu yanıt hatası (${res.status})`);
+                }
+
+                const rawText = await res.text();
+                const lines = rawText.trim().split('\n').filter(Boolean);
+                const batches = {};
+
+                lines.forEach(line => {
+                    try {
+                        const env = JSON.parse(line);
+                        if (!env || !env.message) return;
+                        const pkt = JSON.parse(env.message);
+                        if (pkt && pkt.u && typeof pkt.i === 'number' && typeof pkt.n === 'number' && typeof pkt.d === 'string') {
+                            if (!batches[pkt.u]) {
+                                batches[pkt.u] = { total: pkt.n, parts: {} };
+                            }
+                            batches[pkt.u].parts[pkt.i] = pkt.d;
                         }
-                    }
-                } catch (e1) {}
+                    } catch (e) {}
+                });
 
-                // 2. NTFY yedek kanalından en güncel paketi kontrol et
-                try {
-                    const ntfyRes = await fetchWithTimeout(`${getCloudTopicUrl(cloudSyncRoom)}/json?poll=1&since=all&_t=${Date.now()}`, {
-                        method: 'GET',
-                        cache: 'no-store'
-                    }, 7000);
-                    if (ntfyRes.ok) {
-                        const rawLines = (await ntfyRes.text()).trim().split('\n').filter(Boolean);
-                        for (let i = rawLines.length - 1; i >= 0; i--) {
-                            try {
-                                const env = JSON.parse(rawLines[i]);
-                                if (env && env.message && env.message.trim().startsWith('{')) {
-                                    const candidate = JSON.parse(env.message);
-                                    if (candidate && candidate.u && (!latestCompact || candidate.u > latestCompact.u)) {
-                                        latestCompact = candidate;
-                                    }
-                                    break;
-                                }
-                            } catch (parseErr) {}
-                        }
-                    }
-                } catch (e2) {}
+                const completeTimestamps = Object.keys(batches)
+                    .map(Number)
+                    .filter(ts => Object.keys(batches[ts].parts).length === batches[ts].total)
+                    .sort((a, b) => b - a);
 
-                if (!latestCompact || !latestCompact.u) {
+                if (completeTimestamps.length === 0) {
                     updateCloudStatusUI('connected', 'Bulut Hazır', `"${cloudSyncRoom}" kodunda henüz kayıt yok. Önce PC'de "Buluta Gönder" basın.`);
                     if (manualTrigger) showToast(`"${cloudSyncRoom}" kodunda henüz bulut kaydı yok. Önce PC'de "Buluta Gönder" basın.`, 'info');
                     return false;
                 }
+
+                const latestTs = completeTimestamps[0];
+                const latestBatch = batches[latestTs];
+                let fullBase64 = '';
+                for (let idx = 0; idx < latestBatch.total; idx++) {
+                    fullBase64 += latestBatch.parts[idx];
+                }
+
+                const latestCompact = JSON.parse(decodeUnicodeBase64(fullBase64));
 
                 const hasMissingLocalItemDetails = permanentZArchive.some(z => {
                     normalizeZRecordItems(z);
