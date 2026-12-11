@@ -777,7 +777,7 @@
                         <span>Durum: <b id="cloud-modal-status-label" class="text-slate-400">Bağlı Değil</b></span>
                         <span id="cloud-last-sync-time" class="text-[11px] text-slate-500">-</span>
                     </div>
-                    <p id="cloud-debug-msg" class="text-[11px] text-indigo-300"></p>
+                    <p id="cloud-debug-msg" class="text-[11px] text-indigo-300 break-words"></p>
                 </div>
                 <div class="grid grid-cols-2 gap-2 pt-1">
                     <button onclick="pullFromCloud(true)" class="bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl text-xs font-bold shadow flex items-center justify-center gap-1.5">
@@ -1101,9 +1101,16 @@
         }
 
         let salesHistory = safeLoadJSON('pos_sales_history', []);
+        if (!Array.isArray(salesHistory)) salesHistory = [];
+
         let dailyExpenses = safeLoadJSON('pos_daily_expenses', []);
+        if (!Array.isArray(dailyExpenses)) dailyExpenses = [];
+
         let onlinePayouts = safeLoadJSON('pos_online_payouts', []);
+        if (!Array.isArray(onlinePayouts)) onlinePayouts = [];
+
         let permanentZArchive = safeLoadJSON('pos_permanent_z_archive', []);
+        if (!Array.isArray(permanentZArchive)) permanentZArchive = [];
 
         let selectedTableId = null;
         let activeModalCategory = 'Tümü';
@@ -1278,7 +1285,7 @@
         }
 
         // ==========================================
-        // ÇOKLU CİHAZ BULUT SENKRONİZASYON MOTORU (TEK PARÇA TEXTDB + NTFY YEDEK)
+        // ÇOKLU CİHAZ BULUT SENKRONİZASYON MOTORU (ÇOKLU SUNUCU ZİNCİRİ)
         // ==========================================
         let cloudSyncRoom = localStorage.getItem('pos_cloud_sync_room') || 'nadir1';
         let lastKnownCloudTimestamp = Number(localStorage.getItem('pos_cloud_last_ts') || 0);
@@ -1288,14 +1295,6 @@
 
         function getCleanRoomCode(roomCode) {
             return (roomCode || 'nadir1').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '') || 'nadir1';
-        }
-
-        function getTextDbUrl(roomCode) {
-            return `https://textdb.dev/api/data/beyoglu_pos_store_${getCleanRoomCode(roomCode)}`;
-        }
-
-        function getNtfyBackupUrl(roomCode) {
-            return `https://ntfy.sh/beyoglu_pos_sync_v14_${getCleanRoomCode(roomCode)}`;
         }
 
         function compressSyncData(str) {
@@ -1338,7 +1337,7 @@
 
         function buildCompactSyncString(ts) {
             const compactObj = {
-                v: 17,
+                v: 18,
                 u: ts || Date.now(),
                 m: menuItems,
                 t: tables.filter(tb => (tb.orders && tb.orders.length > 0) || (tb.discount && tb.discount.value > 0)).map(tb => ({
@@ -1406,7 +1405,7 @@
             const deletedSaleSet = new Set(getDeletedSaleIds());
 
             if (Array.isArray(data.s)) {
-                salesHistory = data.s
+                const cloudSales = data.s
                     .filter(cs => !deletedSaleSet.has(cs.i))
                     .map(cs => ({
                         id: cs.i,
@@ -1417,10 +1416,25 @@
                         discount: cs.d || 0,
                         items: (cs.x || []).map(arr => ({ name: arr[0], qty: arr[1], price: arr[2] }))
                     }));
+                const salesMap = new Map();
+                salesHistory.filter(s => !deletedSaleSet.has(s.id)).forEach(s => salesMap.set(s.id, s));
+                cloudSales.forEach(s => salesMap.set(s.id, s));
+                salesHistory = Array.from(salesMap.values()).sort((a, b) => (b.id || 0) - (a.id || 0));
             }
 
-            if (Array.isArray(data.e)) dailyExpenses = data.e;
-            if (Array.isArray(data.p)) onlinePayouts = data.p;
+            if (Array.isArray(data.e)) {
+                const expMap = new Map();
+                dailyExpenses.forEach(e => expMap.set(e.id, e));
+                data.e.forEach(e => expMap.set(e.id, e));
+                dailyExpenses = Array.from(expMap.values()).sort((a, b) => (b.id || 0) - (a.id || 0));
+            }
+
+            if (Array.isArray(data.p)) {
+                const payMap = new Map();
+                onlinePayouts.forEach(p => payMap.set(p.id, p));
+                data.p.forEach(p => payMap.set(p.id, p));
+                onlinePayouts = Array.from(payMap.values()).sort((a, b) => (b.id || 0) - (a.id || 0));
+            }
 
             if (Array.isArray(data.dz)) {
                 const localDz = getDeletedZIds();
@@ -1562,7 +1576,7 @@
             if (isCloudSyncing && !showNotify) return;
 
             isCloudSyncing = true;
-            updateCloudStatusUI('syncing', 'Gönderiliyor...', 'Veriler tek parça halinde buluta yükleniyor...');
+            updateCloudStatusUI('syncing', 'Gönderiliyor...', 'Bulut kanalları deneniyor...');
 
             const nowTs = Date.now();
             lastKnownCloudTimestamp = nowTs;
@@ -1572,48 +1586,58 @@
             const compressed = compressSyncData(buildCompactSyncString(nowTs));
             const envelope = JSON.stringify({ u: nowTs, d: compressed });
 
-            let primaryOk = false;
+            let successCount = 0;
+            let lastErrorDetail = '';
+
+            // 1. textdb.dev tek parça
             try {
-                const res = await fetch(getTextDbUrl(cloudSyncRoom), {
+                const res = await fetch(`https://textdb.dev/api/data/beyoglu_pos_${getCleanRoomCode(cloudSyncRoom)}`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
                     body: envelope
                 });
-                if (res.ok) primaryOk = true;
-            } catch (e) {}
+                if (res.ok) successCount++;
+                else lastErrorDetail = `textdb HTTP ${res.status}`;
+            } catch (e) {
+                lastErrorDetail = `textdb: ${e.message || 'engelli'}`;
+            }
 
-            // Yedek kanal (ntfy) üzerine de eşzamanlı yaz (primary başarısız olursa veya çift güvence için)
-            let backupOk = false;
+            // 2. ntfy.sh parçalı gönderim
             try {
-                const chunkSize = 2600;
+                const chunkSize = 2500;
                 const totalChunks = Math.max(1, Math.ceil(compressed.length / chunkSize));
-                const ntfyUrl = getNtfyBackupUrl(cloudSyncRoom);
+                const ntfyUrl = `https://ntfy.sh/beyoglu_pos_v18_${getCleanRoomCode(cloudSyncRoom)}`;
+                let ntfyAllOk = true;
                 for (let idx = 0; idx < totalChunks; idx++) {
                     const partData = compressed.slice(idx * chunkSize, (idx + 1) * chunkSize);
                     const nRes = await fetch(ntfyUrl, {
                         method: 'POST',
-                        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
                         body: JSON.stringify({ u: nowTs, i: idx, n: totalChunks, d: partData })
                     });
-                    if (!nRes.ok) throw new Error(`HTTP ${nRes.status}`);
+                    if (!nRes.ok) {
+                        ntfyAllOk = false;
+                        lastErrorDetail = `ntfy HTTP ${nRes.status}`;
+                        break;
+                    }
                     if (totalChunks > 1 && idx < totalChunks - 1) {
                         await new Promise(r => setTimeout(r, 150));
                     }
                 }
-                backupOk = true;
-            } catch (e) {}
+                if (ntfyAllOk) successCount++;
+            } catch (e) {
+                lastErrorDetail = `ntfy: ${e.message || 'engelli'}`;
+            }
 
             isCloudSyncing = false;
 
-            if (primaryOk || backupOk) {
-                updateCloudStatusUI('connected', 'Bulut Güncel', `Gönderildi • ${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu`);
+            if (successCount > 0) {
+                updateCloudStatusUI('connected', 'Bulut Güncel', `${successCount} kanaldan gönderildi • ${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu`);
                 if (showNotify) {
                     showToast(`Veriler buluta gönderildi (${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu). Şimdi telefondan "Buluttan Çek" basın!`, 'success');
                 }
             } else {
                 hasUnsyncedLocalChanges = true;
-                updateCloudStatusUI('error', 'Bulut Hatası', 'Bulut sunucularına ulaşılamadı. İnternet bağlantınızı kontrol edin.');
-                if (showNotify) showToast('Bulut gönderme hatası! İnternet bağlantınızı kontrol edin.', 'error');
+                updateCloudStatusUI('error', 'Bulut Hatası', `Hata detayı: ${lastErrorDetail || 'Ağ erişimi yok'}. Alttaki "Aktarım Kodunu Kopyala" ile WhatsApp'tan anında aktarabilirsiniz.`);
+                if (showNotify) showToast(`Bulut hatası (${lastErrorDetail || 'Bağlantı yok'}). Aktarım Kodunu Kopyala ile anında gönderebilirsiniz.`, 'error');
             }
         }
 
@@ -1622,15 +1646,16 @@
             if (isCloudSyncing && !forceShowToast) return;
 
             isCloudSyncing = true;
-            if (forceShowToast) updateCloudStatusUI('syncing', 'Çekiliyor...', 'Buluttaki en son kayıt indiriliyor...');
+            if (forceShowToast) updateCloudStatusUI('syncing', 'Çekiliyor...', 'Buluttaki en son kayıt kontrol ediliyor...');
 
             let bestTs = 0;
             let bestCompressed = null;
             let hadNetworkSuccess = false;
+            let lastErr = '';
 
-            // 1. Birincil Tek-Parça Bulut (textdb.dev)
+            // 1. textdb.dev
             try {
-                const res = await fetch(`${getTextDbUrl(cloudSyncRoom)}?_t=${Date.now()}`, {
+                const res = await fetch(`https://textdb.dev/api/data/beyoglu_pos_${getCleanRoomCode(cloudSyncRoom)}?_t=${Date.now()}`, {
                     method: 'GET',
                     cache: 'no-store'
                 });
@@ -1644,12 +1669,16 @@
                             bestCompressed = env.d;
                         }
                     }
+                } else {
+                    lastErr = `textdb HTTP ${res.status}`;
                 }
-            } catch (e) {}
+            } catch (e) {
+                lastErr = `textdb: ${e.message || 'hata'}`;
+            }
 
-            // 2. Yedek Bulut (ntfy.sh) - Eğer birincil boşsa veya daha güncel kayıt varsa karşılaştır
+            // 2. ntfy.sh
             try {
-                const nRes = await fetch(`${getNtfyBackupUrl(cloudSyncRoom)}/json?poll=1&since=24h&_t=${Date.now()}`, {
+                const nRes = await fetch(`https://ntfy.sh/beyoglu_pos_v18_${getCleanRoomCode(cloudSyncRoom)}/json?poll=1&since=24h&_t=${Date.now()}`, {
                     method: 'GET',
                     cache: 'no-store'
                 });
@@ -1682,19 +1711,23 @@
                         bestTs = latestTs;
                         bestCompressed = fullStr;
                     }
+                } else if (!hadNetworkSuccess) {
+                    lastErr = `ntfy HTTP ${nRes.status}`;
                 }
-            } catch (e) {}
+            } catch (e) {
+                if (!hadNetworkSuccess) lastErr = `ntfy: ${e.message || 'hata'}`;
+            }
 
             isCloudSyncing = false;
 
             if (!hadNetworkSuccess && !bestCompressed) {
-                updateCloudStatusUI('error', 'Bulut Hatası', 'Sunuculara ulaşılamadı. İnternet bağlantınızı kontrol edin.');
-                if (forceShowToast) showToast('Buluttan çekme hatası! İnternet bağlantınızı kontrol edin.', 'error');
+                updateCloudStatusUI('error', 'Bulut Hatası', `Hata: ${lastErr || 'Sunuculara ulaşılamadı'}. İnternetinizi veya VPN/DNS ayarınızı kontrol edin.`);
+                if (forceShowToast) showToast(`Buluttan çekme hatası (${lastErr || 'Bağlantı yok'}).`, 'error');
                 return;
             }
 
             if (!bestCompressed) {
-                updateCloudStatusUI('connected', 'Bulut Bağlı', 'Henüz buluta gönderilmiş bir kayıt yok. Önce MacBook\'tan "Buluta Gönder" basın.');
+                updateCloudStatusUI('connected', 'Bulut Bağlı', 'Bulutta henüz kayıt bulunamadı. Önce MacBook\'tan "Buluta Gönder" basın.');
                 if (forceShowToast) showToast('Bulutta henüz kayıt bulunamadı. Önce MacBook\'tan "Buluta Gönder" butonuna basın.', 'info');
                 return;
             }
@@ -2550,7 +2583,7 @@
             saveData();
             renderReports();
             closeDeleteSaleConfirmModal();
-            showToast('Kapanan hesap silindi, aktif gün cirosu ve ürün özeti güncellendi.', 'info');
+            showToast('Kapanan hesap silindi, aktif gün cirosu ve ürün satış özeti güncellendi.', 'info');
         }
 
         function openZDetailModal(id) {
@@ -2985,16 +3018,16 @@
 
         function buildEscPos58mmBytes(data) {
             const lines = [];
-            lines.push('\x1B\x40'); // Yazıcıyı sıfırla (ESC @)
-            lines.push('\x1B\x61\x01'); // Ortala
-            lines.push('\x1B\x45\x01'); // Kalın yazı aç
+            lines.push('\x1B\x40');
+            lines.push('\x1B\x61\x01');
+            lines.push('\x1B\x45\x01');
             lines.push('BEYOGLU SANDVIC\n');
-            lines.push('\x1B\x45\x00'); // Kalın yazı kapat
+            lines.push('\x1B\x45\x00');
             lines.push(data.isZReport ? 'GUN SONU Z-RAPORU\n' : 'Adisyon / Bilgi Fisi\n');
             lines.push(`${toAsciiTurkish(data.dateStr)}\n`);
             lines.push(`${toAsciiTurkish(data.tableName)}\n`);
             lines.push('--------------------------------\n');
-            lines.push('\x1B\x61\x00'); // Sola hizala
+            lines.push('\x1B\x61\x00');
 
             if (data.isZReport && data.zSummary) {
                 const z = data.zSummary;
@@ -3024,7 +3057,7 @@
             lines.push('\x1B\x45\x00');
             lines.push('\x1B\x61\x01');
             lines.push('\nAfiyet Olsun! Yine Bekleriz.\n\n\n\n');
-            lines.push('\x1D\x56\x41\x03'); // Kağıt kesme komutu (varsa)
+            lines.push('\x1D\x56\x41\x03');
 
             const fullStr = lines.join('');
             const bytes = new Uint8Array(fullStr.length);
