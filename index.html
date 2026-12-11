@@ -1611,16 +1611,28 @@
                     blobKey: `pos_jsonblob_id_${safeRoom}`,
                     baseUrl: 'https://jsonblob.com/api/jsonBlob',
                     mode: 'jsonblob'
+                },
+                {
+                    name: 'dJSON',
+                    pushUrl: `https://djson.io/api/v1/beyoglu_pos_${room}`,
+                    pullUrl: `https://djson.io/api/v1/beyoglu_pos_${room}?t=${Date.now()}`,
+                    mode: 'json'
+                },
+                {
+                    name: 'JSONP-Bridge',
+                    jsonpUrl: `https://textdb.dev/api/data/beyoglu_pos_${room}`,
+                    mode: 'jsonp'
                 }
             ];
         }
 
         function formatCloudError(err) {
-            const msg = String(err?.message || err || '');
-            if (/load failed|failed to fetch|networkerror|aborted/i.test(msg)) {
-                return 'Tarayıcı/Ağ erişimi engellendi (Load failed)';
+            const msg = String(err?.message || err || '').trim();
+            if (!msg) return 'Bilinmeyen ağ hatası';
+            if (/load failed|failed to fetch|networkerror/i.test(msg)) {
+                return `${msg} (Ağ/CORS/DNS erişimi engellendi)`;
             }
-            return msg || 'Bağlantı kurulamadı';
+            return msg;
         }
 
         function fetchWithTimeout(url, options = {}, ms = 4500) {
@@ -1630,36 +1642,70 @@
                 .finally(() => clearTimeout(timer));
         }
 
+        function pullViaJsonp(baseUrl, ms = 4000) {
+            return new Promise((resolve, reject) => {
+                const cbName = `__posJsonpCb_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
+                const script = document.createElement('script');
+                let settled = false;
+
+                const cleanup = () => {
+                    try { delete window[cbName]; } catch (e) {}
+                    if (script && script.parentNode) script.parentNode.removeChild(script);
+                };
+
+                const timer = setTimeout(() => {
+                    if (!settled) {
+                        settled = true;
+                        cleanup();
+                        reject(new Error('JSONP zaman aşımı'));
+                    }
+                }, ms);
+
+                window[cbName] = (payload) => {
+                    if (!settled) {
+                        settled = true;
+                        clearTimeout(timer);
+                        cleanup();
+                        const text = typeof payload === 'string' ? payload : (payload?.data || JSON.stringify(payload || ''));
+                        if (!text) reject(new Error('JSONP boş yanıt'));
+                        else resolve(text);
+                    }
+                };
+
+                script.onerror = () => {
+                    if (!settled) {
+                        settled = true;
+                        clearTimeout(timer);
+                        cleanup();
+                        reject(new Error('JSONP script yüklenemedi'));
+                    }
+                };
+
+                const sep = baseUrl.includes('?') ? '&' : '?';
+                script.src = `${baseUrl}${sep}callback=${cbName}&t=${Date.now()}`;
+                document.body.appendChild(script);
+            });
+        }
+
         async function pushToCloud(manual = false) {
             setCloudStatus('Gönderiliyor...');
             const payload = buildCompactSyncString();
             const room = getCloudSyncRoom();
             const endpoints = getCloudEndpoints(room);
-            let lastErr = null;
+            const errors = [];
 
             try { localStorage.setItem('pos_last_sync_code', payload); } catch (e) {}
 
             for (const ep of endpoints) {
+                if (ep.mode === 'jsonp') continue;
                 try {
-                    if (ep.mode === 'immanuel') {
-                        const res = await fetchWithTimeout(ep.pushUrl, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-                            body: payload
-                        });
-                        if (!res.ok) throw new Error(`${ep.name} HTTP ${res.status}`);
-                        setCloudStatus(`Gönderildi (${ep.name} • ${new Date().toLocaleTimeString('tr-TR')})`);
-                        if (manual) showToast(`Buluta gönderildi (${ep.name})!`, 'success');
-                        return;
-                    }
-
                     if (ep.mode === 'text') {
                         const res = await fetchWithTimeout(ep.pushUrl, {
                             method: 'POST',
                             headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
                             body: payload
                         });
-                        if (!res.ok) throw new Error(`${ep.name} HTTP ${res.status}`);
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
                         setCloudStatus(`Gönderildi (${ep.name} • ${new Date().toLocaleTimeString('tr-TR')})`);
                         if (manual) showToast(`Buluta gönderildi (${ep.name})!`, 'success');
                         return;
@@ -1685,7 +1731,7 @@
                             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
                             body: jsonBody
                         });
-                        if (!createRes.ok) throw new Error(`${ep.name} HTTP ${createRes.status}`);
+                        if (!createRes.ok) throw new Error(`HTTP ${createRes.status}`);
                         const loc = createRes.headers.get('X-Jsonblob') || createRes.headers.get('Location') || '';
                         const extractedId = loc.split('/').pop();
                         if (extractedId) localStorage.setItem(ep.blobKey, extractedId);
@@ -1694,37 +1740,40 @@
                         return;
                     }
 
-                    const altRes = await fetchWithTimeout(ep.baseUrl, {
+                    const targetUrl = ep.pushUrl || ep.baseUrl;
+                    const altRes = await fetchWithTimeout(targetUrl, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
                         body: JSON.stringify({ room, data: payload, updatedAt: Date.now() })
                     });
-                    if (!altRes.ok) throw new Error(`${ep.name} HTTP ${altRes.status}`);
+                    if (!altRes.ok) throw new Error(`HTTP ${altRes.status}`);
                     setCloudStatus(`Gönderildi (${ep.name} • ${new Date().toLocaleTimeString('tr-TR')})`);
                     if (manual) showToast(`Buluta gönderildi (${ep.name})!`, 'success');
                     return;
                 } catch (e) {
-                    lastErr = e;
+                    errors.push(`${ep.name}: ${formatCloudError(e)}`);
                 }
             }
 
-            const friendlyErr = formatCloudError(lastErr);
-            setCloudStatus(`Hata: ${friendlyErr}`, true);
-            if (manual) showToast(`${friendlyErr}. "Kodu Kopyala" ile diğer cihaza aktarabilirsiniz.`, 'error');
+            const detailSummary = errors.join(' | ');
+            setCloudStatus(`Bağlantı Hatası — ${detailSummary}`, true);
+            if (manual) showToast(`Bulut sunucularına ulaşılamadı: ${detailSummary}`, 'error');
         }
 
         async function pullFromCloud(manual = false) {
             setCloudStatus('Çekiliyor...');
             const endpoints = getCloudEndpoints(getCloudSyncRoom());
-            let lastErr = null;
+            const errors = [];
 
             for (const ep of endpoints) {
                 try {
                     let rawText = '';
 
-                    if (ep.mode === 'immanuel' || ep.mode === 'text') {
+                    if (ep.mode === 'jsonp') {
+                        rawText = (await pullViaJsonp(ep.jsonpUrl)).trim();
+                    } else if (ep.mode === 'text') {
                         const res = await fetchWithTimeout(ep.pullUrl, { cache: 'no-store' });
-                        if (!res.ok) throw new Error(`${ep.name} HTTP ${res.status}`);
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
                         rawText = (await res.text()).trim();
                         if (rawText.startsWith('"') && rawText.endsWith('"')) {
                             rawText = JSON.parse(rawText);
@@ -1732,26 +1781,27 @@
                     } else if (ep.mode === 'jsonblob') {
                         const blobId = localStorage.getItem(ep.blobKey);
                         if (!blobId) {
-                            throw new Error(`${ep.name} oda kaydı yok`);
+                            throw new Error('Bu cihazda kayıtlı blob ID yok');
                         }
                         const res = await fetchWithTimeout(`${ep.baseUrl}/${blobId}?t=${Date.now()}`, {
                             cache: 'no-store',
                             headers: { 'Accept': 'application/json' }
                         });
-                        if (!res.ok) throw new Error(`${ep.name} HTTP ${res.status}`);
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
                         const blobObj = await res.json();
                         rawText = (blobObj?.data || '').trim();
                     } else {
-                        const res = await fetchWithTimeout(`${ep.baseUrl}?t=${Date.now()}`, {
+                        const targetUrl = ep.pullUrl || ep.baseUrl;
+                        const res = await fetchWithTimeout(targetUrl, {
                             cache: 'no-store',
                             headers: { 'Accept': 'application/json' }
                         });
-                        if (!res.ok) throw new Error(`${ep.name} HTTP ${res.status}`);
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
                         const obj = await res.json();
                         rawText = (typeof obj === 'string' ? obj : (obj?.data || '')).trim();
                     }
 
-                    if (!rawText) throw new Error(`${ep.name} boş yanıt`);
+                    if (!rawText) throw new Error('Boş yanıt');
                     const decompressed = LZString.decompressFromEncodedURIComponent(rawText);
                     const data = JSON.parse(decompressed || rawText);
                     mergeBackupPayload(data);
@@ -1762,13 +1812,13 @@
                     if (manual) showToast(`Buluttan birleştirildi (${ep.name})!`, 'success');
                     return;
                 } catch (e) {
-                    lastErr = e;
+                    errors.push(`${ep.name}: ${formatCloudError(e)}`);
                 }
             }
 
-            const friendlyErr = formatCloudError(lastErr);
-            setCloudStatus(`Hata: ${friendlyErr}`, true);
-            if (manual) showToast(`${friendlyErr}. "Kodu Yapıştır" ile veriyi aktarabilirsiniz.`, 'error');
+            const detailSummary = errors.join(' | ');
+            setCloudStatus(`Bağlantı Hatası — ${detailSummary}`, true);
+            if (manual) showToast(`Bulut sunucularına ulaşılamadı: ${detailSummary}`, 'error');
         }
 
         function copyTransferCode() {
