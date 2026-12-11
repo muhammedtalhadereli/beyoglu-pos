@@ -106,7 +106,7 @@
         </nav>
 
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <button onclick="openCloudSyncModal()" id="cloud-sync-badge" class="bg-indigo-600/20 hover:bg-indigo-600/40 border border-indigo-500/40 text-indigo-200 text-xs font-semibold px-2.5 sm:px-3 py-2 rounded-xl flex items-center gap-1.5 transition" title="Bulut Eşitleme">
+            <button onclick="openCloudSyncModal()" id="cloud-sync-badge" class="bg-indigo-600/20 hover:bg-indigo-600/40 border border-indigo-500/40 text-indigo-200 text-xs font-semibold px-2.5 sm:px-3 py-2 rounded-xl flex items-center gap-1.5 transition" title="Kalıcı Bulut & Eşitleme">
                 <i id="cloud-sync-icon" class="fa-solid fa-cloud-arrow-up text-indigo-400"></i>
                 <span id="cloud-sync-text" class="hidden sm:inline">Bulut Eşitleme</span>
             </button>
@@ -754,23 +754,28 @@
         </div>
     </div>
 
-    <!-- BULUT ÇOKLU CİHAZ SENKRONİZASYON MODALI -->
+    <!-- KALICI BULUT & ÇOKLU CİHAZ SENKRONİZASYON MODALI -->
     <div id="cloud-sync-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-indigo-500/40 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl flex flex-col">
-            <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-indigo-950/30">
+        <div class="bg-slate-900 border border-indigo-500/40 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+            <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-indigo-950/30 shrink-0">
                 <h3 class="font-bold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-cloud text-indigo-400"></i> Çoklu Cihaz Bulut Eşitleme
+                    <i class="fa-solid fa-database text-indigo-400"></i> Kalıcı Bulut & Cihaz Eşitleme
                 </h3>
                 <button onclick="closeCloudSyncModal()" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
-            <div class="p-5 space-y-4">
+            <div class="p-5 space-y-4 overflow-y-auto">
                 <p class="text-xs text-slate-300 leading-relaxed">
-                    MacBook, Windows PC ve Telefonunuzun birbirini anında görmesi için önce <b>MacBook'ta</b> aşağıdaki kodu yazıp <b>Buluta Gönder</b> deyin; ardından <b>Telefonda</b> aynı kodu yazıp <b>Buluttan Çek</b> butonuna basın.
+                    Kayıtlar artık tarayıcı önbelleğine ek olarak <b>IndexedDB</b> içinde korunur. Gerçek kalıcı bulut güvenliği için kendi kalıcı veritabanı/JSON uç noktanızı (ör. Supabase/Firebase/özel sunucu) aşağıya girebilir veya eşitleme odasını kullanabilirsiniz.
                 </p>
                 <div>
                     <label class="text-xs text-slate-400 font-semibold block mb-1.5">Dükkan Özel Eşitleme Kodu</label>
                     <input type="text" id="cloud-sync-room-input" placeholder="Örn: nadir1" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-indigo-500">
                     <p class="text-[11px] text-slate-400 mt-1">Tüm cihazlarda birebir aynı kodu (küçük harflerle) kullanın.</p>
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 font-semibold block mb-1.5">Kalıcı Bulut Uç Noktası (İsteğe Bağlı Kalıcı Depo URL)</label>
+                    <input type="url" id="cloud-custom-endpoint-input" placeholder="https://senin-kalici-sunucun.com/api/pos-sync" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white font-mono focus:outline-none focus:border-indigo-500">
+                    <p class="text-[11px] text-slate-400 mt-1">Girilirse kayıtlar bu kalıcı uç noktaya GET/POST ile kalıcı olarak işlenir.</p>
                 </div>
                 <div id="cloud-sync-status-box" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-300 space-y-1">
                     <div class="flex items-center justify-between">
@@ -781,10 +786,10 @@
                 </div>
                 <div class="grid grid-cols-2 gap-2 pt-1">
                     <button onclick="pullFromCloud(true)" class="bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl text-xs font-bold shadow flex items-center justify-center gap-1.5">
-                        <i class="fa-solid fa-cloud-arrow-down"></i> Buluttan Çek (Telefon)
+                        <i class="fa-solid fa-cloud-arrow-down"></i> Buluttan Çek
                     </button>
                     <button onclick="saveCloudSyncRoom()" class="bg-indigo-600 hover:bg-indigo-500 text-white py-2.5 rounded-xl text-xs font-bold shadow flex items-center justify-center gap-1.5">
-                        <i class="fa-solid fa-cloud-arrow-up"></i> Buluta Gönder (Mac/PC)
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Kaydet & Gönder
                     </button>
                 </div>
                 <div class="pt-3 border-t border-slate-800 space-y-2">
@@ -1251,6 +1256,60 @@
 
         const DEFAULT_MENU_ITEMS = EMBEDDED_BACKUP_DATA.menuItems;
 
+        // ==========================================
+        // ÇİFT KATMANLI YEREL DEPOLAMA (LOCALSTORAGE + INDEXEDDB)
+        // ==========================================
+        const IDB_NAME = 'BeyogluPosDB';
+        const IDB_STORE = 'pos_snapshots';
+        let idbInstance = null;
+
+        function openPosIndexedDB() {
+            return new Promise((resolve) => {
+                if (idbInstance) return resolve(idbInstance);
+                if (!('indexedDB' in window)) return resolve(null);
+                try {
+                    const req = indexedDB.open(IDB_NAME, 1);
+                    req.onupgradeneeded = (ev) => {
+                        const db = ev.target.result;
+                        if (!db.objectStoreNames.contains(IDB_STORE)) {
+                            db.createObjectStore(IDB_STORE);
+                        }
+                    };
+                    req.onsuccess = (ev) => {
+                        idbInstance = ev.target.result;
+                        resolve(idbInstance);
+                    };
+                    req.onerror = () => resolve(null);
+                } catch (e) {
+                    resolve(null);
+                }
+            });
+        }
+
+        async function writeIndexedDBSnapshot(key, value) {
+            const db = await openPosIndexedDB();
+            if (!db) return;
+            try {
+                const tx = db.transaction(IDB_STORE, 'readwrite');
+                tx.objectStore(IDB_STORE).put(value, key);
+            } catch (e) {}
+        }
+
+        async function readIndexedDBSnapshot(key) {
+            const db = await openPosIndexedDB();
+            if (!db) return null;
+            return new Promise((resolve) => {
+                try {
+                    const tx = db.transaction(IDB_STORE, 'readonly');
+                    const req = tx.objectStore(IDB_STORE).get(key);
+                    req.onsuccess = () => resolve(req.result ?? null);
+                    req.onerror = () => resolve(null);
+                } catch (e) {
+                    resolve(null);
+                }
+            });
+        }
+
         function safeLoadJSON(key, fallback) {
             try {
                 const raw = localStorage.getItem(key);
@@ -1295,6 +1354,38 @@
 
         let permanentZArchive = safeLoadJSON('pos_permanent_z_archive', EMBEDDED_BACKUP_DATA.permanentZArchive);
         if (!Array.isArray(permanentZArchive)) permanentZArchive = [...EMBEDDED_BACKUP_DATA.permanentZArchive];
+
+        async function hydrateFromIndexedDBIfMissing() {
+            const keys = [
+                'pos_menu_items',
+                'pos_tables',
+                'pos_sales_history',
+                'pos_daily_expenses',
+                'pos_online_payouts',
+                'pos_permanent_z_archive'
+            ];
+            let hydrated = false;
+            for (const k of keys) {
+                const idbVal = await readIndexedDBSnapshot(k);
+                const lsRaw = localStorage.getItem(k);
+                if (idbVal && (!lsRaw || lsRaw === '[]')) {
+                    localStorage.setItem(k, JSON.stringify(idbVal));
+                    hydrated = true;
+                }
+            }
+            if (hydrated) {
+                menuItems = safeLoadJSON('pos_menu_items', menuItems);
+                tables = safeLoadJSON('pos_tables', tables);
+                salesHistory = safeLoadJSON('pos_sales_history', salesHistory);
+                dailyExpenses = safeLoadJSON('pos_daily_expenses', dailyExpenses);
+                onlinePayouts = safeLoadJSON('pos_online_payouts', onlinePayouts);
+                permanentZArchive = safeLoadJSON('pos_permanent_z_archive', permanentZArchive);
+                renderTables();
+                renderMenuManagement();
+                renderReports();
+                if (selectedTableId) renderSelectedTableOrder();
+            }
+        }
 
         let selectedTableId = null;
         let activeModalCategory = 'Tümü';
@@ -1469,9 +1560,10 @@
         }
 
         // ==========================================
-        // ÇOKLU CİHAZ BULUT SENKRONİZASYON MOTORU (ÇOKLU SUNUCU ZİNCİRİ)
+        // KALICI BULUT & ÇOKLU CİHAZ SENKRONİZASYON MOTORU
         // ==========================================
         let cloudSyncRoom = localStorage.getItem('pos_cloud_sync_room') || 'nadir1';
+        let customCloudEndpoint = localStorage.getItem('pos_custom_cloud_endpoint') || '';
         let lastKnownCloudTimestamp = Number(localStorage.getItem('pos_cloud_last_ts') || 0);
         let isCloudSyncing = false;
         let hasUnsyncedLocalChanges = false;
@@ -1521,7 +1613,7 @@
 
         function buildCompactSyncString(ts) {
             const compactObj = {
-                v: 18,
+                v: 19,
                 u: ts || Date.now(),
                 m: menuItems,
                 t: tables.filter(tb => (tb.orders && tb.orders.length > 0) || (tb.discount && tb.discount.value > 0)).map(tb => ({
@@ -1659,7 +1751,14 @@
             localStorage.setItem('pos_online_payouts', JSON.stringify(onlinePayouts));
             localStorage.setItem('pos_permanent_z_archive', JSON.stringify(permanentZArchive));
 
-            if (!skipCloudPush && cloudSyncRoom) {
+            writeIndexedDBSnapshot('pos_menu_items', menuItems);
+            writeIndexedDBSnapshot('pos_tables', tables);
+            writeIndexedDBSnapshot('pos_sales_history', salesHistory);
+            writeIndexedDBSnapshot('pos_daily_expenses', dailyExpenses);
+            writeIndexedDBSnapshot('pos_online_payouts', onlinePayouts);
+            writeIndexedDBSnapshot('pos_permanent_z_archive', permanentZArchive);
+
+            if (!skipCloudPush && (cloudSyncRoom || customCloudEndpoint)) {
                 hasUnsyncedLocalChanges = true;
                 clearTimeout(cloudPushDebounceTimer);
                 cloudPushDebounceTimer = setTimeout(() => {
@@ -1670,6 +1769,8 @@
 
         function openCloudSyncModal() {
             document.getElementById('cloud-sync-room-input').value = cloudSyncRoom || 'nadir1';
+            const epInput = document.getElementById('cloud-custom-endpoint-input');
+            if (epInput) epInput.value = customCloudEndpoint || '';
             document.getElementById('cloud-sync-modal').classList.remove('hidden');
         }
 
@@ -1679,12 +1780,22 @@
 
         function saveCloudSyncRoom() {
             const rawVal = document.getElementById('cloud-sync-room-input').value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
+            const epInput = document.getElementById('cloud-custom-endpoint-input');
+            const rawEp = epInput ? epInput.value.trim() : '';
+
             if (!rawVal || rawVal.length < 3) {
                 showToast('Lütfen en az 3 karakterli bir kod girin.', 'error');
                 return;
             }
+            if (rawEp && !rawEp.startsWith('http')) {
+                showToast('Kalıcı bulut uç noktası http:// veya https:// ile başlamalıdır.', 'error');
+                return;
+            }
+
             cloudSyncRoom = rawVal;
+            customCloudEndpoint = rawEp;
             localStorage.setItem('pos_cloud_sync_room', cloudSyncRoom);
+            localStorage.setItem('pos_custom_cloud_endpoint', customCloudEndpoint);
             pushToCloud(true);
         }
 
@@ -1760,7 +1871,7 @@
             if (isCloudSyncing && !showNotify) return;
 
             isCloudSyncing = true;
-            updateCloudStatusUI('syncing', 'Gönderiliyor...', 'Bulut kanalları deneniyor...');
+            updateCloudStatusUI('syncing', 'Gönderiliyor...', 'Bulut depolarına yazılıyor...');
 
             const nowTs = Date.now();
             lastKnownCloudTimestamp = nowTs;
@@ -1768,10 +1879,25 @@
             hasUnsyncedLocalChanges = false;
 
             const compressed = compressSyncData(buildCompactSyncString(nowTs));
-            const envelope = JSON.stringify({ u: nowTs, d: compressed });
+            const envelope = JSON.stringify({ room: getCleanRoomCode(cloudSyncRoom), u: nowTs, d: compressed });
 
             let successCount = 0;
             let lastErrorDetail = '';
+
+            if (customCloudEndpoint) {
+                try {
+                    const sep = customCloudEndpoint.includes('?') ? '&' : '?';
+                    const cRes = await fetch(`${customCloudEndpoint}${sep}room=${encodeURIComponent(getCleanRoomCode(cloudSyncRoom))}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: envelope
+                    });
+                    if (cRes.ok) successCount++;
+                    else lastErrorDetail = `kalıcı uç HTTP ${cRes.status}`;
+                } catch (e) {
+                    lastErrorDetail = `kalıcı uç: ${e.message || 'engelli'}`;
+                }
+            }
 
             try {
                 const res = await fetch(`https://textdb.dev/api/data/beyoglu_pos_${getCleanRoomCode(cloudSyncRoom)}`, {
@@ -1779,9 +1905,9 @@
                     body: envelope
                 });
                 if (res.ok) successCount++;
-                else lastErrorDetail = `textdb HTTP ${res.status}`;
+                else if (!lastErrorDetail) lastErrorDetail = `textdb HTTP ${res.status}`;
             } catch (e) {
-                lastErrorDetail = `textdb: ${e.message || 'engelli'}`;
+                if (!lastErrorDetail) lastErrorDetail = `textdb: ${e.message || 'engelli'}`;
             }
 
             try {
@@ -1797,7 +1923,7 @@
                     });
                     if (!nRes.ok) {
                         ntfyAllOk = false;
-                        lastErrorDetail = `ntfy HTTP ${nRes.status}`;
+                        if (!lastErrorDetail) lastErrorDetail = `ntfy HTTP ${nRes.status}`;
                         break;
                     }
                     if (totalChunks > 1 && idx < totalChunks - 1) {
@@ -1806,20 +1932,20 @@
                 }
                 if (ntfyAllOk) successCount++;
             } catch (e) {
-                lastErrorDetail = `ntfy: ${e.message || 'engelli'}`;
+                if (!lastErrorDetail) lastErrorDetail = `ntfy: ${e.message || 'engelli'}`;
             }
 
             isCloudSyncing = false;
 
             if (successCount > 0) {
-                updateCloudStatusUI('connected', 'Bulut Güncel', `${successCount} kanaldan gönderildi • ${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu`);
+                updateCloudStatusUI('connected', 'Bulut Güncel', `${successCount} kanaldan kaydedildi • ${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu`);
                 if (showNotify) {
-                    showToast(`Veriler buluta gönderildi (${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu). Şimdi telefondan "Buluttan Çek" basın!`, 'success');
+                    showToast(`Veriler buluta kaydedildi (${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu).`, 'success');
                 }
             } else {
                 hasUnsyncedLocalChanges = true;
-                updateCloudStatusUI('error', 'Bulut Hatası', `Hata detayı: ${lastErrorDetail || 'Ağ erişimi yok'}. Alttaki "Aktarım Kodunu Kopyala" ile WhatsApp'tan anında aktarabilirsiniz.`);
-                if (showNotify) showToast(`Bulut hatası (${lastErrorDetail || 'Bağlantı yok'}). Aktarım Kodunu Kopyala ile anında gönderebilirsiniz.`, 'error');
+                updateCloudStatusUI('error', 'Bulut Hatası', `Hata detayı: ${lastErrorDetail || 'Ağ erişimi yok'}. Kayıtlar IndexedDB'de güvende; Aktarım Kodu veya Yedekle ile aktarabilirsiniz.`);
+                if (showNotify) showToast(`Bulut hatası (${lastErrorDetail || 'Bağlantı yok'}). Veriler yerel ve IndexedDB'de korunuyor.`, 'error');
             }
         }
 
@@ -1835,6 +1961,31 @@
             let hadNetworkSuccess = false;
             let lastErr = '';
 
+            if (customCloudEndpoint) {
+                try {
+                    const sep = customCloudEndpoint.includes('?') ? '&' : '?';
+                    const cRes = await fetch(`${customCloudEndpoint}${sep}room=${encodeURIComponent(getCleanRoomCode(cloudSyncRoom))}&_t=${Date.now()}`, {
+                        method: 'GET',
+                        cache: 'no-store'
+                    });
+                    if (cRes.ok) {
+                        hadNetworkSuccess = true;
+                        const txt = await cRes.text();
+                        if (txt && txt.trim().startsWith('{')) {
+                            const env = JSON.parse(txt.trim());
+                            if (env && env.u && env.d && Number(env.u) > bestTs) {
+                                bestTs = Number(env.u);
+                                bestCompressed = env.d;
+                            }
+                        }
+                    } else {
+                        lastErr = `kalıcı uç HTTP ${cRes.status}`;
+                    }
+                } catch (e) {
+                    lastErr = `kalıcı uç: ${e.message || 'hata'}`;
+                }
+            }
+
             try {
                 const res = await fetch(`https://textdb.dev/api/data/beyoglu_pos_${getCleanRoomCode(cloudSyncRoom)}?_t=${Date.now()}`, {
                     method: 'GET',
@@ -1845,16 +1996,16 @@
                     const txt = await res.text();
                     if (txt && txt.trim().startsWith('{')) {
                         const env = JSON.parse(txt.trim());
-                        if (env && env.u && env.d) {
+                        if (env && env.u && env.d && Number(env.u) > bestTs) {
                             bestTs = Number(env.u);
                             bestCompressed = env.d;
                         }
                     }
-                } else {
+                } else if (!lastErr) {
                     lastErr = `textdb HTTP ${res.status}`;
                 }
             } catch (e) {
-                lastErr = `textdb: ${e.message || 'hata'}`;
+                if (!lastErr) lastErr = `textdb: ${e.message || 'hata'}`;
             }
 
             try {
@@ -1891,24 +2042,24 @@
                         bestTs = latestTs;
                         bestCompressed = fullStr;
                     }
-                } else if (!hadNetworkSuccess) {
+                } else if (!hadNetworkSuccess && !lastErr) {
                     lastErr = `ntfy HTTP ${nRes.status}`;
                 }
             } catch (e) {
-                if (!hadNetworkSuccess) lastErr = `ntfy: ${e.message || 'hata'}`;
+                if (!hadNetworkSuccess && !lastErr) lastErr = `ntfy: ${e.message || 'hata'}`;
             }
 
             isCloudSyncing = false;
 
             if (!hadNetworkSuccess && !bestCompressed) {
-                updateCloudStatusUI('error', 'Bulut Hatası', `Hata: ${lastErr || 'Sunuculara ulaşılamadı'}. İnternetinizi veya VPN/DNS ayarınızı kontrol edin.`);
+                updateCloudStatusUI('error', 'Bulut Hatası', `Hata: ${lastErr || 'Sunuculara ulaşılamadı'}. İnternetinizi veya kalıcı uç noktanızı kontrol edin.`);
                 if (forceShowToast) showToast(`Buluttan çekme hatası (${lastErr || 'Bağlantı yok'}).`, 'error');
                 return;
             }
 
             if (!bestCompressed) {
-                updateCloudStatusUI('connected', 'Bulut Bağlı', 'Bulutta henüz kayıt bulunamadı. Önce MacBook\'tan "Buluta Gönder" basın.');
-                if (forceShowToast) showToast('Bulutta henüz kayıt bulunamadı. Önce MacBook\'tan "Buluta Gönder" butonuna basın.', 'info');
+                updateCloudStatusUI('connected', 'Bulut Bağlı', 'Bulutta henüz kayıt bulunamadı.');
+                if (forceShowToast) showToast('Bulutta henüz kayıt bulunamadı.', 'info');
                 return;
             }
 
@@ -1977,7 +2128,7 @@
             } else {
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
                 text.innerText = 'Çevrimdışı';
-                if (manual) showToast('İnternet bağlantısı yok. Yerel POS çalışmaya devam eder.', 'error');
+                if (manual) showToast('İnternet bağlantısı yok. Yerel POS ve IndexedDB çalışmaya devam eder.', 'error');
             }
         }
         window.addEventListener('online', () => checkInternetConnection(true));
@@ -3764,6 +3915,7 @@
         renderTables();
         renderMenuManagement();
         renderReports();
+        hydrateFromIndexedDBIfMissing();
 
         checkForAppUpdates(false);
         setInterval(() => checkForAppUpdates(false), 30000);
@@ -3771,11 +3923,11 @@
         document.addEventListener('visibilitychange', () => {
             if (!document.hidden) {
                 checkForAppUpdates(false);
-                if (cloudSyncRoom) pullFromCloud(false);
+                if (cloudSyncRoom || customCloudEndpoint) pullFromCloud(false);
             }
         });
 
-        if (cloudSyncRoom) {
+        if (cloudSyncRoom || customCloudEndpoint) {
             updateCloudStatusUI('connected', 'Bulut Bağlı');
             setTimeout(() => pullFromCloud(false), 1200);
             setInterval(() => {
