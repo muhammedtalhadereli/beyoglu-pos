@@ -1062,7 +1062,7 @@
         // ==========================================
         // 0. CANLI TARİH & SAAT VE OTOMATİK GÜNCELLEME YENİLEYİCİ
         // ==========================================
-        const APP_VERSION_TAG = '2026.12.10.02';
+        const APP_VERSION_TAG = '2026.12.11.01';
         let initialPageFingerprint = null;
         let isAutoReloadScheduled = false;
 
@@ -1110,440 +1110,7 @@
         }
 
         // ==========================================
-        // ÖZEL GÜNLER, BAYRAMLAR, CUMA, RAMAZAN & DOĞUM GÜNLERİ MOTORU
-        // ==========================================
-        const FRIDAY_QUOTES = [
-            '“Ey iman edenler! Cuma günü namaz için çağrı yapıldığı zaman, hemen Allah’ı anmaya koşun ve alışverişi bırakın.” (Cuma Suresi, 9) — Hayırlı, bereketli Cumalar dileriz.',
-            'Hz. Peygamber (s.a.v.) buyurdu: “Üzerine güneş doğan en hayırlı gün Cuma günüdür.” — İşleriniz bereketli, Cumanız mübarek olsun.',
-            '“Şüphesiz Allah, adaleti, iyilik yapmayı, yakınlara yardım etmeyi emreder.” (Nahl Suresi, 90) — Gönlünüz huzurlu, kazancınız helal ve bereketli olsun. Hayırlı Cumalar.',
-            'Hz. Peygamber (s.a.v.) buyurdu: “Cuma gününde bir saat vardır ki, Müslüman bir kul o saate denk getirip Allah’tan hayırlı bir şey dilerse, Allah ona dilediğini mutlaka verir.” — Hayırlı Cumalar.'
-        ];
-
-        const RAMADAN_DAILY_VERSES = [
-            '“Ey iman edenler! Oruç sizden öncekilere farz kılındığı gibi size de farz kılındı. Umulur ki korunursunuz.” (Bakara Suresi, 183) — Hayırlı Ramazanlar.',
-            '“Ramazan ayı, insanlara yol gösterici, doğrunun ve doğruyu eğriden ayırmanın açık delilleri olarak Kur’an’ın indirildiği aydır.” (Bakara Suresi, 185)',
-            '“Kullarım sana beni sorduğunda (söyle onlara): Ben çok yakınım. Bana dua ettiği vakit dua edenin dileğine karşılık veririm.” (Bakara Suresi, 186)',
-            '“Şüphesiz güçlükle beraber bir kolaylık vardır. Gerçekten, güçlükle beraber bir kolaylık vardır.” (İnşirah Suresi, 5-6) — Bereketli Ramazanlar.',
-            '“Sabır ve namaz ile Allah’tan yardım isteyin. Şüphesiz o (sabır ve namaz), Allah’a saygıdan kalbi ürperenler dışında herkese zor ve ağır gelir.” (Bakara Suresi, 45)',
-            '“Rabbimiz! Bize dünyada da iyilik ver, ahirette de iyilik ver ve bizi ateş azabından koru.” (Bakara Suresi, 201) — Hayırlı İftarlar ve Bereketli Günler.',
-            '“Kim Allah’a güvenirse O, ona yeter. Şüphesiz Allah, emrini yerine getirendir.” (Talak Suresi, 3) — Ramazan-ı Şerifiniz Mübarek Olsun.'
-        ];
-
-        const RELIGIOUS_CALENDAR = {
-            '2026-01-15': { type: 'kandil', title: 'Miraç Kandiliniz Mübarek Olsun', msg: 'Bu mübarek gecenin gönüllerimize huzur, işlerimize bereket getirmesini dileriz. Kandiliniz mübarek olsun.' },
-            '2026-02-02': { type: 'kandil', title: 'Berat Kandiliniz Mübarek Olsun', msg: 'Rahmet ve mağfiret gecesi Berat Kandilinin tüm İslam alemine hayırlar getirmesini dileriz.' },
-            '2026-03-16': { type: 'kandil', title: 'Kadir Geceniz Mübarek Olsun', msg: 'Bin aydan daha hayırlı olan Kadir Geceniz mübarek olsun. Dualarınız kabul, sofralarınız bereketli olsun.' },
-            '2026-03-20': { type: 'dini', title: 'Ramazan Bayramınız Mübarek Olsun (1. Gün)', msg: 'Sevdiklerinizle birlikte sağlık, huzur ve mutluluk dolu nice güzel bayramlar dileriz. İyi Bayramlar!' },
-            '2026-03-21': { type: 'dini', title: 'Ramazan Bayramınız Mübarek Olsun (2. Gün)', msg: 'Bayramın neşesi ve bereketi üzerinize olsun. BEYOĞLU Sandviç ailesi olarak iyi bayramlar dileriz.' },
-            '2026-03-22': { type: 'dini', title: 'Ramazan Bayramınız Mübarek Olsun (3. Gün)', msg: 'Mutlu, huzurlu ve bereketli bir bayram geçirmenizi dileriz.' },
-            '2026-05-27': { type: 'dini', title: 'Kurban Bayramınız Mübarek Olsun (1. Gün)', msg: 'Paylaşmanın ve kardeşliğin bayramı Kurban Bayramınız mübarek olsun. Hayırlı ve bereketli bayramlar dileriz.' },
-            '2026-05-28': { type: 'dini', title: 'Kurban Bayramınız Mübarek Olsun (2. Gün)', msg: 'Sevdiklerinizle sağlık ve huzur dolu nice bayramlara. İyi Bayramlar!' },
-            '2026-05-29': { type: 'dini', title: 'Kurban Bayramınız Mübarek Olsun (3. Gün)', msg: 'Bayramınız mübarek, kazancınız ve sofranız bereketli olsun.' },
-            '2026-05-30': { type: 'dini', title: 'Kurban Bayramınız Mübarek Olsun (4. Gün)', msg: 'BEYOĞLU Sandviç olarak tüm misafirlerimize iyi bayramlar dileriz.' },
-            '2026-08-24': { type: 'kandil', title: 'Mevlid Kandiliniz Mübarek Olsun', msg: 'Alemlere rahmet olarak gönderilen Peygamber Efendimiz Hz. Muhammed’in (s.a.v.) dünyayı teşrif ettiği Mevlid Kandiliniz mübarek olsun.' },
-            '2026-12-10': { type: 'kandil', title: 'Regaip Kandiliniz Mübarek Olsun', msg: 'Üç ayların müjdecisi Regaip Kandiliniz mübarek olsun. Hayırlı ve bereketli günler dileriz.' },
-            '2026-12-30': { type: 'kandil', title: 'Miraç Kandiliniz Mübarek Olsun', msg: 'Miraç Kandilinizin hayırlara, huzura ve berekete vesile olmasını dileriz.' },
-            '2027-01-21': { type: 'kandil', title: 'Berat Kandiliniz Mübarek Olsun', msg: 'Berat Kandiliniz mübarek, dualarınız kabul olsun.' },
-            '2027-03-05': { type: 'kandil', title: 'Kadir Geceniz Mübarek Olsun', msg: 'Bin aydan hayırlı Kadir Geceniz mübarek olsun.' },
-            '2027-03-09': { type: 'dini', title: 'Ramazan Bayramınız Mübarek Olsun', msg: 'Sağlık, huzur ve mutluluk dolu nice bayramlar dileriz.' },
-            '2027-03-10': { type: 'dini', title: 'Ramazan Bayramınız Mübarek Olsun', msg: 'İyi Bayramlar dileriz!' },
-            '2027-03-11': { type: 'dini', title: 'Ramazan Bayramınız Mübarek Olsun', msg: 'İyi Bayramlar dileriz!' },
-            '2027-05-16': { type: 'dini', title: 'Kurban Bayramınız Mübarek Olsun', msg: 'Kurban Bayramınız mübarek, sofranız bereketli olsun.' },
-            '2027-05-17': { type: 'dini', title: 'Kurban Bayramınız Mübarek Olsun', msg: 'İyi Bayramlar dileriz!' },
-            '2027-05-18': { type: 'dini', title: 'Kurban Bayramınız Mübarek Olsun', msg: 'İyi Bayramlar dileriz!' },
-            '2027-05-19': { type: 'dini', title: 'Kurban Bayramınız Mübarek Olsun', msg: 'İyi Bayramlar dileriz!' },
-            '2027-08-14': { type: 'kandil', title: 'Mevlid Kandiliniz Mübarek Olsun', msg: 'Mevlid Kandiliniz mübarek olsun.' },
-            '2027-11-30': { type: 'kandil', title: 'Regaip Kandiliniz Mübarek Olsun', msg: 'Regaip Kandiliniz mübarek olsun.' }
-        };
-
-        const RAMADAN_RANGES = [
-            { start: '2026-02-19', end: '2026-03-19' },
-            { start: '2027-02-08', end: '2027-03-08' },
-            { start: '2028-01-28', end: '2028-02-26' }
-        ];
-
-        const NATIONAL_HOLIDAYS = {
-            '01-01': { title: 'Mutlu Yıllar! Yeni Yılınız Kutlu Olsun', msg: 'Yeni yılın sağlık, mutluluk ve bol bereket getirmesini dileriz.' },
-            '04-23': { title: '23 Nisan Ulusal Egemenlik ve Çocuk Bayramı Kutlu Olsun!', msg: 'Gazi Mustafa Kemal Atatürk’ün tüm dünya çocuklarına armağan ettiği 23 Nisan Ulusal Egemenlik ve Çocuk Bayramı kutlu olsun.' },
-            '05-19': { title: '19 Mayıs Atatürk’ü Anma, Gençlik ve Spor Bayramı Kutlu Olsun!', msg: '19 Mayıs Atatürk’ü Anma, Gençlik ve Spor Bayramımızı gurur ve coşkuyla kutluyoruz.' },
-            '07-15': { title: '15 Temmuz Demokrasi ve Milli Birlik Günü', msg: '15 Temmuz Demokrasi ve Milli Birlik Günü’nde tüm şehitlerimizi rahmet ve minnetle anıyoruz.' },
-            '08-30': { title: '30 Ağustos Zafer Bayramımız Kutlu Olsun!', msg: 'Büyük Zafer’in yıl dönümünde Gazi Mustafa Kemal Atatürk ve silah arkadaşlarını saygı ve minnetle anıyoruz.' },
-            '10-29': { title: '29 Ekim Cumhuriyet Bayramımız Kutlu Olsun!', msg: 'Cumhuriyetimizin ilanının yıl dönümünde 29 Ekim Cumhuriyet Bayramımız kutlu olsun! Yaşasın Cumhuriyet!' },
-            '11-10': { title: '10 Kasım Atatürk’ü Anma Günü', msg: 'Cumhuriyetimizin kurucusu Gazi Mustafa Kemal Atatürk’ü aramızdan ayrılışının yıl dönümünde saygı, sevgi ve özlemle anıyoruz.' }
-        };
-
-        function checkFamilyBirthdayMatch(yearNum, mmdd) {
-            const familyBirthdays = [
-                {
-                    month: 1,
-                    day: 6,
-                    dateLabel: '6 Ocak',
-                    icon: '🎉',
-                    name: 'Nadir Dereli',
-                    message: 'BEYOĞLU Sandviç ailesi olarak Nadir Dereli’nin doğum gününü en içten dileklerimizle kutlar; sağlıklı, huzurlu ve başarı dolu nice güzel yaşlar dileriz!'
-                },
-                {
-                    month: 7,
-                    day: 4,
-                    dateLabel: '4 Temmuz',
-                    icon: '💐',
-                    name: 'Hediye Dereli',
-                    message: 'BEYOĞLU Sandviç ailesi olarak Hediye Dereli’nin doğum gününü en içten dileklerimizle kutlar; sağlık, mutluluk ve güzelliklerle dolu nice yıllar dileriz!'
-                }
-            ];
-
-            for (const b of familyBirthdays) {
-                const actualDate = new Date(yearNum, b.month - 1, b.day);
-                const actualMmdd = `${String(b.month).padStart(2, '0')}-${String(b.day).padStart(2, '0')}`;
-                const isSunday = actualDate.getDay() === 0;
-
-                if (isSunday) {
-                    const saturdayDate = new Date(yearNum, b.month - 1, b.day - 1);
-                    const satMmdd = `${String(saturdayDate.getMonth() + 1).padStart(2, '0')}-${String(saturdayDate.getDate()).padStart(2, '0')}`;
-                    if (mmdd === satMmdd) {
-                        return {
-                            theme: 'birthday',
-                            badge: `🎂 Erken Doğum Günü Kutlaması (${b.dateLabel} Pazar)`,
-                            icon: b.icon,
-                            title: `İyi ki Doğdun ${b.name}! Mutlu Yıllar!`,
-                            message: `Doğum günü yarın (${b.dateLabel} Pazar) olduğu için bugünden kutluyoruz: ${b.message}`
-                        };
-                    }
-                } else if (mmdd === actualMmdd) {
-                    return {
-                        theme: 'birthday',
-                        badge: '🎂 Doğum Günü Kutlaması',
-                        icon: b.icon,
-                        title: `İyi ki Doğdun ${b.name}! Mutlu Yıllar!`,
-                        message: b.message
-                    };
-                }
-            }
-            return null;
-        }
-
-        function getActiveSpecialDayInfo() {
-            const now = getTurkeyDateTime();
-            const trParts = new Intl.DateTimeFormat('en-CA', {
-                timeZone: 'Europe/Istanbul',
-                year: 'numeric',
-                month: '2-digit',
-                day: '2-digit'
-            }).formatToParts(now);
-
-            const year = trParts.find(p => p.type === 'year').value;
-            const month = trParts.find(p => p.type === 'month').value;
-            const day = trParts.find(p => p.type === 'day').value;
-            const isoDate = `${year}-${month}-${day}`;
-            const mmdd = `${month}-${day}`;
-            const dayOfWeek = now.getDay();
-
-            const birthdayMatch = checkFamilyBirthdayMatch(Number(year), mmdd);
-            if (birthdayMatch) return birthdayMatch;
-
-            if (NATIONAL_HOLIDAYS[mmdd]) {
-                return {
-                    theme: 'national',
-                    badge: '🇹🇷 Milli Bayram / Özel Gün',
-                    icon: '🇹🇷',
-                    title: NATIONAL_HOLIDAYS[mmdd].title,
-                    message: NATIONAL_HOLIDAYS[mmdd].msg
-                };
-            }
-
-            if (RELIGIOUS_CALENDAR[isoDate]) {
-                const rel = RELIGIOUS_CALENDAR[isoDate];
-                return {
-                    theme: 'religious',
-                    badge: rel.type === 'kandil' ? '✨ Mübarek Kandil Gecesi' : '🕌 Mübarek Dini Bayram',
-                    icon: rel.type === 'kandil' ? '🕯️' : '🌙',
-                    title: rel.title,
-                    message: rel.msg
-                };
-            }
-
-            const ramadanRange = RAMADAN_RANGES.find(r => isoDate >= r.start && isoDate <= r.end);
-            if (ramadanRange) {
-                const startMs = new Date(ramadanRange.start + 'T00:00:00').getTime();
-                const curMs = new Date(isoDate + 'T00:00:00').getTime();
-                const ramadanDayIndex = Math.max(0, Math.floor((curMs - startMs) / 86400000));
-                const verse = RAMADAN_DAILY_VERSES[ramadanDayIndex % RAMADAN_DAILY_VERSES.length];
-                return {
-                    theme: 'ramadan',
-                    badge: `🌙 Ramazan-ı Şerif (${ramadanDayIndex + 1}. Gün Ayeti)`,
-                    icon: '📖',
-                    title: 'Hayırlı Ramazanlar • Günün Ayet-i Kerimesi',
-                    message: verse
-                };
-            }
-
-            if (dayOfWeek === 5) {
-                const weekNum = Math.floor(now.getTime() / (7 * 86400000));
-                const fridayQuote = FRIDAY_QUOTES[weekNum % FRIDAY_QUOTES.length];
-                return {
-                    theme: 'friday',
-                    badge: '🕌 Hayırlı Cumalar',
-                    icon: '🤲',
-                    title: 'Cumanız Mübarek Olsun • Günün Ayet / Hadis-i Şerifi',
-                    message: fridayQuote
-                };
-            }
-
-            return null;
-        }
-
-        function renderSpecialDayBanner() {
-            const banner = document.getElementById('special-day-banner');
-            if (!banner) return;
-
-            const info = getActiveSpecialDayInfo();
-            if (!info) {
-                banner.classList.add('hidden');
-                return;
-            }
-
-            const themes = {
-                birthday: {
-                    wrap: 'bg-gradient-to-r from-amber-950/90 via-rose-950/80 to-slate-900 border-amber-500/40',
-                    icon: 'bg-amber-500/20 border border-amber-400/40 text-amber-300',
-                    badge: 'bg-amber-500 text-slate-950'
-                },
-                national: {
-                    wrap: 'bg-gradient-to-r from-red-950/95 via-rose-950/80 to-slate-900 border-red-500/50',
-                    icon: 'bg-red-600/30 border border-red-400/40 text-white',
-                    badge: 'bg-red-600 text-white'
-                },
-                religious: {
-                    wrap: 'bg-gradient-to-r from-emerald-950/95 via-teal-950/80 to-slate-900 border-emerald-500/40',
-                    icon: 'bg-emerald-500/20 border border-emerald-400/40 text-emerald-300',
-                    badge: 'bg-emerald-500 text-slate-950'
-                },
-                ramadan: {
-                    wrap: 'bg-gradient-to-r from-indigo-950/95 via-purple-950/80 to-slate-900 border-indigo-500/40',
-                    icon: 'bg-indigo-500/20 border border-indigo-400/40 text-indigo-300',
-                    badge: 'bg-indigo-500 text-white'
-                },
-                friday: {
-                    wrap: 'bg-gradient-to-r from-teal-950/95 via-emerald-950/80 to-slate-900 border-teal-500/40',
-                    icon: 'bg-teal-500/20 border border-teal-400/40 text-teal-300',
-                    badge: 'bg-teal-500 text-slate-950'
-                }
-            };
-
-            const t = themes[info.theme] || themes.religious;
-            banner.className = `px-3 sm:px-4 py-2 border-b transition-all shrink-0 ${t.wrap}`;
-            document.getElementById('special-day-icon').className = `w-8 h-8 rounded-xl flex items-center justify-center text-base shrink-0 shadow ${t.icon}`;
-            document.getElementById('special-day-icon').innerText = info.icon;
-            document.getElementById('special-day-badge').className = `text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full ${t.badge}`;
-            document.getElementById('special-day-badge').innerText = info.badge;
-            document.getElementById('special-day-title').innerText = info.title;
-            document.getElementById('special-day-message').innerText = info.message;
-        }
-
-        async function checkForAppUpdates(manualTrigger = false) {
-            if (!navigator.onLine) {
-                if (manualTrigger) showToast('İnternet bağlantısı yok, mevcut sürüm kullanılıyor.', 'info');
-                return;
-            }
-
-            try {
-                const url = `${window.location.pathname}?_vcheck=${Date.now()}`;
-                const res = await fetch(url, {
-                    method: 'GET',
-                    cache: 'no-store',
-                    headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' }
-                });
-                if (!res.ok) return;
-                const htmlText = await res.text();
-                const currentFingerprint = `${htmlText.length}_${htmlText.slice(0, 800)}_${htmlText.slice(-800)}`;
-
-                if (initialPageFingerprint === null) {
-                    initialPageFingerprint = currentFingerprint;
-                    if (manualTrigger) {
-                        forceHardReload();
-                    }
-                    return;
-                }
-
-                if (currentFingerprint !== initialPageFingerprint && !isAutoReloadScheduled) {
-                    isAutoReloadScheduled = true;
-                    showToast('Yeni güncelleme algılandı! Kayıtlarınız korunarak sayfa yenileniyor...', 'success');
-                    setTimeout(() => {
-                        forceHardReload();
-                    }, 1200);
-                } else if (manualTrigger) {
-                    forceHardReload();
-                }
-            } catch (e) {
-                if (manualTrigger) forceHardReload();
-            }
-        }
-
-        document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible') {
-                updateLiveClock();
-                renderSpecialDayBanner();
-                checkForAppUpdates(false);
-                if (cloudSyncRoom) pullFromCloud(false);
-            }
-        });
-
-        window.addEventListener('pageshow', () => {
-            updateLiveClock();
-            renderSpecialDayBanner();
-            checkForAppUpdates(false);
-        });
-
-        window.addEventListener('focus', () => {
-            updateLiveClock();
-            checkForAppUpdates(false);
-        });
-
-        // ==========================================
-        // 1. KALICI MENÜ, MASALAR VE ARŞİV VERİ YÖNETİMİ
-        // ==========================================
-        const DEFAULT_MENU_ITEMS = [
-            { id: 1, name: 'Karışık Sandviç', category: 'Sandviçler', price: 230 },
-            { id: 2, name: 'Etli Karışık Sandviç', category: 'Sandviçler', price: 340 },
-            { id: 3, name: 'Kavurmalı Sandviç', category: 'Sandviçler', price: 290 },
-            { id: 4, name: 'Sucuklu Sandviç', category: 'Sandviçler', price: 220 },
-            { id: 5, name: 'Salamlı Sandviç', category: 'Sandviçler', price: 210 },
-            { id: 6, name: 'Kaşarlı Sandviç', category: 'Sandviçler', price: 190 },
-            { id: 7, name: 'Beyaz Peynirli Sandviç', category: 'Sandviçler', price: 180 },
-            { id: 8, name: 'Sucuk Kaşar Tost', category: 'Tostlar', price: 220 },
-            { id: 9, name: 'Kavurmalı Kaşarlı Tost', category: 'Tostlar', price: 280 },
-            { id: 10, name: 'Mega Karışık Tost', category: 'Tostlar', price: 320 },
-            { id: 11, name: 'Kaşarlı Tost', category: 'Tostlar', price: 180 },
-            { id: 12, name: 'Ayvalık Tostu', category: 'Tostlar', price: 260 },
-            { id: 13, name: 'Kavurmalı Tabak', category: 'Tabak', price: 340 },
-            { id: 14, name: 'Sucuklu Tabak', category: 'Tabak', price: 270 },
-            { id: 15, name: 'Sosisli Tabak', category: 'Tabak', price: 250 },
-            { id: 16, name: 'Menemen', category: 'Yumurta Çeşitleri', price: 210 },
-            { id: 17, name: 'Kavurmalı Yumurta', category: 'Yumurta Çeşitleri', price: 280 },
-            { id: 18, name: 'Sucuklu Yumurta', category: 'Yumurta Çeşitleri', price: 240 },
-            { id: 19, name: 'Sahanda Yumurta', category: 'Yumurta Çeşitleri', price: 160 },
-            { id: 20, name: 'Küçük Çay', category: 'İçecekler', price: 25 },
-            { id: 21, name: 'Büyük Çay', category: 'İçecekler', price: 40 },
-            { id: 22, name: 'Gazoz', category: 'İçecekler', price: 60 },
-            { id: 23, name: 'Coca Cola', category: 'İçecekler', price: 70 },
-            { id: 24, name: 'Ayran', category: 'İçecekler', price: 45 },
-            { id: 25, name: 'Soda', category: 'İçecekler', price: 35 },
-            { id: 26, name: 'Su', category: 'İçecekler', price: 20 }
-        ];
-
-        // 1 Aralık 2026: 3500 Nakit + 1840 Kart + 970 Gider (340 Ekmek + 630 Gider) = 6310.00 TL Toplam Ciro
-        const EMBEDDED_Z_ARCHIVE_BACKUP = [
-            {
-                id: 1796000001001,
-                monthKey: '2026-12',
-                closedAt: '01.12.2026 22:00:00',
-                orderCount: 0,
-                cashRevenue: 3500,
-                cardRevenue: 1840,
-                discountTotal: 0,
-                expenseTotal: 970,
-                totalRevenue: 6310,
-                transactions: [],
-                expenses: [
-                    { id: 1796000001002, time: '14:00', category: 'Fırın / Ekmek', desc: 'Ekmek', amount: 340 },
-                    { id: 1796000001003, time: '18:00', category: 'Personel / Fatura / Diğer', desc: 'Genel Gider', amount: 630 }
-                ]
-            }
-        ];
-
-        function loadProtectedMenu() {
-            try {
-                const stored = JSON.parse(localStorage.getItem('pos_menu_items'));
-                if (Array.isArray(stored) && stored.length > 0) return stored;
-            } catch (e) {}
-            return DEFAULT_MENU_ITEMS.map(item => ({ ...item }));
-        }
-
-        function loadProtectedZArchive() {
-            let stored = [];
-            try {
-                const parsed = JSON.parse(localStorage.getItem('pos_permanent_z_archive'));
-                if (Array.isArray(parsed)) stored = parsed;
-            } catch (e) {}
-
-            const deletedIds = JSON.parse(localStorage.getItem('pos_deleted_z_ids') || '[]');
-            const merged = [...stored];
-            EMBEDDED_Z_ARCHIVE_BACKUP.forEach(item => {
-                if (deletedIds.includes(item.id)) return;
-                const datePrefix = (item.closedAt || '').slice(0, 10);
-                const existingIdx = merged.findIndex(m => m && (m.id === item.id || (datePrefix && (m.closedAt || '').startsWith(datePrefix))));
-                if (existingIdx === -1) {
-                    merged.push(item);
-                } else if (merged[existingIdx].id === 1796000001001) {
-                    merged[existingIdx] = item;
-                }
-            });
-
-            localStorage.setItem('pos_permanent_z_archive', JSON.stringify(merged));
-            return merged.filter(Boolean).sort((a, b) => b.id - a.id);
-        }
-
-        function loadProtectedTables() {
-            try {
-                const stored = JSON.parse(localStorage.getItem('pos_tables'));
-                if (Array.isArray(stored) && stored.length > 0) return stored;
-            } catch (e) {}
-            return Array.from({ length: 15 }, (_, i) => ({
-                id: i + 1,
-                name: `Masa ${i + 1}`,
-                orders: [],
-                openedAt: null,
-                discount: { type: 'percent', value: 0 }
-            }));
-        }
-
-        let menuItems = loadProtectedMenu();
-        let tables = loadProtectedTables();
-        let salesHistory = JSON.parse(localStorage.getItem('pos_sales_history') || '[]');
-        let dailyExpenses = JSON.parse(localStorage.getItem('pos_daily_expenses') || '[]');
-        let permanentZArchive = loadProtectedZArchive();
-        let onlinePayouts = JSON.parse(localStorage.getItem('pos_online_payouts') || '[]');
-
-        let selectedTableId = null;
-        let counterCart = [];
-        let counterDiscount = { type: 'percent', value: 0 };
-        let activeCounterCategory = 'Tümü';
-        let activeModalCategory = 'Tümü';
-        let discountTarget = 'table';
-        let currentDiscountType = 'percent';
-        let lastPrintedReceiptData = null;
-
-        function setupDynamicPwaManifest() {
-            try {
-                const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0f172a"/><rect x="36" y="36" width="440" height="440" rx="88" fill="#10b981"/><path d="M412 204L276 114c-12-8-28-8-40 0L100 204c-16 10-12 36 8 36h296c20 0 24-26 8-36zM104 276c-12 0-20 8-20 20s8 20 20 20h44l36 26c6 4 14 4 20 0l36-26h32l36 26c6 4 14 4 20 0l36-26h44c12 0 20-8 20-20s-8-20-20-20H104zm0 86c-12 0-20 8-20 20v12c0 22 18 40 40 40h264c22 0 40-18 40-40v-12c0-12-8-20-20-20H104z" fill="#020617"/></svg>`;
-                const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
-
-                const appleIcon = document.getElementById('apple-touch-icon-link');
-                if (appleIcon) appleIcon.href = iconDataUrl;
-
-                const manifest = {
-                    name: 'BEYOĞLU Sandviç POS',
-                    short_name: 'Beyoğlu POS',
-                    description: 'BEYOĞLU Sandviç Profesyonel Adisyon ve Kasa Sistemi',
-                    start_url: window.location.href,
-                    scope: './',
-                    display: 'standalone',
-                    orientation: 'any',
-                    background_color: '#020617',
-                    theme_color: '#0f172a',
-                    icons: [
-                        { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-                        { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
-                    ]
-                };
-                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-                const link = document.getElementById('pwa-manifest-link');
-                if (link) link.href = URL.createObjectURL(blob);
-            } catch (e) {}
-        }
-
-        // ==========================================
-        // ÇOKLU CİHAZ BULUT SENKRONİZASYON MOTORU
+        // ÇOKLU CİHAZ BULUT SENKRONİZASYON MOTORU (TEK PARÇA KALICI BULUT + NTFY KÖPRÜSÜ)
         // ==========================================
         let cloudSyncRoom = localStorage.getItem('pos_cloud_sync_room') || 'nadir1';
         let lastKnownCloudTimestamp = Number(localStorage.getItem('pos_cloud_last_ts') || 0);
@@ -1551,9 +1118,23 @@
         let hasUnsyncedLocalChanges = false;
         let cloudPushDebounceTimer = null;
 
+        function getCleanRoomCode(roomCode) {
+            return (roomCode || 'nadir1').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '') || 'nadir1';
+        }
+
         function getCloudTopicUrl(roomCode) {
-            const cleanCode = roomCode.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
-            return `https://ntfy.sh/beyoglu_sandvic_pos_chunk_v8_${cleanCode}`;
+            const cleanCode = getCleanRoomCode(roomCode);
+            return `https://ntfy.sh/beyoglu_pos_master_v9_${cleanCode}`;
+        }
+
+        function getSavedBlobId(roomCode) {
+            return localStorage.getItem(`pos_cloud_blob_id_${getCleanRoomCode(roomCode)}`) || '';
+        }
+
+        function setSavedBlobId(roomCode, blobId) {
+            if (blobId) {
+                localStorage.setItem(`pos_cloud_blob_id_${getCleanRoomCode(roomCode)}`, blobId);
+            }
         }
 
         function encodeUnicodeBase64(str) {
@@ -1582,7 +1163,7 @@
                 if (timeLabel) timeLabel.innerText = new Date().toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit', second: '2-digit' });
             } else if (state === 'syncing') {
                 if (icon) icon.className = 'fa-solid fa-arrows-rotate fa-spin text-amber-400';
-                text.innerText = 'Eşitleniyor...';
+                text.innerText = labelText || 'Eşitleniyor...';
             } else if (state === 'error') {
                 badge.className = 'bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-200 text-xs font-semibold px-2.5 sm:px-3 py-2 rounded-xl flex items-center gap-1.5 transition';
                 if (icon) icon.className = 'fa-solid fa-cloud-exclamation text-rose-400';
@@ -1749,32 +1330,90 @@
             (c.t || []).forEach(arr => {
                 const target = restoredTables.find(t => t.id === arr[0]);
                 if (target) {
-                    target.openedAt = arr[1];
-                    target.discount = { type: arr[2][0] === 1 ? 'amount' : 'percent', value: arr[2][1] || 0 };
-                    target.orders = (arr[3] || []).map(o => ({ name: o[0], price: o[1], qty: o[2] }));
+                    target.openedAt = arr[1] || null;
+                    target.discount = {
+                        type: arr[2] && arr[2][0] === 1 ? 'amount' : 'percent',
+                        value: arr[2] ? Number(arr[2][1] || 0) : 0
+                    };
+                    target.orders = (arr[3] || []).map(o => ({
+                        name: o[0],
+                        price: Number(o[1] || 0),
+                        qty: Number(o[2] || 1)
+                    }));
                 }
             });
 
             return {
                 updatedAt: c.u,
-                menuItems: Array.isArray(c.m) ? c.m.map(x => ({ id: x[0], name: x[1], category: x[2], price: x[3] })) : menuItems,
+                menuItems: (c.m || []).map(x => ({
+                    id: x[0],
+                    name: x[1],
+                    category: x[2],
+                    price: Number(x[3] || 0)
+                })),
                 tables: restoredTables,
-                salesHistory: Array.isArray(c.s) ? c.s.map(x => ({
-                    id: x[0], time: x[1], source: x[2], method: x[3] === 0 ? 'Nakit' : 'Kredi Kartı',
-                    discountAmount: x[4], total: x[5],
-                    items: (x[6] || []).map(it => ({ name: it[0], price: it[1], qty: it[2] }))
-                })) : salesHistory,
-                dailyExpenses: Array.isArray(c.e) ? c.e.map(x => ({
-                    id: x[0], time: x[1], category: x[2], desc: x[3], amount: x[4]
-                })) : dailyExpenses,
-                onlinePayouts: Array.isArray(c.p) ? c.p.map(x => ({
-                    id: x[0], date: x[1], monthKey: x[2], platform: x[3], note: x[4], amount: x[5]
-                })) : onlinePayouts,
-                permanentZArchive: Array.isArray(c.z) ? c.z.map(z => normalizeZRecordItems({
+                salesHistory: (c.s || []).map(x => ({
+                    id: x[0],
+                    time: x[1],
+                    source: x[2],
+                    method: x[3] === 0 ? 'Nakit' : 'Kredi Kartı',
+                    discountAmount: Number(x[4] || 0),
+                    total: Number(x[5] || 0),
+                    items: (x[6] || []).map(it => ({
+                        name: it[0],
+                        price: Number(it[1] || 0),
+                        qty: Number(it[2] || 1)
+                    }))
+                })),
+                dailyExpenses: (c.e || []).map(x => ({
+                    id: x[0],
+                    time: x[1],
+                    category: x[2],
+                    desc: x[3],
+                    amount: Number(x[4] || 0)
+                })),
+                onlinePayouts: (c.p || []).map(x => ({
+                    id: x[0],
+                    date: x[1],
+                    monthKey: x[2],
+                    platform: x[3],
+                    note: x[4],
+                    amount: Number(x[5] || 0)
+                })),
+                permanentZArchive: (c.z || []).map(z => normalizeZRecordItems({
                     ...z,
-                    itemsSummary: Array.isArray(z.it) ? z.it.map(row => ({ name: row[0], qty: Number(row[1] || 0), total: Number(row[2] || 0) })) : (z.itemsSummary || [])
-                })) : permanentZArchive
+                    itemsSummary: Array.isArray(z.it)
+                        ? z.it.map(row => ({ name: row[0], qty: Number(row[1] || 0), total: Number(row[2] || 0) }))
+                        : []
+                }))
             };
+        }
+
+        async function discoverCloudBlobId(roomCode) {
+            let blobId = getSavedBlobId(roomCode);
+            try {
+                const res = await fetch(`${getCloudTopicUrl(roomCode)}/json?poll=1&since=all&_t=${Date.now()}`, {
+                    method: 'GET',
+                    cache: 'no-store'
+                });
+                if (res.ok) {
+                    const txt = await res.text();
+                    const lines = txt.trim().split('\n').filter(Boolean);
+                    for (let i = lines.length - 1; i >= 0; i--) {
+                        try {
+                            const env = JSON.parse(lines[i]);
+                            if (!env || !env.message) continue;
+                            const msgObj = JSON.parse(env.message);
+                            if (msgObj && msgObj.blobId) {
+                                blobId = msgObj.blobId;
+                                setSavedBlobId(roomCode, blobId);
+                                return blobId;
+                            }
+                        } catch (e) {}
+                    }
+                }
+            } catch (e) {}
+            return blobId;
         }
 
         async function pushToCloud(showNotify = false) {
@@ -1785,33 +1424,64 @@
             }
             isCloudSyncing = true;
             hasUnsyncedLocalChanges = false;
-            updateCloudStatusUI('syncing', 'Gönderiliyor...', 'Veriler güvenli parçalara bölünüp buluta yükleniyor...');
+            updateCloudStatusUI('syncing', 'Gönderiliyor...', 'Veriler tek parça kalıcı buluta yazılıyor...');
+
             try {
                 const nowTs = Math.max(Date.now() + 2000, lastKnownCloudTimestamp + 100);
                 lastKnownCloudTimestamp = nowTs;
                 localStorage.setItem('pos_cloud_last_ts', String(nowTs));
 
-                const b64Payload = encodeUnicodeBase64(buildCompactSyncString(nowTs));
-                const CHUNK_SIZE = 3400;
-                const totalChunks = Math.max(1, Math.ceil(b64Payload.length / CHUNK_SIZE));
-                const topicUrl = getCloudTopicUrl(cloudSyncRoom);
+                const compactJsonStr = buildCompactSyncString(nowTs);
+                const wrapperBody = JSON.stringify({
+                    room: getCleanRoomCode(cloudSyncRoom),
+                    u: nowTs,
+                    payload: compactJsonStr
+                });
 
-                for (let idx = 0; idx < totalChunks; idx++) {
-                    const chunkSlice = b64Payload.slice(idx * CHUNK_SIZE, (idx + 1) * CHUNK_SIZE);
-                    const packet = JSON.stringify({ u: nowTs, i: idx, n: totalChunks, d: chunkSlice });
-                    const res = await fetch(topicUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-                        body: packet
-                    });
-                    if (!res.ok) throw new Error('Sunucu yanıt kodu: ' + res.status);
-                    if (idx < totalChunks - 1) {
-                        await new Promise(r => setTimeout(r, 250));
-                    }
+                let blobId = await discoverCloudBlobId(cloudSyncRoom);
+                let savedOk = false;
+
+                if (blobId) {
+                    try {
+                        const putRes = await fetch(`https://jsonblob.com/api/jsonBlob/${blobId}`, {
+                            method: 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json'
+                            },
+                            body: wrapperBody
+                        });
+                        if (putRes.ok) savedOk = true;
+                    } catch (e) {}
                 }
 
-                updateCloudStatusUI('connected', 'Bulut Güncel', `Başarılı! (${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu • ${totalChunks} paket doğrulandı)`);
-                if (showNotify) showToast('Veriler buluta eksiksiz yüklendi! Telefonda otomatik veya "Buluttan Çek" ile görünecek.', 'success');
+                if (!savedOk) {
+                    const postRes = await fetch('https://jsonblob.com/api/jsonBlob', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        body: wrapperBody
+                    });
+                    if (!postRes.ok) throw new Error('Bulut kaydı oluşturulamadı: ' + postRes.status);
+                    const loc = postRes.headers.get('Location') || postRes.headers.get('location') || '';
+                    const extractedId = loc.split('/').pop();
+                    if (!extractedId) throw new Error('Bulut anahtarı alınamadı');
+                    blobId = extractedId;
+                    setSavedBlobId(cloudSyncRoom, blobId);
+                    savedOk = true;
+                }
+
+                // Telefonun bu kalıcı adresi otomatik bulması için köprüye tek satır mühür bırak
+                await fetch(getCloudTopicUrl(cloudSyncRoom), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+                    body: JSON.stringify({ blobId: blobId, u: nowTs })
+                }).catch(() => {});
+
+                updateCloudStatusUI('connected', 'Bulut Güncel', `Gönderildi! (${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu • Doğrulandı)`);
+                if (showNotify) showToast('Veriler buluta eksiksiz kaydedildi! Telefonda "Buluttan Çek" dediğinizde anında gelecek.', 'success');
             } catch (e) {
                 hasUnsyncedLocalChanges = true;
                 updateCloudStatusUI('error', 'Hata', 'Gönderim hatası: ' + e.message);
@@ -1830,7 +1500,7 @@
             if (cloudPushDebounceTimer) clearTimeout(cloudPushDebounceTimer);
             cloudPushDebounceTimer = setTimeout(() => {
                 pushToCloud(false);
-            }, 1200);
+            }, 1000);
         }
 
         async function pullFromCloud(manualTrigger = false) {
@@ -1844,59 +1514,30 @@
 
             isCloudSyncing = true;
             if (manualTrigger) updateCloudStatusUI('syncing', 'Çekiliyor...', 'Buluttaki kayıt kontrol ediliyor...');
+
             try {
-                const topicRes = await fetch(`${getCloudTopicUrl(cloudSyncRoom)}/json?poll=1&since=24h&_t=${Date.now()}`, {
+                const blobId = await discoverCloudBlobId(cloudSyncRoom);
+                if (!blobId) {
+                    updateCloudStatusUI('connected', 'Bulut Hazır', `Bu kodda (${cloudSyncRoom}) henüz kayıt yok. Önce PC'de "Buluta Gönder" basın.`);
+                    if (manualTrigger) showToast(`"${cloudSyncRoom}" kodunda henüz kayıt bulunamadı. Önce PC'de "Buluta Gönder" basın.`, 'info');
+                    return false;
+                }
+
+                const blobRes = await fetch(`https://jsonblob.com/api/jsonBlob/${blobId}?_t=${Date.now()}`, {
                     method: 'GET',
+                    headers: { 'Accept': 'application/json' },
                     cache: 'no-store'
                 });
 
-                if (!topicRes.ok) throw new Error('Bulut kanalı okunamadı (' + topicRes.status + ')');
+                if (!blobRes.ok) throw new Error('Bulut verisi okunamadı (' + blobRes.status + ')');
 
-                const rawLines = await topicRes.text();
-                const lines = rawLines.trim().split('\n').filter(Boolean);
-                const batches = {};
-                let latestCompleteTs = 0;
-                let latestCompact = null;
+                const wrapper = await blobRes.json();
+                const latestCompact = wrapper && wrapper.payload
+                    ? (typeof wrapper.payload === 'string' ? JSON.parse(wrapper.payload) : wrapper.payload)
+                    : wrapper;
 
-                for (let k = 0; k < lines.length; k++) {
-                    try {
-                        const env = JSON.parse(lines[k]);
-                        if (!env || !env.message) continue;
-                        const pkt = JSON.parse(env.message);
-                        if (pkt && pkt.u && typeof pkt.i === 'number' && pkt.n && pkt.d) {
-                            if (!batches[pkt.u]) batches[pkt.u] = { n: pkt.n, parts: {} };
-                            batches[pkt.u].parts[pkt.i] = pkt.d;
-                        } else if (pkt && pkt.u && pkt.m) {
-                            if (pkt.u >= latestCompleteTs) {
-                                latestCompleteTs = pkt.u;
-                                latestCompact = pkt;
-                            }
-                        }
-                    } catch (err) {}
-                }
-
-                Object.keys(batches).sort((a, b) => Number(b) - Number(a)).forEach(tsKey => {
-                    if (latestCompact && Number(tsKey) < latestCompleteTs) return;
-                    const b = batches[tsKey];
-                    const tsNum = Number(tsKey);
-                    if (Object.keys(b.parts).length === b.n && tsNum >= latestCompleteTs) {
-                        let fullB64 = '';
-                        for (let p = 0; p < b.n; p++) {
-                            fullB64 += b.parts[p] || '';
-                        }
-                        try {
-                            const decodedObj = JSON.parse(decodeUnicodeBase64(fullB64));
-                            if (decodedObj && decodedObj.u) {
-                                latestCompleteTs = tsNum;
-                                latestCompact = decodedObj;
-                            }
-                        } catch (e) {}
-                    }
-                });
-
-                if (!latestCompact) {
-                    updateCloudStatusUI('connected', 'Bulut Hazır', `Bu kodda (${cloudSyncRoom}) henüz yeni paket yok. PC'de "Buluta Gönder" basın.`);
-                    if (manualTrigger) showToast(`"${cloudSyncRoom}" kodunda henüz kayıt yok. Önce PC'de "Buluta Gönder" butonuna basın.`, 'info');
+                if (!latestCompact || !latestCompact.u) {
+                    if (manualTrigger) showToast('Buluttaki kayıt boş görünüyor, PC\'den tekrar gönderin.', 'info');
                     return false;
                 }
 
@@ -1916,6 +1557,7 @@
                         }
                     }
                 }
+
                 updateCloudStatusUI('connected', 'Bulut Güncel', `Eşitlendi (${salesHistory.length} satış, ${permanentZArchive.length} Z-Raporu)`);
                 return true;
             } catch (e) {
