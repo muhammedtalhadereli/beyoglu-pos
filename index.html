@@ -396,6 +396,55 @@
         </div>
     </div>
 
+    <!-- Z-RAPORU DÜZENLEME & SİLME ONAY MODALI (alert/confirm yerine özel modal) -->
+    <div id="z-edit-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-[#0e1422] border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <h3 class="font-extrabold text-white text-sm">Z-Raporu Düzenle</h3>
+                <button onclick="document.getElementById('z-edit-modal').classList.add('hidden')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="saveEditedZReport(event)" class="space-y-3 text-xs">
+                <input type="hidden" id="edit-z-id">
+                <div>
+                    <label class="text-slate-400 font-bold block mb-1">Tarih / Kapanış Saati</label>
+                    <input type="text" id="edit-z-date" required class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-3 py-2 text-white font-bold">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-slate-400 font-bold block mb-1">Nakit (₺)</label>
+                        <input type="number" step="0.01" id="edit-z-cash" required class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-3 py-2 text-emerald-400 font-bold">
+                    </div>
+                    <div>
+                        <label class="text-slate-400 font-bold block mb-1">Kart (₺)</label>
+                        <input type="number" step="0.01" id="edit-z-card" required class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-3 py-2 text-blue-400 font-bold">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-slate-400 font-bold block mb-1">İskonto (₺)</label>
+                        <input type="number" step="0.01" id="edit-z-discount" required class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-3 py-2 text-purple-400 font-bold">
+                    </div>
+                    <div>
+                        <label class="text-slate-400 font-bold block mb-1">Gider (₺)</label>
+                        <input type="number" step="0.01" id="edit-z-expense" required class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-3 py-2 text-rose-400 font-bold">
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold">Değişiklikleri Kaydet</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="confirm-delete-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-[#0e1422] border border-rose-500/40 rounded-2xl max-w-sm w-full p-5 space-y-4">
+            <h3 class="font-extrabold text-white text-sm flex items-center gap-2"><i class="fa-solid fa-trash text-rose-500"></i> Kaydı Sil</h3>
+            <p id="confirm-delete-text" class="text-xs text-slate-300 leading-relaxed">Bu kaydı silmek istediğinize emin misiniz?</p>
+            <div class="flex justify-end gap-2">
+                <button onclick="document.getElementById('confirm-delete-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">Vazgeç</button>
+                <button id="confirm-delete-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-extrabold text-white">Evet, Sil</button>
+            </div>
+        </div>
+    </div>
+
     <!-- GİDER EKLEME MODALI -->
     <div id="expense-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-[#0e1422] border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4">
@@ -1068,7 +1117,9 @@
                     <td class="py-3 px-2 font-extrabold text-emerald-400">${Number(z.totalRevenue || 0).toFixed(2)} ₺</td>
                     <td class="py-3 px-2 text-right whitespace-nowrap">
                         <button onclick="viewZReportDetail(${z.id})" title="Detay Gör" class="p-1.5 text-indigo-400 hover:text-indigo-300"><i class="fa-solid fa-eye"></i></button>
-                        <button onclick="printZReportReceipt(${z.id})" title="Yazdır" class="p-1.5 text-amber-400 hover:text-amber-300"><i class="fa-solid fa-print"></i></button>
+                        <button onclick="openEditZReportModal(${z.id})" title="Düzenle" class="p-1.5 text-amber-400 hover:text-amber-300"><i class="fa-solid fa-pen"></i></button>
+                        <button onclick="requestDeleteZReport(${z.id})" title="Sil" class="p-1.5 text-rose-500 hover:text-rose-400"><i class="fa-solid fa-trash"></i></button>
+                        <button onclick="printZReportReceipt(${z.id})" title="Yazdır" class="p-1.5 text-slate-300 hover:text-white"><i class="fa-solid fa-print"></i></button>
                     </td>
                 </tr>
             `).join('');
@@ -1123,6 +1174,57 @@
                 <p class="text-[11px] text-slate-400 pt-1">Adisyon Sayısı: ${z.orderCount}</p>
             `;
             document.getElementById('z-detail-modal').classList.remove('hidden');
+        }
+
+        function openEditZReportModal(zId) {
+            const z = permanentZArchive.find(item => item.id === zId);
+            if (!z) return;
+            document.getElementById('edit-z-id').value = z.id;
+            document.getElementById('edit-z-date').value = z.closedAt;
+            document.getElementById('edit-z-cash').value = Number(z.cashRevenue || 0);
+            document.getElementById('edit-z-card').value = Number(z.cardRevenue || 0);
+            document.getElementById('edit-z-discount').value = Number(z.discountTotal || 0);
+            document.getElementById('edit-z-expense').value = Number(z.expenseTotal || 0);
+            document.getElementById('z-edit-modal').classList.remove('hidden');
+        }
+
+        function saveEditedZReport(e) {
+            e.preventDefault();
+            const zId = Number(document.getElementById('edit-z-id').value);
+            const z = permanentZArchive.find(item => item.id === zId);
+            if (!z) return;
+            z.closedAt = document.getElementById('edit-z-date').value.trim();
+            z.cashRevenue = Number(document.getElementById('edit-z-cash').value || 0);
+            z.cardRevenue = Number(document.getElementById('edit-z-card').value || 0);
+            z.discountTotal = Number(document.getElementById('edit-z-discount').value || 0);
+            z.expenseTotal = Number(document.getElementById('edit-z-expense').value || 0);
+            z.totalRevenue = z.cashRevenue + z.cardRevenue;
+            persistAllData();
+            document.getElementById('z-edit-modal').classList.add('hidden');
+            renderReports();
+            showToast('Z-Raporu güncellendi', 'success');
+        }
+
+        function getDeletedZIds() {
+            try { return JSON.parse(localStorage.getItem('pos_deleted_z_ids') || '[]').map(String); } catch (e) { return []; }
+        }
+
+        function requestDeleteZReport(zId) {
+            const z = permanentZArchive.find(item => item.id === zId);
+            if (!z) return;
+            document.getElementById('confirm-delete-text').textContent = `"${z.closedAt}" tarihli Z-Raporunu (${Number(z.totalRevenue).toFixed(2)} ₺) silmek istediğinize emin misiniz?`;
+            const btn = document.getElementById('confirm-delete-btn');
+            btn.onclick = () => {
+                permanentZArchive = permanentZArchive.filter(item => item.id !== zId);
+                const delIds = new Set(getDeletedZIds());
+                delIds.add(String(zId));
+                localStorage.setItem('pos_deleted_z_ids', JSON.stringify(Array.from(delIds)));
+                persistAllData();
+                document.getElementById('confirm-delete-modal').classList.add('hidden');
+                renderReports();
+                showToast('Z-Raporu silindi', 'info');
+            };
+            document.getElementById('confirm-delete-modal').classList.remove('hidden');
         }
 
         function deleteActiveSale(idx) {
@@ -1288,31 +1390,60 @@
 
         function mergeById(existingArr, incomingArr, normalizer = x => x) {
             const map = new Map();
-            existingArr.forEach(item => map.set(String(item.id), normalizer(item)));
+            (existingArr || []).forEach(item => {
+                const norm = normalizer(item);
+                map.set(String(norm.id), norm);
+            });
             (incomingArr || []).forEach(item => {
                 const norm = normalizer(item);
                 const key = String(norm.id);
-                if (!map.has(key)) map.set(key, norm);
-                else {
+                if (!map.has(key)) {
+                    map.set(key, norm);
+                } else {
                     const prev = map.get(key);
-                    if (Number(prev.totalRevenue || 0) === 0 && Number(norm.totalRevenue || 0) > 0) map.set(key, norm);
+                    const prevVal = Number(prev.totalRevenue ?? prev.total ?? prev.amount ?? 0);
+                    const nextVal = Number(norm.totalRevenue ?? norm.total ?? norm.amount ?? 0);
+                    if (prevVal === 0 && nextVal > 0) {
+                        map.set(key, norm);
+                    }
                 }
             });
             return Array.from(map.values());
         }
 
+        function healAndRestoreEmbeddedBaseline() {
+            menuItems = mergeById(menuItems, EMBEDDED_BACKUP_2026_12_11.menuItems);
+            salesHistory = mergeById(salesHistory, EMBEDDED_BACKUP_2026_12_11.salesHistory, normalizeSale)
+                .sort((a, b) => Number(b.id) - Number(a.id));
+            dailyExpenses = mergeById(dailyExpenses, EMBEDDED_BACKUP_2026_12_11.dailyExpenses)
+                .sort((a, b) => Number(b.id) - Number(a.id));
+            onlinePayouts = mergeById(onlinePayouts, EMBEDDED_BACKUP_2026_12_11.onlinePayouts)
+                .sort((a, b) => Number(b.id) - Number(a.id));
+            permanentZArchive = mergeById(permanentZArchive, EMBEDDED_BACKUP_2026_12_11.permanentZArchive, normalizeZReport)
+                .sort((a, b) => Number(b.id) - Number(a.id));
+        }
+
         function mergeBackupPayload(data) {
             if (!data || typeof data !== 'object') return;
+            const deletedZ = new Set(getDeletedZIds());
             if (Array.isArray(data.menuItems) && data.menuItems.length > 0) menuItems = mergeById(menuItems, data.menuItems);
             if (Array.isArray(data.tables) && data.tables.length > 0) tables = data.tables;
             if (Array.isArray(data.salesHistory)) salesHistory = mergeById(salesHistory, data.salesHistory, normalizeSale);
             if (Array.isArray(data.dailyExpenses)) dailyExpenses = mergeById(dailyExpenses, data.dailyExpenses);
             if (Array.isArray(data.onlinePayouts)) onlinePayouts = mergeById(onlinePayouts, data.onlinePayouts);
-            if (Array.isArray(data.permanentZArchive)) permanentZArchive = mergeById(permanentZArchive, data.permanentZArchive, normalizeZReport);
+            if (Array.isArray(data.permanentZArchive)) {
+                const filteredZ = data.permanentZArchive.filter(z => !deletedZ.has(String(z.id)));
+                permanentZArchive = mergeById(permanentZArchive, filteredZ, normalizeZReport);
+            }
         }
 
-        permanentZArchive = mergeById(permanentZArchive, EMBEDDED_BACKUP_2026_12_11.permanentZArchive, normalizeZReport);
-        persistAllData();
+        function applyEmbeddedBackupDirectly() {
+            const deletedZ = new Set(getDeletedZIds());
+            healAndRestoreEmbeddedBaseline();
+            permanentZArchive = permanentZArchive.filter(z => !deletedZ.has(String(z.id)));
+            persistAllData();
+        }
+        applyEmbeddedBackupDirectly();
 
         function getCloudSyncRoom() { return (localStorage.getItem('pos_cloud_sync_room') || 'nadir1').trim().toLowerCase() || 'nadir1'; }
         function openCloudSyncModal() { document.getElementById('cloud-room-input').value = getCloudSyncRoom(); document.getElementById('cloud-sync-modal').classList.remove('hidden'); }
@@ -1398,7 +1529,13 @@
                 const db = await openVaultDB();
                 const req = db.transaction('pos_backups', 'readonly').objectStore('pos_backups').get('latest_master_backup');
                 req.onsuccess = () => {
-                    if (req.result) { mergeBackupPayload(req.result); persistAllData(); renderTables(); renderReports(); }
+                    if (req.result) {
+                        mergeBackupPayload(req.result);
+                        healAndRestoreEmbeddedBaseline();
+                        persistAllData();
+                        renderTables();
+                        renderReports();
+                    }
                 };
             } catch (e) {}
         }
@@ -1410,7 +1547,7 @@
         };
 
         window.addEventListener('DOMContentLoaded', () => {
-            persistAllData();
+            applyEmbeddedBackupDirectly();
             updateLiveClock();
             renderSpecialDayBanner();
             renderTables();
@@ -1418,7 +1555,12 @@
             setInterval(updateLiveClock, 1000);
             setInterval(checkForAppUpdates, 30000);
             document.addEventListener('visibilitychange', () => { if (!document.hidden) checkForAppUpdates(); });
-            restoreFromVaultIfNeeded().then(() => setTimeout(saveSnapshotToVault, 1000));
+            restoreFromVaultIfNeeded().then(() => {
+                applyEmbeddedBackupDirectly();
+                renderTables();
+                renderReports();
+                setTimeout(saveSnapshotToVault, 1000);
+            });
         });
     </script>
 </body>
