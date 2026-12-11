@@ -1648,20 +1648,6 @@
                 store.put({ ...payload, id: 'daily_' + new Date().toISOString().slice(0, 10) });
             } catch (e) {}
         }
-        async function restoreFromVaultIfNeeded() {
-            try {
-                const db = await openVaultDB();
-                const req = db.transaction('pos_backups', 'readonly').objectStore('pos_backups').get('latest_master_backup');
-                req.onsuccess = () => {
-                    if (req.result) {
-                        mergeBackupPayload(req.result);
-                        persistAllData();
-                        renderTables();
-                        renderReports();
-                    }
-                };
-            } catch (e) {}
-        }
         const _origSetItem = localStorage.setItem.bind(localStorage);
         let _vaultTimer = null;
         localStorage.setItem = function(k, v) {
@@ -1678,12 +1664,8 @@
             setInterval(updateLiveClock, 1000);
             setInterval(checkForAppUpdates, 30000);
             document.addEventListener('visibilitychange', () => { if (!document.hidden) checkForAppUpdates(); });
-            restoreFromVaultIfNeeded().then(() => {
-                filterDeletedRecords();
-                renderTables();
-                renderReports();
-                setTimeout(saveSnapshotToVault, 1000);
-            });
+            // Mevcut güncel verileri IndexedDB kasasına yazarak eski kopyaların üzerine yazar
+            setTimeout(saveSnapshotToVault, 500);
         });
     </script>
 </body>
