@@ -1585,25 +1585,156 @@
         function setCloudStatus(t, err = false) { const el = document.getElementById('cloud-status-text'); if (el) { el.textContent = t; el.className = err ? 'font-bold text-rose-400' : 'font-bold text-emerald-400'; } }
         function buildCompactSyncString() { return LZString.compressToEncodedURIComponent(JSON.stringify({ v: 16, ts: Date.now(), menuItems, tables, salesHistory, dailyExpenses, onlinePayouts, permanentZArchive })); }
 
+        let _autoPushTimer = null;
+        let _lastSyncedPayload = '';
+        let _lastPulledSignature = '';
+        const _posBroadcastChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('beyoglu_pos_sync_channel') : null;
+
+        function getDataSignature(obj) {
+            if (!obj) return '';
+            return JSON.stringify({
+                t: (obj.tables || []).map(x => [x.id, (x.orders || []).length, x.openedAt, x.discount?.amount || 0]),
+                s: (obj.salesHistory || []).length + ':' + (obj.salesHistory || []).reduce((a, b) => a + Number(b.total || 0), 0),
+                e: (obj.dailyExpenses || []).length + ':' + (obj.dailyExpenses || []).reduce((a, b) => a + Number(b.amount || 0), 0),
+                o: (obj.onlinePayouts || []).length + ':' + (obj.onlinePayouts || []).reduce((a, b) => a + Number(b.amount || 0), 0),
+                z: (obj.permanentZArchive || []).length + ':' + (obj.permanentZArchive || []).reduce((a, b) => a + Number(b.totalRevenue || 0), 0)
+            });
+        }
+
+        function broadcastLocalSync() {
+            if (!_posBroadcastChannel) return;
+            try {
+                _posBroadcastChannel.postMessage({
+                    room: getCloudSyncRoom(),
+                    code: buildCompactSyncString(),
+                    ts: Date.now()
+                });
+            } catch (e) {}
+        }
+
+        function scheduleAutoCloudPush() {
+            clearTimeout(_autoPushTimer);
+            _autoPushTimer = setTimeout(() => {
+                const payload = buildCompactSyncString();
+                broadcastLocalSync();
+                if (payload === _lastSyncedPayload) return;
+                pushToCloud(false).then(() => {
+                    _lastSyncedPayload = payload;
+                }).catch(() => {});
+            }, 350);
+        }
+
+        let _isPullingNow = false;
+        let _ntfyEventSource = null;
+        let _ntfyEventSourceRoom = '';
+
+        function connectRealtimeCloudStream() {
+            const room = getCloudSyncRoom();
+            if (_ntfyEventSource && _ntfyEventSourceRoom === room) return;
+            if (_ntfyEventSource) {
+                try { _ntfyEventSource.close(); } catch (e) {}
+                _ntfyEventSource = null;
+            }
+            if (!('EventSource' in window)) return;
+            try {
+                _ntfyEventSourceRoom = room;
+                const es = new EventSource(`https://ntfy.sh/beyoglu_pos_${encodeURIComponent(room)}/sse`);
+                es.onmessage = (ev) => {
+                    try {
+                        const pkt = JSON.parse(ev.data);
+                        if (pkt && pkt.event === 'message' && pkt.message) {
+                            applyIncomingCloudPayload(pkt.message, 'ntfy-Canlı', false);
+                        }
+                    } catch (e) {}
+                };
+                es.onerror = () => {
+                    try { es.close(); } catch (e) {}
+                    _ntfyEventSource = null;
+                    setTimeout(connectRealtimeCloudStream, 5000);
+                };
+                _ntfyEventSource = es;
+            } catch (e) {}
+        }
+
+        function startLiveCloudSyncLoop() {
+            if (_posBroadcastChannel) {
+                _posBroadcastChannel.onmessage = (ev) => {
+                    const msg = ev?.data;
+                    if (!msg || msg.room !== getCloudSyncRoom() || !msg.code) return;
+                    applyIncomingCloudPayload(msg.code, 'Yerel Kanal', false);
+                };
+            }
+
+            connectRealtimeCloudStream();
+
+            setInterval(() => {
+                if (document.hidden || _isPullingNow) return;
+                connectRealtimeCloudStream();
+                pullFromCloud(false).catch(() => {});
+            }, 4000);
+
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) {
+                    connectRealtimeCloudStream();
+                    pullFromCloud(false).catch(() => {});
+                }
+            });
+            window.addEventListener('focus', () => {
+                connectRealtimeCloudStream();
+                pullFromCloud(false).catch(() => {});
+            });
+            window.addEventListener('online', () => {
+                connectRealtimeCloudStream();
+                pullFromCloud(false).catch(() => {});
+            });
+        }
+
+        function refreshActiveViews() {
+            renderTables();
+            if (!document.getElementById('tab-takeaway')?.classList.contains('hidden')) renderTakeaway();
+            if (!document.getElementById('tab-reports')?.classList.contains('hidden')) renderReports();
+            if (!document.getElementById('tab-ai')?.classList.contains('hidden')) renderAIInsights();
+            if (selectedTableId !== null && !document.getElementById('table-modal')?.classList.contains('hidden')) {
+                renderModalOrders();
+            }
+        }
+
+        function applyIncomingCloudPayload(rawText, sourceName = 'Bulut', manual = false) {
+            const clean = String(rawText || '').trim();
+            if (!clean) throw new Error('Boş veri');
+            const decompressed = LZString.decompressFromEncodedURIComponent(clean);
+            const data = JSON.parse(decompressed || clean);
+            const incomingSig = getDataSignature(data);
+            const currentSig = getDataSignature({ tables, salesHistory, dailyExpenses, onlinePayouts, permanentZArchive });
+
+            mergeBackupPayload(data);
+            persistAllData();
+
+            const afterSig = getDataSignature({ tables, salesHistory, dailyExpenses, onlinePayouts, permanentZArchive });
+            if (afterSig !== currentSig || incomingSig !== _lastPulledSignature || manual) {
+                _lastPulledSignature = incomingSig;
+                refreshActiveViews();
+            }
+
+            const headerLbl = document.getElementById('header-cloud-label');
+            if (headerLbl) headerLbl.textContent = `Bulut Canlı (${new Date().toLocaleTimeString('tr-TR')})`;
+            setCloudStatus(`Anlık Eşitlendi (${sourceName} • ${new Date().toLocaleTimeString('tr-TR')})`);
+            if (manual) showToast(`Buluttan birleştirildi (${sourceName})!`, 'success');
+        }
+
         function getCloudEndpoints(room) {
             const safeRoom = encodeURIComponent(`beyoglu_pos_${room}`);
             return [
                 {
                     name: 'ntfy',
-                    pushUrl: `https://ntfy.sh/beyoglu_pos_${room}`,
-                    pullUrl: `https://ntfy.sh/beyoglu_pos_${room}/raw?t=${Date.now()}`,
-                    mode: 'text'
-                },
-                {
-                    name: 'ntsh',
-                    pushUrl: `https://ntsh.io/${safeRoom}`,
-                    pullUrl: `https://ntsh.io/${safeRoom}?t=${Date.now()}`,
-                    mode: 'text'
+                    pushUrl: `https://ntfy.sh/beyoglu_pos_${safeRoom}`,
+                    pullUrl: `https://ntfy.sh/beyoglu_pos_${safeRoom}/json?poll=1&since=all`,
+                    mode: 'ntfy'
                 },
                 {
                     name: 'TextDB',
-                    pushUrl: `https://textdb.dev/api/data/beyoglu_pos_${room}`,
-                    pullUrl: `https://textdb.dev/api/data/beyoglu_pos_${room}?t=${Date.now()}`,
+                    pushUrl: `https://textdb.dev/api/data/beyoglu_pos_${safeRoom}`,
+                    pullUrl: `https://textdb.dev/api/data/beyoglu_pos_${safeRoom}?t=${Date.now()}`,
                     mode: 'text'
                 },
                 {
@@ -1611,17 +1742,6 @@
                     blobKey: `pos_jsonblob_id_${safeRoom}`,
                     baseUrl: 'https://jsonblob.com/api/jsonBlob',
                     mode: 'jsonblob'
-                },
-                {
-                    name: 'dJSON',
-                    pushUrl: `https://djson.io/api/v1/beyoglu_pos_${room}`,
-                    pullUrl: `https://djson.io/api/v1/beyoglu_pos_${room}?t=${Date.now()}`,
-                    mode: 'json'
-                },
-                {
-                    name: 'JSONP-Bridge',
-                    jsonpUrl: `https://textdb.dev/api/data/beyoglu_pos_${room}`,
-                    mode: 'jsonp'
                 }
             ];
         }
@@ -1635,56 +1755,11 @@
             return msg;
         }
 
-        function fetchWithTimeout(url, options = {}, ms = 4500) {
+        function fetchWithTimeout(url, options = {}, ms = 5000) {
             const controller = new AbortController();
             const timer = setTimeout(() => controller.abort(), ms);
             return fetch(url, { ...options, signal: controller.signal })
                 .finally(() => clearTimeout(timer));
-        }
-
-        function pullViaJsonp(baseUrl, ms = 4000) {
-            return new Promise((resolve, reject) => {
-                const cbName = `__posJsonpCb_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
-                const script = document.createElement('script');
-                let settled = false;
-
-                const cleanup = () => {
-                    try { delete window[cbName]; } catch (e) {}
-                    if (script && script.parentNode) script.parentNode.removeChild(script);
-                };
-
-                const timer = setTimeout(() => {
-                    if (!settled) {
-                        settled = true;
-                        cleanup();
-                        reject(new Error('JSONP zaman aşımı'));
-                    }
-                }, ms);
-
-                window[cbName] = (payload) => {
-                    if (!settled) {
-                        settled = true;
-                        clearTimeout(timer);
-                        cleanup();
-                        const text = typeof payload === 'string' ? payload : (payload?.data || JSON.stringify(payload || ''));
-                        if (!text) reject(new Error('JSONP boş yanıt'));
-                        else resolve(text);
-                    }
-                };
-
-                script.onerror = () => {
-                    if (!settled) {
-                        settled = true;
-                        clearTimeout(timer);
-                        cleanup();
-                        reject(new Error('JSONP script yüklenemedi'));
-                    }
-                };
-
-                const sep = baseUrl.includes('?') ? '&' : '?';
-                script.src = `${baseUrl}${sep}callback=${cbName}&t=${Date.now()}`;
-                document.body.appendChild(script);
-            });
         }
 
         async function pushToCloud(manual = false) {
@@ -1697,9 +1772,8 @@
             try { localStorage.setItem('pos_last_sync_code', payload); } catch (e) {}
 
             for (const ep of endpoints) {
-                if (ep.mode === 'jsonp') continue;
                 try {
-                    if (ep.mode === 'text') {
+                    if (ep.mode === 'text' || ep.mode === 'ntfy') {
                         const res = await fetchWithTimeout(ep.pushUrl, {
                             method: 'POST',
                             headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
@@ -1739,17 +1813,6 @@
                         if (manual) showToast(`Buluta gönderildi (${ep.name})!`, 'success');
                         return;
                     }
-
-                    const targetUrl = ep.pushUrl || ep.baseUrl;
-                    const altRes = await fetchWithTimeout(targetUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                        body: JSON.stringify({ room, data: payload, updatedAt: Date.now() })
-                    });
-                    if (!altRes.ok) throw new Error(`HTTP ${altRes.status}`);
-                    setCloudStatus(`Gönderildi (${ep.name} • ${new Date().toLocaleTimeString('tr-TR')})`);
-                    if (manual) showToast(`Buluta gönderildi (${ep.name})!`, 'success');
-                    return;
                 } catch (e) {
                     errors.push(`${ep.name}: ${formatCloudError(e)}`);
                 }
@@ -1761,64 +1824,71 @@
         }
 
         async function pullFromCloud(manual = false) {
-            setCloudStatus('Çekiliyor...');
+            if (_isPullingNow && !manual) return;
+            _isPullingNow = true;
+            if (manual) setCloudStatus('Çekiliyor...');
             const endpoints = getCloudEndpoints(getCloudSyncRoom());
             const errors = [];
 
-            for (const ep of endpoints) {
-                try {
-                    let rawText = '';
+            try {
+                for (const ep of endpoints) {
+                    try {
+                        let rawText = '';
 
-                    if (ep.mode === 'jsonp') {
-                        rawText = (await pullViaJsonp(ep.jsonpUrl)).trim();
-                    } else if (ep.mode === 'text') {
-                        const res = await fetchWithTimeout(ep.pullUrl, { cache: 'no-store' });
-                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                        rawText = (await res.text()).trim();
-                        if (rawText.startsWith('"') && rawText.endsWith('"')) {
-                            rawText = JSON.parse(rawText);
+                        if (ep.mode === 'ntfy') {
+                            const res = await fetchWithTimeout(ep.pullUrl, { cache: 'no-store' });
+                            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                            const ndjson = (await res.text()).trim();
+                            if (!ndjson) throw new Error('Henüz bulutta kayıt yok');
+                            const lines = ndjson.split('\n').map(l => l.trim()).filter(Boolean);
+                            for (let i = lines.length - 1; i >= 0; i--) {
+                                try {
+                                    const obj = JSON.parse(lines[i]);
+                                    if (obj && obj.event === 'message' && obj.message) {
+                                        rawText = obj.message.trim();
+                                        break;
+                                    }
+                                } catch (e) {}
+                            }
+                        } else if (ep.mode === 'text') {
+                            const res = await fetchWithTimeout(ep.pullUrl, { cache: 'no-store' });
+                            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                            rawText = (await res.text()).trim();
+                            if (rawText.startsWith('"') && rawText.endsWith('"')) {
+                                rawText = JSON.parse(rawText);
+                            }
+                        } else if (ep.mode === 'jsonblob') {
+                            const blobId = localStorage.getItem(ep.blobKey);
+                            if (!blobId) {
+                                throw new Error('Bu cihazda kayıtlı blob ID yok');
+                            }
+                            const res = await fetchWithTimeout(`${ep.baseUrl}/${blobId}?t=${Date.now()}`, {
+                                cache: 'no-store',
+                                headers: { 'Accept': 'application/json' }
+                            });
+                            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                            const blobObj = await res.json();
+                            rawText = (blobObj?.data || '').trim();
                         }
-                    } else if (ep.mode === 'jsonblob') {
-                        const blobId = localStorage.getItem(ep.blobKey);
-                        if (!blobId) {
-                            throw new Error('Bu cihazda kayıtlı blob ID yok');
-                        }
-                        const res = await fetchWithTimeout(`${ep.baseUrl}/${blobId}?t=${Date.now()}`, {
-                            cache: 'no-store',
-                            headers: { 'Accept': 'application/json' }
-                        });
-                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                        const blobObj = await res.json();
-                        rawText = (blobObj?.data || '').trim();
-                    } else {
-                        const targetUrl = ep.pullUrl || ep.baseUrl;
-                        const res = await fetchWithTimeout(targetUrl, {
-                            cache: 'no-store',
-                            headers: { 'Accept': 'application/json' }
-                        });
-                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                        const obj = await res.json();
-                        rawText = (typeof obj === 'string' ? obj : (obj?.data || '')).trim();
+
+                        if (!rawText) throw new Error('Boş yanıt');
+                        applyIncomingCloudPayload(rawText, ep.name, manual);
+                        return;
+                    } catch (e) {
+                        errors.push(`${ep.name}: ${formatCloudError(e)}`);
                     }
+                }
 
-                    if (!rawText) throw new Error('Boş yanıt');
-                    const decompressed = LZString.decompressFromEncodedURIComponent(rawText);
-                    const data = JSON.parse(decompressed || rawText);
-                    mergeBackupPayload(data);
-                    persistAllData();
-                    renderTables();
-                    renderReports();
-                    setCloudStatus(`Eşitlendi (${ep.name} • ${new Date().toLocaleTimeString('tr-TR')})`);
-                    if (manual) showToast(`Buluttan birleştirildi (${ep.name})!`, 'success');
-                    return;
-                } catch (e) {
-                    errors.push(`${ep.name}: ${formatCloudError(e)}`);
+                const detailSummary = errors.join(' | ');
+                setCloudStatus(`Bağlantı Hatası — ${detailSummary}`, true);
+                if (manual) showToast(`Bulut sunucularına ulaşılamadı: ${detailSummary}`, 'error');
+            } finally {
+                _isPullingNow = false;
+                const statusEl = document.getElementById('cloud-status-text');
+                if (statusEl && statusEl.textContent === 'Çekiliyor...') {
+                    setCloudStatus('Hazır');
                 }
             }
-
-            const detailSummary = errors.join(' | ');
-            setCloudStatus(`Bağlantı Hatası — ${detailSummary}`, true);
-            if (manual) showToast(`Bulut sunucularına ulaşılamadı: ${detailSummary}`, 'error');
         }
 
         function copyTransferCode() {
@@ -1876,7 +1946,13 @@
         let _vaultTimer = null;
         localStorage.setItem = function(k, v) {
             _origSetItem(k, v);
-            if (k && k.startsWith('pos_')) { clearTimeout(_vaultTimer); _vaultTimer = setTimeout(saveSnapshotToVault, 400); }
+            if (k && k.startsWith('pos_')) {
+                clearTimeout(_vaultTimer);
+                _vaultTimer = setTimeout(saveSnapshotToVault, 400);
+                if (k !== 'pos_last_sync_code' && !k.startsWith('pos_jsonblob_id_')) {
+                    scheduleAutoCloudPush();
+                }
+            }
         };
 
         window.addEventListener('DOMContentLoaded', () => {
@@ -1890,6 +1966,8 @@
             document.addEventListener('visibilitychange', () => { if (!document.hidden) checkForAppUpdates(); });
             // Mevcut güncel verileri IndexedDB kasasına yazarak eski kopyaların üzerine yazar
             setTimeout(saveSnapshotToVault, 500);
+            startLiveCloudSyncLoop();
+            setTimeout(() => pullFromCloud(false).catch(() => {}), 1200);
         });
     </script>
 </body>
