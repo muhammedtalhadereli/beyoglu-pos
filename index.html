@@ -1206,7 +1206,7 @@
                     <div class="py-2 flex items-center justify-between gap-2 text-xs">
                         <div class="min-w-0">
                             <span class="font-bold text-white">${s.time} • ${s.source}</span>
-                            <span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded ${s.method === 'Nakit' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-blue-500/15 text-blue-400'}">${s.method}</span>
+                            <button onclick="toggleSaleMethod(${idx})" title="Nakit / Kart Değiştir" class="ml-1.5 text-[10px] px-2 py-0.5 rounded cursor-pointer transition hover:opacity-80 active:scale-95 font-bold ${s.method === 'Nakit' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'bg-blue-500/20 text-blue-400 border border-blue-500/40'}">${s.method} <i class="fa-solid fa-repeat text-[9px] ml-0.5 opacity-75"></i></button>
                             <p class="text-[11px] text-slate-400 truncate">${(s.items || []).map(i => `${i.qty}x ${i.name}`).join(', ')}</p>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
@@ -1355,22 +1355,13 @@
             renderReports();
         }
 
-        function openExpenseModal() { document.getElementById('expense-modal').classList.remove('hidden'); }
-        function submitExpense(e) {
-            e.preventDefault();
-            const tr = getTurkeyDateTime();
-            dailyExpenses.unshift({
-                id: Date.now(),
-                time: `${String(tr.getHours()).padStart(2, '0')}:${String(tr.getMinutes()).padStart(2, '0')}`,
-                category: document.getElementById('exp-category').value,
-                desc: document.getElementById('exp-desc').value.trim(),
-                amount: Number(document.getElementById('exp-amount').value)
-            });
+        function toggleSaleMethod(idx) {
+            const sale = salesHistory[idx];
+            if (!sale) return;
+            sale.method = sale.method === 'Nakit' ? 'Kredi Kartı' : 'Nakit';
             persistAllData();
-            document.getElementById('expense-modal').classList.add('hidden');
-            e.target.reset();
             renderReports();
-            showToast('Gider kaydedildi', 'success');
+            showToast(`Ödeme yöntemi "${sale.method}" olarak güncellendi`, 'success');
         }
         function deleteExpense(idx) { dailyExpenses.splice(idx, 1); persistAllData(); renderReports(); }
 
