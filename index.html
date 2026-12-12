@@ -34,7 +34,7 @@
 </head>
 <body class="bg-[#090d16] text-slate-100 min-h-screen flex flex-col pb-24 select-none">
 
-    <!-- Üst Header (Orijinal BEYOĞLU Sandviç POS Tasarımı) -->
+    <!-- Üst Header -->
     <header class="bg-[#0e1422] border-b border-slate-800/80 px-3 sm:px-6 py-3 sticky top-0 z-30">
         <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
             <!-- Sol: Zümrüt Sandviç Logosu + Başlık + Tarih/Saat -->
@@ -50,7 +50,7 @@
                         <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-600 text-white">POS</span>
                     </div>
                     <div class="mt-0.5 inline-block bg-emerald-950/80 border border-emerald-500/30 rounded-md px-2 py-0.5">
-                        <p id="live-clock" class="text-[11px] font-mono font-bold text-emerald-400">11.12.2026 20:05:00</p>
+                        <p id="live-clock" class="text-[11px] font-mono font-bold text-emerald-400">12.12.2026 10:30:00</p>
                     </div>
                 </div>
             </div>
@@ -76,7 +76,7 @@
         </div>
     </header>
 
-    <!-- Özel Gün / Kandil / Doğum Günü Bandı (Orijinal Şerit Tasarımı) -->
+    <!-- Özel Gün / Kandil / Cuma / Ramazan / Doğum Günü Bandı -->
     <div id="special-day-banner" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 pt-3">
         <div id="special-day-inner" class="bg-gradient-to-r from-[#0d2622] via-[#112d27] to-[#0d2622] border border-emerald-500/30 rounded-2xl px-4 py-2.5 flex items-center gap-3 shadow-lg">
             <div class="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
@@ -209,7 +209,7 @@
             <div id="menu-manage-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         </section>
 
-        <!-- 6. KASA SEKMESİ (Orijinal Ay Sonu Toplam Cirosu Kartı & Gün Sonu Z-Raporu Tablosu) -->
+        <!-- 6. KASA SEKMESİ -->
         <section id="tab-reports" class="hidden space-y-4">
             <!-- Günlük Kasa Özet Satırı -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -255,7 +255,7 @@
                 </div>
             </div>
 
-            <!-- Aktif Gün Satışları & Bugünkü Giderler (En Üstte) -->
+            <!-- Aktif Gün Satışları & Bugünkü Giderler -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 <div class="lg:col-span-2 bg-[#0e1422] border border-slate-800/80 rounded-2xl p-4 space-y-2">
                     <h3 class="text-xs font-extrabold text-slate-300 uppercase">Aktif Gün Satış Geçmişi (<span id="rep-sales-count">0</span>)</h3>
@@ -267,13 +267,13 @@
                 </div>
             </div>
 
-            <!-- Online Platform Hakediş Ödemeleri Listesi -->
+            <!-- Online Platform Hakediş Ödemeleri -->
             <div class="bg-[#0e1422] border border-slate-800/80 rounded-2xl p-4 space-y-2">
                 <h3 class="text-xs font-extrabold text-amber-400 uppercase tracking-wider">Online Platform Hakediş Ödemeleri</h3>
                 <div id="rep-online-list" class="divide-y divide-slate-800/80"></div>
             </div>
 
-            <!-- 2026-12 DÖNEMİ AY SONU TOPLAM CİROSU KARTI -->
+            <!-- DÖNEMİ AY SONU TOPLAM CİROSU KARTI -->
             <div class="bg-gradient-to-br from-[#0b1f1c] via-[#0d1924] to-[#0e1422] border border-emerald-500/35 rounded-2xl p-5 space-y-3 shadow-xl">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <p id="monthly-period-label" class="text-xs font-extrabold text-emerald-400 tracking-wider uppercase">2026-12 DÖNEMİ AY SONU TOPLAM CİROSU</p>
@@ -297,7 +297,7 @@
                     <h3 class="text-sm font-extrabold text-emerald-400 flex items-center gap-2">
                         <i class="fa-solid fa-file-invoice-dollar"></i> Gün Sonu Z-Raporu Kayıtları
                     </h3>
-                    <span id="z-days-badge" class="px-2.5 py-1 rounded-full bg-emerald-950 border border-emerald-500/30 text-emerald-400 text-xs font-bold">9 Gün</span>
+                    <span id="z-days-badge" class="px-2.5 py-1 rounded-full bg-emerald-950 border border-emerald-500/30 text-emerald-400 text-xs font-bold">0 Gün</span>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse min-w-[600px]">
@@ -319,7 +319,7 @@
         </section>
     </main>
 
-    <!-- ALT NAVİGASYON BARI (Orijinal 6 Sekme: Masalar, Gel-Al, AI, Moral, Menü, Kasa) -->
+    <!-- ALT NAVİGASYON BARI -->
     <nav class="fixed bottom-0 inset-x-0 bg-[#0e1422]/95 backdrop-blur-md border-t border-slate-800/90 px-2 py-1.5 z-40">
         <div class="max-w-3xl mx-auto grid grid-cols-6 gap-1">
             <button onclick="switchTab('tables')" id="nav-tables" class="py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 bg-emerald-500 text-slate-950 font-extrabold text-[11px] transition">
@@ -391,7 +391,7 @@
         </div>
     </div>
 
-    <!-- Z-RAPORU DETAY GÖRÜNTÜLEME MODALI (Göz ikonu) -->
+    <!-- Z-RAPORU DETAY GÖRÜNTÜLEME MODALI -->
     <div id="z-detail-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-[#0e1422] border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-3">
             <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
@@ -402,7 +402,7 @@
         </div>
     </div>
 
-    <!-- Z-RAPORU DÜZENLEME & SİLME ONAY MODALI (alert/confirm yerine özel modal) -->
+    <!-- Z-RAPORU DÜZENLEME MODALI -->
     <div id="z-edit-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-[#0e1422] border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-3">
             <div class="flex items-center justify-between border-b border-slate-800 pb-2">
@@ -504,9 +504,10 @@
             <div>
                 <label class="text-xs font-bold text-slate-400 block mb-1">Dükkan Özel Eşitleme Kodu</label>
                 <input type="text" id="cloud-room-input" onchange="saveCloudSyncRoom()" placeholder="nadir1" class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-white">
+            </div>
             <div class="bg-[#090d16] border border-slate-800 rounded-xl p-3 text-xs text-slate-300 space-y-1">
-                <div>Durum: <span id="cloud-status-text" class="font-bold text-emerald-400">Hazır</span></div>
-                <p class="text-[11px] text-slate-400">Harici bulut servisi (CORS/Ağ) engeline takılırsa aşağıdaki <b>Kodu Kopyala / Yapıştır</b> ile anında aktarabilirsiniz.</p>
+                <div>Durum: <span id="cloud-status-text" class="font-bold text-emerald-400">Firebase Bağlı</span></div>
+                <p class="text-[11px] text-slate-400">Özel Firebase veritabanınıza bağlı. Tüm cihazlarda aynı kodu girin; işlemler anlık olarak diğer cihaza aktarılır.</p>
             </div>
             <div class="grid grid-cols-2 gap-2.5">
                 <button onclick="pullFromCloud(true)" class="py-3 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">Buluttan Çek</button>
@@ -638,7 +639,6 @@
             discount: { type: "amount", amount: 0 }
         }));
 
-        // Yalnızca tarayıcı hafızasındaki (localStorage ve IndexedDB) mevcut kayıtlar kullanılır
         let menuItems = safeLoadArray('pos_menu_items', DEFAULT_MENU_ITEMS);
         let tables = safeLoadArray('pos_tables', DEFAULT_TABLES);
         let salesHistory = safeLoadArray('pos_sales_history', []).map(normalizeSale);
@@ -650,6 +650,7 @@
         let activeModalCategory = 'Tümü';
         let activeTakeawayCategory = 'Tümü';
         let takeawayCart = [];
+        let _suppressAutoCloudPush = false;
 
         function persistAllData() {
             localStorage.setItem('pos_menu_items', JSON.stringify(menuItems));
@@ -658,6 +659,10 @@
             localStorage.setItem('pos_daily_expenses', JSON.stringify(dailyExpenses));
             localStorage.setItem('pos_online_payouts', JSON.stringify(onlinePayouts));
             localStorage.setItem('pos_permanent_z_archive', JSON.stringify(permanentZArchive));
+            if (!_suppressAutoCloudPush) {
+                localStorage.setItem('pos_last_local_mutation_ts', String(Date.now()));
+                scheduleAutoCloudPush();
+            }
         }
 
         function showToast(msg, type = 'info') {
@@ -707,7 +712,6 @@
             const icon = document.getElementById('special-day-icon');
             if (!banner) return;
 
-            // Dini Günler ve Kandiller Takvimi (2026 - 2027 Diyanet Takvimi)
             const ISLAMIC_SPECIAL_DATES = {
                 "2026-01-15": { badge: "✨ MÜBAREK KANDİL", title: "Miraç Kandiliniz Mübarek Olsun", sub: "Bu mübarek gecenin ülkemize, ailemize ve tüm İslam âlemine hayırlar getirmesini dileriz." },
                 "2026-02-02": { badge: "✨ MÜBAREK KANDİL", title: "Berat Kandiliniz Mübarek Olsun", sub: "Rahmet ve mağfiret gecesi Berat Kandiliniz mübarek olsun. Hayırlı ve bereketli işler dileriz." },
@@ -729,7 +733,6 @@
                 "2027-03-09": { badge: "🍬 BAYRAMINIZ MÜBAREK OLSUN", title: "Ramazan Bayramınız Mübarek Olsun", sub: "Beyoğlu Sandviç ailesi olarak hayırlı ve bereketli bayramlar dileriz." }
             };
 
-            // Ramazan Ayı Her Güne Özel Farklı Ayetler (30 Gün)
             const RAMADAN_VERSES = [
                 { ref: "Bakara Suresi, 183. Ayet", text: "Ey iman edenler! Allah'a karşı gelmekten sakınmanız için oruç, sizden öncekilere farz kılındığı gibi size de farz kılındı." },
                 { ref: "Bakara Suresi, 185. Ayet", text: "Ramazan ayı, insanlara yol gösterici, doğrunun ve doğruyu eğriden ayırmanın açık delilleri olarak Kur'an'ın indirildiği aydır." },
@@ -763,7 +766,6 @@
                 { ref: "Asr Suresi, 1-3. Ayet", text: "Asra yemin olsun ki insan gerçekten ziyan içindedir. Ancak iman edip salih ameller işleyenler, birbirlerine hakkı ve sabrı tavsiye edenler müstesna." }
             ];
 
-            // Her Cuma Gününe Özel Farklı Ayetler
             const FRIDAY_VERSES = [
                 { ref: "Cuma Suresi, 9. Ayet", text: "Ey iman edenler! Cuma günü namaz için çağrı yapıldığı zaman, hemen Allah'ın zikrine koşun ve alışverişi bırakın. Eğer bilirseniz bu sizin için daha hayırlıdır." },
                 { ref: "Cuma Suresi, 10. Ayet", text: "Namaz kılınınca artık yeryüzüne dağılın ve Allah'ın lütfundan nasibinizi arayın. Allah'ı çok zikredin ki kurtuluşa eresiniz." },
@@ -779,10 +781,9 @@
                 { ref: "Fussilet Suresi, 34. Ayet", text: "İyilikle kötülük bir olmaz. Sen (kötülüğü) en güzel bir şekilde önle." }
             ];
 
-            // Ramazan Başlangıç Tarihleri (2026: 19 Şubat, 2027: 8 Şubat)
             function getRamadanDayNumber(d) {
-                const start2026 = new Date(2026, 1, 19); // 19 Şubat 2026
-                const start2027 = new Date(2027, 1, 8);  // 8 Şubat 2027
+                const start2026 = new Date(2026, 1, 19);
+                const start2027 = new Date(2027, 1, 8);
                 const curr = new Date(d.getFullYear(), d.getMonth(), d.getDate());
                 const diff26 = Math.floor((curr - start2026) / 86400000);
                 if (diff26 >= 0 && diff26 < 30) return diff26 + 1;
@@ -795,18 +796,13 @@
             const ramadanDay = getRamadanDayNumber(tr);
             const weekIndex = Math.floor((tr.getTime() / 86400000) / 7);
 
-            // 1. Aile Doğum Günleri (Pazar kapalı olduğundan Pazar ise Cumartesi kutlar)
             if ((month === 1 && day === 6 && dow !== 0) || (month === 1 && day === 5 && dow === 6)) {
                 info = { badge: '🎂 DOĞUM GÜNÜ KUTLAMASI', title: 'İyi ki Doğdun Nadir Dereli!', sub: 'Sağlıklı, huzurlu ve bereketli nice güzel yaşlara!', icon: 'fa-cake-candles' };
             } else if ((month === 7 && day === 4 && dow !== 0) || (month === 7 && day === 3 && dow === 6)) {
                 info = { badge: '💐 DOĞUM GÜNÜ KUTLAMASI', title: 'İyi ki Doğdun Hediye Dereli!', sub: 'Sevdiklerinle mutlu, sağlıklı ve huzurlu nice yıllara!', icon: 'fa-cake-candles' };
-            }
-            // 2. Kandiller ve Dini Bayramlar
-            else if (ISLAMIC_SPECIAL_DATES[dateKey]) {
+            } else if (ISLAMIC_SPECIAL_DATES[dateKey]) {
                 info = { ...ISLAMIC_SPECIAL_DATES[dateKey], icon: 'fa-moon' };
-            }
-            // 3. Resmi & Milli Bayramlar
-            else if (month === 1 && day === 1) {
+            } else if (month === 1 && day === 1) {
                 info = { badge: '✨ YENİ YIL', title: 'Yeni Yılınız Kutlu Olsun', sub: 'Beyoğlu Sandviç ailesi olarak bereketli ve sağlıklı bir yıl dileriz.', icon: 'fa-sparkles' };
             } else if (month === 4 && day === 23) {
                 info = { badge: '🇹🇷 MİLLİ BAYRAM', title: '23 Nisan Ulusal Egemenlik ve Çocuk Bayramı Kutlu Olsun', sub: 'Gazi Mustafa Kemal Atatürk ve tüm çocuklarımızın bayramı kutlu olsun.', icon: 'fa-flag' };
@@ -822,9 +818,7 @@
                 info = { badge: '🇹🇷 CUMHURİYET BAYRAMI', title: '29 Ekim Cumhuriyet Bayramımız Kutlu Olsun', sub: 'Yaşasın Cumhuriyet!', icon: 'fa-flag' };
             } else if (month === 11 && day === 10) {
                 info = { badge: '🖤 SAYGIYLA ANIYORUZ', title: '10 Kasım Atatürk’ü Anma Günü', sub: 'Ulu Önder Gazi Mustafa Kemal Atatürk’ü saygı ve özlemle anıyoruz.', icon: 'fa-ribbon' };
-            }
-            // 4. Ramazan Ayı (Her güne özel farklı ayet; Cuma gününe denk gelirse Hayırlı Cumalar + Ramazan ayeti)
-            else if (ramadanDay !== null) {
+            } else if (ramadanDay !== null) {
                 const verse = RAMADAN_VERSES[(ramadanDay - 1) % RAMADAN_VERSES.length];
                 const isFriday = dow === 5;
                 info = {
@@ -833,9 +827,7 @@
                     sub: `"${verse.text}"`,
                     icon: 'fa-mosque'
                 };
-            }
-            // 5. Normal Haftalarda Her Cuma Gününe Özel Farklı Ayet
-            else if (dow === 5) {
+            } else if (dow === 5) {
                 const fridayVerse = FRIDAY_VERSES[Math.abs(weekIndex) % FRIDAY_VERSES.length];
                 info = {
                     badge: '🕌 HAYIRLI CUMALAR • GÜNÜN AYETİ',
@@ -874,7 +866,7 @@
             if (tab === 'reports') renderReports();
         }
 
-        // ==================== MASALAR EKRANI (Orijinal Kart Görünümü) ====================
+        // ==================== MASALAR EKRANI ====================
         function getTableTotal(table) {
             const raw = (table.orders || []).reduce((sum, item) => sum + (Number(item.price || 0) * Number(item.qty || 0)), 0);
             const disc = Number(table.discount?.amount || 0);
@@ -1113,7 +1105,7 @@
             const bestDay = [...permanentZArchive].sort((a, b) => Number(b.totalRevenue) - Number(a.totalRevenue))[0];
             box.innerHTML = `
                 <div class="bg-[#141c2e] border border-slate-800 rounded-xl p-4">
-                    <p class="text-xs text-slate-400 font-bold">Aralık 2026 Toplam Hacim</p>
+                    <p class="text-xs text-slate-400 font-bold">Dönem Toplam Hacim</p>
                     <p class="text-xl font-extrabold text-emerald-400 mt-1">${(archiveTot + activeTot).toFixed(2)} ₺</p>
                     <p class="text-[11px] text-amber-300 font-bold mt-1">Günlük Ortalama: ${dailyAvg.toFixed(2)} ₺ (${activeDaysCount} gün)</p>
                 </div>
@@ -1142,7 +1134,7 @@
             document.getElementById('moral-quote-text').textContent = `"${MORAL_QUOTES[moralIdx]}"`;
         }
 
-        // ==================== KASA & Z-RAPORU (Orijinal Tablo ve Dönem Ciro Kartı) ====================
+        // ==================== KASA & Z-RAPORU ====================
         function renderReports() {
             const cashTotal = salesHistory.filter(s => s.method === 'Nakit').reduce((sum, s) => sum + Number(s.total || 0), 0);
             const cardTotal = salesHistory.filter(s => s.method !== 'Nakit').reduce((sum, s) => sum + Number(s.total || 0), 0);
@@ -1157,7 +1149,6 @@
             document.getElementById('rep-net').textContent = `${netCash.toFixed(2)} ₺`;
             document.getElementById('rep-sales-count').textContent = salesHistory.length;
 
-            // Online Hakediş Ödemeleri
             const onEl = document.getElementById('rep-online-list');
             onEl.innerHTML = onlinePayouts.length === 0
                 ? `<p class="text-xs text-slate-500 py-2">Kayıtlı online hakediş yok</p>`
@@ -1171,7 +1162,6 @@
                     </div>
                 `).join('');
 
-            // Dönem Ay Sonu Toplam Cirosu Kartı (Fotoğraftaki gibi)
             const selectedMonth = document.getElementById('month-filter-select')?.value || '2026-12';
             const monthZ = permanentZArchive.filter(z => (z.monthKey || '2026-12') === selectedMonth);
             const monthOnline = onlinePayouts.filter(o => (o.monthKey || '2026-12') === selectedMonth);
@@ -1190,7 +1180,6 @@
             document.getElementById('monthly-breakdown-text').textContent =
                 `Nakit: ${mCash.toFixed(2)} ₺ • Kart: ${mCard.toFixed(2)} ₺ • Trendyol/Online: ${mOnline.toFixed(2)} ₺ • Gider: ${mExpense.toFixed(2)} ₺`;
 
-            // Gün Sonu Z-Raporu Tablosu
             document.getElementById('z-days-badge').textContent = `${monthZ.length} Gün`;
             const tbody = document.getElementById('rep-z-table-body');
             tbody.innerHTML = monthZ.map(z => `
@@ -1210,7 +1199,6 @@
                 </tr>
             `).join('');
 
-            // Aktif Gün Satışları
             const salesEl = document.getElementById('rep-sales-list');
             salesEl.innerHTML = salesHistory.length === 0
                 ? `<p class="text-xs text-slate-500 py-4 text-center">Aktif gün satışı yok</p>`
@@ -1228,7 +1216,6 @@
                     </div>
                 `).join('');
 
-            // Bugünkü Giderler
             const expEl = document.getElementById('rep-expenses-list');
             expEl.innerHTML = dailyExpenses.length === 0
                 ? `<p class="text-xs text-slate-500 py-4 text-center">Gider kaydı yok</p>`
@@ -1501,7 +1488,12 @@
         function updateMenuItemPrice(idx, val) { const p = Number(val); if (p > 0) { menuItems[idx].price = p; persistAllData(); showToast('Fiyat güncellendi', 'success'); } }
         function deleteMenuItem(idx) { menuItems.splice(idx, 1); persistAllData(); renderMenuManage(); }
 
-        // ==================== YEDEKLEME, BULUT EŞİTLEME & INDEXEDDB KASASI ====================
+        // ==================== YEDEKLEME, ÖZEL FIREBASE BULUT EŞİTLEME & INDEXEDDB KASASI ====================
+        const FIREBASE_DB_URLS = [
+            'https://beyoglupos-7ce1b-default-rtdb.firebaseio.com',
+            'https://beyoglupos-7ce1b-default-rtdb.europe-west1.firebasedatabase.app'
+        ];
+
         function exportBackupJSON() {
             const payload = { app: 'BEYOGLU_SANDVIC_POS', exportedAt: new Date().toISOString(), menuItems, tables, salesHistory, dailyExpenses, onlinePayouts, permanentZArchive };
             const a = document.createElement('a');
@@ -1515,7 +1507,7 @@
             const reader = new FileReader();
             reader.onload = (e) => {
                 try {
-                    mergeBackupPayload(JSON.parse(e.target.result));
+                    mergeBackupPayload(JSON.parse(e.target.result), true);
                     persistAllData(); renderTables(); renderReports();
                     showToast('Yedek verilerle birleştirildi!', 'success');
                 } catch (err) { showToast('Geçersiz dosya', 'error'); }
@@ -1548,24 +1540,44 @@
             return Array.from(map.values());
         }
 
-        function mergeBackupPayload(data) {
+        function mergeBackupPayload(data, isManualFile = false) {
             if (!data || typeof data !== 'object') return;
             const deletedZ = new Set(getDeletedZIds());
-            if (Array.isArray(data.menuItems) && data.menuItems.length > 0) menuItems = mergeById(menuItems, data.menuItems);
-            if (Array.isArray(data.tables) && data.tables.length > 0) tables = data.tables;
-            if (Array.isArray(data.salesHistory)) salesHistory = mergeById(salesHistory, data.salesHistory, normalizeSale);
-            if (Array.isArray(data.dailyExpenses)) dailyExpenses = mergeById(dailyExpenses, data.dailyExpenses);
-            if (Array.isArray(data.onlinePayouts)) onlinePayouts = mergeById(onlinePayouts, data.onlinePayouts);
+            const localMutTs = Number(localStorage.getItem('pos_last_local_mutation_ts') || 0);
+            const incomingTs = Number(data.ts || 0);
+            const incomingIsNewer = isManualFile || (incomingTs > 0 && incomingTs >= localMutTs);
+
+            if (Array.isArray(data.menuItems) && data.menuItems.length > 0) {
+                menuItems = mergeById(menuItems, data.menuItems);
+            }
+            if (Array.isArray(data.tables) && data.tables.length > 0 && incomingIsNewer) {
+                tables = data.tables;
+            }
+            if (Array.isArray(data.salesHistory)) {
+                salesHistory = incomingIsNewer
+                    ? data.salesHistory.map(normalizeSale)
+                    : mergeById(salesHistory, data.salesHistory, normalizeSale);
+            }
+            if (Array.isArray(data.dailyExpenses)) {
+                dailyExpenses = incomingIsNewer
+                    ? data.dailyExpenses
+                    : mergeById(dailyExpenses, data.dailyExpenses);
+            }
+            if (Array.isArray(data.onlinePayouts)) {
+                onlinePayouts = mergeById(onlinePayouts, data.onlinePayouts);
+            }
             if (Array.isArray(data.permanentZArchive)) {
                 const filteredZ = data.permanentZArchive.filter(z => !deletedZ.has(String(z.id)));
                 permanentZArchive = mergeById(permanentZArchive, filteredZ, normalizeZReport);
+            }
+            if (incomingTs > localMutTs) {
+                localStorage.setItem('pos_last_local_mutation_ts', String(incomingTs));
             }
         }
 
         function filterDeletedRecords() {
             const deletedZ = new Set(getDeletedZIds());
             permanentZArchive = permanentZArchive.filter(z => !deletedZ.has(String(z.id)));
-            // Önceki gömülü yedekten kalan Masa 15 adisyonunu tek seferlik temizle
             if (!localStorage.getItem('pos_m15_cleaned_v1')) {
                 const m15 = tables.find(t => t.id === 15);
                 if (m15 && m15.orders && m15.orders.length > 0) {
@@ -1575,19 +1587,66 @@
                 }
                 localStorage.setItem('pos_m15_cleaned_v1', 'true');
             }
-            persistAllData();
+            _suppressAutoCloudPush = true;
+            try { persistAllData(); } finally { _suppressAutoCloudPush = false; }
         }
         filterDeletedRecords();
 
-        function getCloudSyncRoom() { return (localStorage.getItem('pos_cloud_sync_room') || 'nadir1').trim().toLowerCase() || 'nadir1'; }
+        function getDeviceSenderId() {
+            let sid = sessionStorage.getItem('pos_device_sender_id');
+            if (!sid) {
+                sid = 'dev_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+                sessionStorage.setItem('pos_device_sender_id', sid);
+            }
+            return sid;
+        }
+        const DEVICE_SENDER_ID = getDeviceSenderId();
+
+        function getCloudSyncRoom() { return (localStorage.getItem('pos_cloud_sync_room') || 'nadir1').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '') || 'nadir1'; }
         function openCloudSyncModal() { document.getElementById('cloud-room-input').value = getCloudSyncRoom(); document.getElementById('cloud-sync-modal').classList.remove('hidden'); }
-        function saveCloudSyncRoom() { const v = document.getElementById('cloud-room-input').value.trim().toLowerCase(); if (v) localStorage.setItem('pos_cloud_sync_room', v); }
+        function saveCloudSyncRoom() {
+            const v = document.getElementById('cloud-room-input').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+            if (v) {
+                localStorage.setItem('pos_cloud_sync_room', v);
+                _firebaseEventSourceRoom = '';
+                connectRealtimeCloudStream();
+                pullFromCloud(true);
+            }
+        }
         function setCloudStatus(t, err = false) { const el = document.getElementById('cloud-status-text'); if (el) { el.textContent = t; el.className = err ? 'font-bold text-rose-400' : 'font-bold text-emerald-400'; } }
-        function buildCompactSyncString() { return LZString.compressToEncodedURIComponent(JSON.stringify({ v: 16, ts: Date.now(), menuItems, tables, salesHistory, dailyExpenses, onlinePayouts, permanentZArchive })); }
+
+        function buildCompactSyncString() {
+            const isDefaultMenu = JSON.stringify(menuItems) === JSON.stringify(DEFAULT_MENU_ITEMS);
+            const compactZ = permanentZArchive.map(z => ({
+                id: z.id,
+                monthKey: z.monthKey,
+                closedAt: z.closedAt,
+                orderCount: z.orderCount,
+                cashRevenue: z.cashRevenue,
+                cardRevenue: z.cardRevenue,
+                discountTotal: z.discountTotal,
+                expenseTotal: z.expenseTotal,
+                totalRevenue: z.totalRevenue,
+                itemsSummary: z.itemsSummary
+            }));
+            const obj = {
+                v: 19,
+                sid: DEVICE_SENDER_ID,
+                ts: Number(localStorage.getItem('pos_last_local_mutation_ts') || Date.now()),
+                tables,
+                salesHistory,
+                dailyExpenses,
+                onlinePayouts,
+                permanentZArchive: compactZ
+            };
+            if (!isDefaultMenu) obj.menuItems = menuItems;
+            return LZString.compressToEncodedURIComponent(JSON.stringify(obj));
+        }
 
         let _autoPushTimer = null;
         let _lastSyncedPayload = '';
         let _lastPulledSignature = '';
+        let _activeFirebaseBaseUrl = localStorage.getItem('pos_active_firebase_url') || FIREBASE_DB_URLS[0];
         const _posBroadcastChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('beyoglu_pos_sync_channel') : null;
 
         function getDataSignature(obj) {
@@ -1606,6 +1665,7 @@
             try {
                 _posBroadcastChannel.postMessage({
                     room: getCloudSyncRoom(),
+                    sid: DEVICE_SENDER_ID,
                     code: buildCompactSyncString(),
                     ts: Date.now()
                 });
@@ -1621,38 +1681,47 @@
                 pushToCloud(false).then(() => {
                     _lastSyncedPayload = payload;
                 }).catch(() => {});
-            }, 350);
+            }, 300);
         }
 
         let _isPullingNow = false;
-        let _ntfyEventSource = null;
-        let _ntfyEventSourceRoom = '';
+        let _firebaseEventSource = null;
+        let _firebaseEventSourceRoom = '';
 
         function connectRealtimeCloudStream() {
             const room = getCloudSyncRoom();
-            if (_ntfyEventSource && _ntfyEventSourceRoom === room) return;
-            if (_ntfyEventSource) {
-                try { _ntfyEventSource.close(); } catch (e) {}
-                _ntfyEventSource = null;
+            const streamKey = `${_activeFirebaseBaseUrl}|${room}`;
+            if (_firebaseEventSource && _firebaseEventSourceRoom === streamKey) return;
+            if (_firebaseEventSource) {
+                try { _firebaseEventSource.close(); } catch (e) {}
+                _firebaseEventSource = null;
             }
             if (!('EventSource' in window)) return;
             try {
-                _ntfyEventSourceRoom = room;
-                const es = new EventSource(`https://ntfy.sh/beyoglu_pos_${encodeURIComponent(room)}/sse`);
-                es.onmessage = (ev) => {
+                _firebaseEventSourceRoom = streamKey;
+                const url = `${_activeFirebaseBaseUrl}/rooms/${encodeURIComponent(room)}.json`;
+                const es = new EventSource(url);
+                const handleFirebaseEvent = (ev) => {
                     try {
-                        const pkt = JSON.parse(ev.data);
-                        if (pkt && pkt.event === 'message' && pkt.message) {
-                            applyIncomingCloudPayload(pkt.message, 'ntfy-Canlı', false);
+                        if (!ev.data || ev.data === 'null') return;
+                        const parsed = JSON.parse(ev.data);
+                        const node = parsed?.data !== undefined ? parsed.data : parsed;
+                        if (!node) return;
+                        if (typeof node === 'string') {
+                            applyIncomingCloudPayload(node, 'Firebase Canlı', false);
+                        } else if (node.payload) {
+                            applyIncomingCloudPayload(node.payload, 'Firebase Canlı', false);
                         }
                     } catch (e) {}
                 };
+                es.addEventListener('put', handleFirebaseEvent);
+                es.addEventListener('patch', handleFirebaseEvent);
                 es.onerror = () => {
                     try { es.close(); } catch (e) {}
-                    _ntfyEventSource = null;
-                    setTimeout(connectRealtimeCloudStream, 5000);
+                    _firebaseEventSource = null;
+                    setTimeout(connectRealtimeCloudStream, 4000);
                 };
-                _ntfyEventSource = es;
+                _firebaseEventSource = es;
             } catch (e) {}
         }
 
@@ -1660,7 +1729,7 @@
             if (_posBroadcastChannel) {
                 _posBroadcastChannel.onmessage = (ev) => {
                     const msg = ev?.data;
-                    if (!msg || msg.room !== getCloudSyncRoom() || !msg.code) return;
+                    if (!msg || msg.room !== getCloudSyncRoom() || !msg.code || msg.sid === DEVICE_SENDER_ID) return;
                     applyIncomingCloudPayload(msg.code, 'Yerel Kanal', false);
                 };
             }
@@ -1699,16 +1768,24 @@
             }
         }
 
-        function applyIncomingCloudPayload(rawText, sourceName = 'Bulut', manual = false) {
+        function applyIncomingCloudPayload(rawText, sourceName = 'Firebase', manual = false) {
             const clean = String(rawText || '').trim();
             if (!clean) throw new Error('Boş veri');
             const decompressed = LZString.decompressFromEncodedURIComponent(clean);
             const data = JSON.parse(decompressed || clean);
+
+            if (!manual && data.sid && data.sid === DEVICE_SENDER_ID) return;
+
             const incomingSig = getDataSignature(data);
             const currentSig = getDataSignature({ tables, salesHistory, dailyExpenses, onlinePayouts, permanentZArchive });
 
-            mergeBackupPayload(data);
-            persistAllData();
+            _suppressAutoCloudPush = true;
+            try {
+                mergeBackupPayload(data, manual);
+                persistAllData();
+            } finally {
+                _suppressAutoCloudPush = false;
+            }
 
             const afterSig = getDataSignature({ tables, salesHistory, dailyExpenses, onlinePayouts, permanentZArchive });
             if (afterSig !== currentSig || incomingSig !== _lastPulledSignature || manual) {
@@ -1717,40 +1794,21 @@
             }
 
             const headerLbl = document.getElementById('header-cloud-label');
-            if (headerLbl) headerLbl.textContent = `Bulut Canlı (${new Date().toLocaleTimeString('tr-TR')})`;
+            if (headerLbl) headerLbl.textContent = `Firebase Canlı (${new Date().toLocaleTimeString('tr-TR')})`;
             setCloudStatus(`Anlık Eşitlendi (${sourceName} • ${new Date().toLocaleTimeString('tr-TR')})`);
-            if (manual) showToast(`Buluttan birleştirildi (${sourceName})!`, 'success');
+            if (manual) showToast(`Firebase'den birleştirildi!`, 'success');
         }
 
-        function getCloudEndpoints(room) {
-            const safeRoom = encodeURIComponent(`beyoglu_pos_${room}`);
-            return [
-                {
-                    name: 'ntfy',
-                    pushUrl: `https://ntfy.sh/beyoglu_pos_${safeRoom}`,
-                    pullUrl: `https://ntfy.sh/beyoglu_pos_${safeRoom}/json?poll=1&since=all`,
-                    mode: 'ntfy'
-                },
-                {
-                    name: 'TextDB',
-                    pushUrl: `https://textdb.dev/api/data/beyoglu_pos_${safeRoom}`,
-                    pullUrl: `https://textdb.dev/api/data/beyoglu_pos_${safeRoom}?t=${Date.now()}`,
-                    mode: 'text'
-                },
-                {
-                    name: 'JsonBlob',
-                    blobKey: `pos_jsonblob_id_${safeRoom}`,
-                    baseUrl: 'https://jsonblob.com/api/jsonBlob',
-                    mode: 'jsonblob'
-                }
-            ];
+        function getOrderedFirebaseUrls() {
+            const list = [_activeFirebaseBaseUrl, ...FIREBASE_DB_URLS];
+            return [...new Set(list)];
         }
 
         function formatCloudError(err) {
             const msg = String(err?.message || err || '').trim();
             if (!msg) return 'Bilinmeyen ağ hatası';
-            if (/load failed|failed to fetch|networkerror/i.test(msg)) {
-                return `${msg} (Ağ/CORS/DNS erişimi engellendi)`;
+            if (/401|403|permission denied/i.test(msg)) {
+                return 'Firebase Rules izni kapalı (Rules sekmesinde .read ve .write true olmalı)';
             }
             return msg;
         }
@@ -1763,130 +1821,95 @@
         }
 
         async function pushToCloud(manual = false) {
-            setCloudStatus('Gönderiliyor...');
+            if (manual) setCloudStatus('Firebase\'e gönderiliyor...');
             const payload = buildCompactSyncString();
             const room = getCloudSyncRoom();
-            const endpoints = getCloudEndpoints(room);
+            const urls = getOrderedFirebaseUrls();
             const errors = [];
 
             try { localStorage.setItem('pos_last_sync_code', payload); } catch (e) {}
 
-            for (const ep of endpoints) {
+            for (const baseUrl of urls) {
                 try {
-                    if (ep.mode === 'text' || ep.mode === 'ntfy') {
-                        const res = await fetchWithTimeout(ep.pushUrl, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-                            body: payload
-                        });
-                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                        setCloudStatus(`Gönderildi (${ep.name} • ${new Date().toLocaleTimeString('tr-TR')})`);
-                        if (manual) showToast(`Buluta gönderildi (${ep.name})!`, 'success');
-                        return;
+                    const endpoint = `${baseUrl}/rooms/${encodeURIComponent(room)}.json`;
+                    const res = await fetchWithTimeout(endpoint, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            payload,
+                            sid: DEVICE_SENDER_ID,
+                            updatedAt: Date.now()
+                        })
+                    });
+                    if (!res.ok) {
+                        const errBody = await res.text().catch(() => '');
+                        throw new Error(`HTTP ${res.status} ${errBody}`);
                     }
-
-                    if (ep.mode === 'jsonblob') {
-                        let blobId = localStorage.getItem(ep.blobKey);
-                        const jsonBody = JSON.stringify({ room, data: payload, updatedAt: Date.now() });
-                        if (blobId) {
-                            const putRes = await fetchWithTimeout(`${ep.baseUrl}/${blobId}`, {
-                                method: 'PUT',
-                                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                                body: jsonBody
-                            });
-                            if (putRes.ok) {
-                                setCloudStatus(`Gönderildi (${ep.name} • ${new Date().toLocaleTimeString('tr-TR')})`);
-                                if (manual) showToast(`Buluta gönderildi (${ep.name})!`, 'success');
-                                return;
-                            }
-                        }
-                        const createRes = await fetchWithTimeout(ep.baseUrl, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                            body: jsonBody
-                        });
-                        if (!createRes.ok) throw new Error(`HTTP ${createRes.status}`);
-                        const loc = createRes.headers.get('X-Jsonblob') || createRes.headers.get('Location') || '';
-                        const extractedId = loc.split('/').pop();
-                        if (extractedId) localStorage.setItem(ep.blobKey, extractedId);
-                        setCloudStatus(`Gönderildi (${ep.name} • ${new Date().toLocaleTimeString('tr-TR')})`);
-                        if (manual) showToast(`Buluta gönderildi (${ep.name})!`, 'success');
-                        return;
+                    if (_activeFirebaseBaseUrl !== baseUrl) {
+                        _activeFirebaseBaseUrl = baseUrl;
+                        localStorage.setItem('pos_active_firebase_url', baseUrl);
+                        connectRealtimeCloudStream();
                     }
+                    const headerLbl = document.getElementById('header-cloud-label');
+                    if (headerLbl) headerLbl.textContent = `Firebase Canlı (${new Date().toLocaleTimeString('tr-TR')})`;
+                    setCloudStatus(`Gönderildi (Firebase • ${new Date().toLocaleTimeString('tr-TR')})`);
+                    if (manual) showToast('Firebase buluta gönderildi!', 'success');
+                    return;
                 } catch (e) {
-                    errors.push(`${ep.name}: ${formatCloudError(e)}`);
+                    errors.push(formatCloudError(e));
                 }
             }
 
-            const detailSummary = errors.join(' | ');
+            const detailSummary = [...new Set(errors)].join(' | ');
             setCloudStatus(`Bağlantı Hatası — ${detailSummary}`, true);
-            if (manual) showToast(`Bulut sunucularına ulaşılamadı: ${detailSummary}`, 'error');
+            if (manual) showToast(`Firebase hatası: ${detailSummary}`, 'error');
         }
 
         async function pullFromCloud(manual = false) {
             if (_isPullingNow && !manual) return;
             _isPullingNow = true;
-            if (manual) setCloudStatus('Çekiliyor...');
-            const endpoints = getCloudEndpoints(getCloudSyncRoom());
+            if (manual) setCloudStatus('Firebase\'den çekiliyor...');
+            const room = getCloudSyncRoom();
+            const urls = getOrderedFirebaseUrls();
             const errors = [];
 
             try {
-                for (const ep of endpoints) {
+                for (const baseUrl of urls) {
                     try {
-                        let rawText = '';
-
-                        if (ep.mode === 'ntfy') {
-                            const res = await fetchWithTimeout(ep.pullUrl, { cache: 'no-store' });
-                            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                            const ndjson = (await res.text()).trim();
-                            if (!ndjson) throw new Error('Henüz bulutta kayıt yok');
-                            const lines = ndjson.split('\n').map(l => l.trim()).filter(Boolean);
-                            for (let i = lines.length - 1; i >= 0; i--) {
-                                try {
-                                    const obj = JSON.parse(lines[i]);
-                                    if (obj && obj.event === 'message' && obj.message) {
-                                        rawText = obj.message.trim();
-                                        break;
-                                    }
-                                } catch (e) {}
-                            }
-                        } else if (ep.mode === 'text') {
-                            const res = await fetchWithTimeout(ep.pullUrl, { cache: 'no-store' });
-                            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                            rawText = (await res.text()).trim();
-                            if (rawText.startsWith('"') && rawText.endsWith('"')) {
-                                rawText = JSON.parse(rawText);
-                            }
-                        } else if (ep.mode === 'jsonblob') {
-                            const blobId = localStorage.getItem(ep.blobKey);
-                            if (!blobId) {
-                                throw new Error('Bu cihazda kayıtlı blob ID yok');
-                            }
-                            const res = await fetchWithTimeout(`${ep.baseUrl}/${blobId}?t=${Date.now()}`, {
-                                cache: 'no-store',
-                                headers: { 'Accept': 'application/json' }
-                            });
-                            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                            const blobObj = await res.json();
-                            rawText = (blobObj?.data || '').trim();
+                        const endpoint = `${baseUrl}/rooms/${encodeURIComponent(room)}.json?t=${Date.now()}`;
+                        const res = await fetchWithTimeout(endpoint, { cache: 'no-store' });
+                        if (!res.ok) {
+                            const errBody = await res.text().catch(() => '');
+                            throw new Error(`HTTP ${res.status} ${errBody}`);
                         }
-
-                        if (!rawText) throw new Error('Boş yanıt');
-                        applyIncomingCloudPayload(rawText, ep.name, manual);
+                        const dataObj = await res.json();
+                        if (_activeFirebaseBaseUrl !== baseUrl) {
+                            _activeFirebaseBaseUrl = baseUrl;
+                            localStorage.setItem('pos_active_firebase_url', baseUrl);
+                            connectRealtimeCloudStream();
+                        }
+                        if (!dataObj) {
+                            setCloudStatus('Firebase hazır (Henüz kayıt yok — önce Gönder basın)');
+                            if (manual) showToast('Firebase boş; önce PC\'den Buluta Gönder yapın', 'info');
+                            return;
+                        }
+                        const rawText = typeof dataObj === 'string' ? dataObj : (dataObj.payload || '');
+                        if (!rawText) throw new Error('Kayıt içinde veri bulunamadı');
+                        applyIncomingCloudPayload(rawText, 'Firebase', manual);
                         return;
                     } catch (e) {
-                        errors.push(`${ep.name}: ${formatCloudError(e)}`);
+                        errors.push(formatCloudError(e));
                     }
                 }
 
-                const detailSummary = errors.join(' | ');
+                const detailSummary = [...new Set(errors)].join(' | ');
                 setCloudStatus(`Bağlantı Hatası — ${detailSummary}`, true);
-                if (manual) showToast(`Bulut sunucularına ulaşılamadı: ${detailSummary}`, 'error');
+                if (manual) showToast(`Firebase hatası: ${detailSummary}`, 'error');
             } finally {
                 _isPullingNow = false;
                 const statusEl = document.getElementById('cloud-status-text');
-                if (statusEl && statusEl.textContent === 'Çekiliyor...') {
-                    setCloudStatus('Hazır');
+                if (statusEl && statusEl.textContent === 'Firebase\'den çekiliyor...') {
+                    setCloudStatus('Firebase Bağlı');
                 }
             }
         }
@@ -1899,7 +1922,7 @@
         function applyPastedTransferCode() {
             try {
                 const data = JSON.parse(LZString.decompressFromEncodedURIComponent(document.getElementById('paste-transfer-textarea').value.trim()));
-                mergeBackupPayload(data); persistAllData(); renderTables(); renderReports();
+                mergeBackupPayload(data, true); persistAllData(); renderTables(); renderReports();
                 document.getElementById('paste-transfer-modal').classList.add('hidden');
                 showToast('Veriler birleştirildi!', 'success');
             } catch (e) { showToast('Geçersiz kod', 'error'); }
@@ -1949,9 +1972,6 @@
             if (k && k.startsWith('pos_')) {
                 clearTimeout(_vaultTimer);
                 _vaultTimer = setTimeout(saveSnapshotToVault, 400);
-                if (k !== 'pos_last_sync_code' && !k.startsWith('pos_jsonblob_id_')) {
-                    scheduleAutoCloudPush();
-                }
             }
         };
 
@@ -1964,10 +1984,9 @@
             setInterval(updateLiveClock, 1000);
             setInterval(checkForAppUpdates, 30000);
             document.addEventListener('visibilitychange', () => { if (!document.hidden) checkForAppUpdates(); });
-            // Mevcut güncel verileri IndexedDB kasasına yazarak eski kopyaların üzerine yazar
             setTimeout(saveSnapshotToVault, 500);
             startLiveCloudSyncLoop();
-            setTimeout(() => pullFromCloud(false).catch(() => {}), 1200);
+            setTimeout(() => pullFromCloud(false).catch(() => {}), 600);
         });
     </script>
 </body>
