@@ -1305,11 +1305,16 @@
                 .sort((a, b) => (parseZTimestamp(b.closedAt) - parseZTimestamp(a.closedAt)) || (Number(b.id || 0) - Number(a.id || 0)));
             const monthOnline = onlinePayouts.filter(o => (o.monthKey || '2026-12') === selectedMonth);
 
+            const mZTotal = monthZ.reduce((s, z) => {
+                const rowTot = Number(z.totalRevenue || 0);
+                const pairSum = Number(z.cashRevenue || 0) + Number(z.cardRevenue || 0);
+                return s + (rowTot > 0 ? rowTot : pairSum);
+            }, 0);
             const mCash = monthZ.reduce((s, z) => s + Number(z.cashRevenue || 0), 0) + cashTotal;
             const mCard = monthZ.reduce((s, z) => s + Number(z.cardRevenue || 0), 0) + cardTotal;
             const mOnline = monthOnline.reduce((s, o) => s + Number(o.amount || 0), 0);
             const mExpense = monthZ.reduce((s, z) => s + Number(z.expenseTotal || 0), 0) + expenseTotal;
-            const mGrand = mCash + mCard + mOnline;
+            const mGrand = mZTotal + grossTotal + mOnline;
             const totalActiveDays = monthZ.length + (grossTotal > 0 ? 1 : 0);
             const dailyAvg = totalActiveDays > 0 ? (mGrand / totalActiveDays) : 0;
 
@@ -1317,7 +1322,7 @@
             document.getElementById('monthly-daily-avg').textContent = `${dailyAvg.toFixed(2)} ₺ (${totalActiveDays} Gün)`;
             document.getElementById('monthly-grand-total').textContent = `${mGrand.toFixed(2)} ₺`;
             document.getElementById('monthly-breakdown-text').textContent =
-                `Nakit: ${mCash.toFixed(2)} ₺ • Kart: ${mCard.toFixed(2)} ₺ • Trendyol/Online: ${mOnline.toFixed(2)} ₺ • Gider: ${mExpense.toFixed(2)} ₺`;
+                `Gün Sonları Toplamı: ${mZTotal.toFixed(2)} ₺ • Nakit: ${mCash.toFixed(2)} ₺ • Kart: ${mCard.toFixed(2)} ₺ • Trendyol/Online: ${mOnline.toFixed(2)} ₺ • Gider: ${mExpense.toFixed(2)} ₺`;
 
             document.getElementById('z-days-badge').textContent = `${monthZ.length} Gün`;
             const tbody = document.getElementById('rep-z-table-body');
