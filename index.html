@@ -1533,7 +1533,10 @@
 
         function mergeBackupPayload(data, isManualFile = false) {
             if (!data || typeof data !== 'object') return;
-            const deletedZ = new Set(getDeletedZIds());
+            if (isManualFile) {
+                localStorage.removeItem('pos_deleted_z_ids');
+            }
+            const deletedZ = isManualFile ? new Set() : new Set(getDeletedZIds());
             const localMutTs = Number(localStorage.getItem('pos_last_local_mutation_ts') || 0);
             const incomingTs = Number(data.ts || 0);
             const incomingIsNewer = isManualFile || (incomingTs > 0 && incomingTs >= localMutTs);
@@ -1561,8 +1564,8 @@
                 const filteredZ = data.permanentZArchive.filter(z => !deletedZ.has(String(z.id)));
                 permanentZArchive = mergeById(permanentZArchive, filteredZ, normalizeZReport);
             }
-            if (incomingTs > localMutTs) {
-                localStorage.setItem('pos_last_local_mutation_ts', String(incomingTs));
+            if (incomingTs > localMutTs || isManualFile) {
+                localStorage.setItem('pos_last_local_mutation_ts', String(Math.max(incomingTs, Date.now())));
             }
         }
 
