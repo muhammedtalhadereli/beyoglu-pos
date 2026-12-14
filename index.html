@@ -1163,7 +1163,14 @@
                 `).join('');
 
             const selectedMonth = document.getElementById('month-filter-select')?.value || '2026-12';
-            const monthZ = permanentZArchive.filter(z => (z.monthKey || '2026-12') === selectedMonth);
+            const parseZTimestamp = (str) => {
+                const m = String(str || '').match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+                if (!m) return 0;
+                return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0)).getTime();
+            };
+            const monthZ = permanentZArchive
+                .filter(z => (z.monthKey || '2026-12') === selectedMonth)
+                .sort((a, b) => (parseZTimestamp(b.closedAt) - parseZTimestamp(a.closedAt)) || (Number(b.id || 0) - Number(a.id || 0)));
             const monthOnline = onlinePayouts.filter(o => (o.monthKey || '2026-12') === selectedMonth);
 
             const mCash = monthZ.reduce((s, z) => s + Number(z.cashRevenue || 0), 0) + cashTotal;
@@ -1363,6 +1370,36 @@
             renderReports();
             showToast(`Ödeme yöntemi "${sale.method}" olarak güncellendi`, 'success');
         }
+
+        function openExpenseModal() {
+            document.getElementById('exp-desc').value = '';
+            document.getElementById('exp-amount').value = '';
+            document.getElementById('expense-modal').classList.remove('hidden');
+        }
+
+        function submitExpense(e) {
+            e.preventDefault();
+            const tr = getTurkeyDateTime();
+            const timeStr = `${String(tr.getHours()).padStart(2, '0')}:${String(tr.getMinutes()).padStart(2, '0')}`;
+            const category = document.getElementById('exp-category').value;
+            const desc = document.getElementById('exp-desc').value.trim();
+            const amount = Number(document.getElementById('exp-amount').value || 0);
+            if (!desc || amount <= 0) return showToast('Geçerli açıklama ve tutar girin', 'error');
+
+            dailyExpenses.unshift({
+                id: Date.now(),
+                time: timeStr,
+                category,
+                desc,
+                amount
+            });
+            persistAllData();
+            document.getElementById('expense-modal').classList.add('hidden');
+            e.target.reset();
+            renderReports();
+            showToast(`Gider kaydedildi: -${amount.toFixed(2)} ₺`, 'success');
+        }
+
         function deleteExpense(idx) { dailyExpenses.splice(idx, 1); persistAllData(); renderReports(); }
 
         function openOnlinePayoutModal() { document.getElementById('online-payout-modal').classList.remove('hidden'); }
