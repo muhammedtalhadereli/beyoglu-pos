@@ -21,13 +21,31 @@
         ::-webkit-scrollbar-track { background: #090d16; }
         ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
         @media print {
-            @page { size: 48mm 210mm; margin: 0; }
-            body * { visibility: hidden; }
-            #thermal-receipt-area, #thermal-receipt-area * { visibility: visible; }
+            @page { size: 58mm auto; margin: 0; }
+            html, body {
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #fff !important;
+                height: auto !important;
+                overflow: visible !important;
+            }
+            body * { visibility: hidden !important; }
+            #thermal-receipt-area, #thermal-receipt-area * {
+                visibility: visible !important;
+            }
             #thermal-receipt-area {
-                position: fixed; left: 0; top: 0; width: 48mm; padding: 2mm;
-                background: #fff !important; color: #000 !important;
-                font-family: monospace; font-size: 11px; line-height: 1.3;
+                display: block !important;
+                position: fixed !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 48mm !important;
+                padding: 3mm 2mm !important;
+                background: #fff !important;
+                color: #000 !important;
+                font-family: 'Courier New', Courier, monospace !important;
+                font-size: 11px !important;
+                line-height: 1.35 !important;
+                z-index: 99999 !important;
             }
         }
     </style>
@@ -765,7 +783,7 @@
                 { ref: "Zümer Suresi, 53. Ayet", text: "De ki: Ey kendi nefisleri aleyhine haddi aşan kullarım! Allah'ın rahmetinden ümit kesmeyin." },
                 { ref: "Ra'd Suresi, 28. Ayet", text: "Bilesiniz ki, kalpler ancak Allah'ı anmakla huzur bulur." },
                 { ref: "Talak Suresi, 3. Ayet", text: "Kim Allah'a tevekkül ederse, O kendisine yeter. Şüphesiz Allah, emrini yerine getirendir." },
-                { ref: "Âl-i İmrân Suresi, 139. Ayet", text: "Gevşeklik göstermeyin, üzüntüye kapılmayın. Eğer inanmışsanız, üstün gelecek olan sizsiniz." },
+                { ref: "Âl-i İmrân Suresi, 139. Ayet", text: "Gevşeklik göstermeyin, üzüntye kapılmayın. Eğer inanmışsanız, üstün gelecek olan sizsiniz." },
                 { ref: "Hud Suresi, 88. Ayet", text: "Benim başarım ancak Allah'ın yardımı iledir. Yalnız O'na dayandım ve yalnız O'na yöneliyorum." },
                 { ref: "Nahl Suresi, 90. Ayet", text: "Şüphesiz Allah, adaleti, iyilik yapmayı, yakınlara yardım etmeyi emreder." },
                 { ref: "Furkan Suresi, 74. Ayet", text: "Rabbimiz! Bize gözümüzü aydınlatacak eşler ve zürriyetler bağışla ve bizi takva sahiplerine önder kıl!" },
@@ -1583,23 +1601,73 @@
 
         function printTableReceipt() {
             const table = tables.find(t => t.id === selectedTableId);
-            if (!table || !table.orders || table.orders.length === 0) return;
+            if (!table || !table.orders || table.orders.length === 0) {
+                return showToast('Yazdırılacak sipariş yok', 'error');
+            }
             const area = document.getElementById('thermal-receipt-area');
-            const noteLine = table.note ? `<div style="font-size:10px;">Not: ${table.note}</div>` : '';
-            area.innerHTML = `<div style="text-align:center;font-weight:bold;">BEYOGLU SANDVIC</div><div>${table.name}</div>${noteLine}<hr>${table.orders.map(o => `<div>${o.qty}x ${o.name} - ${(o.price*o.qty).toFixed(2)} TL</div>`).join('')}<hr><b>TOPLAM: ${getTableTotal(table).toFixed(2)} TL</b>`;
+            const tr = getTurkeyDateTime();
+            const dateStr = `${String(tr.getDate()).padStart(2, '0')}.${String(tr.getMonth() + 1).padStart(2, '0')}.${tr.getFullYear()} ${String(tr.getHours()).padStart(2, '0')}:${String(tr.getMinutes()).padStart(2, '0')}`;
+            const rawSum = table.orders.reduce((s, o) => s + Number(o.price) * Number(o.qty), 0);
+            const disc = Number(table.discount?.amount || 0);
+            const finalTot = getTableTotal(table);
+            const noteLine = table.note ? `<div style="margin-top:2px;font-weight:bold;">Not: ${table.note}</div>` : '';
+
+            area.innerHTML = `
+                <div style="text-align:center;font-weight:bold;font-size:13px;">BEYOĞLU SANDVİÇ</div>
+                <div style="text-align:center;font-size:10px;margin-bottom:4px;">${dateStr}</div>
+                <div style="border-top:1px dashed #000;border-bottom:1px dashed #000;padding:3px 0;margin:4px 0;font-weight:bold;">
+                    ${table.name}${table.openedAt ? ` (Açılış: ${table.openedAt})` : ''}
+                    ${noteLine}
+                </div>
+                <div style="margin:4px 0;">
+                    ${table.orders.map(o => `
+                        <div style="display:flex;justify-content:space-between;margin-bottom:2px;">
+                            <span>${o.qty}x ${o.name}</span>
+                            <span>${(Number(o.price) * Number(o.qty)).toFixed(2)}₺</span>
+                        </div>
+                    `).join('')}
+                </div>
+                <div style="border-top:1px dashed #000;padding-top:4px;margin-top:4px;">
+                    ${disc > 0 ? `<div style="display:flex;justify-content:space-between;"><span>Ara Toplam:</span><span>${rawSum.toFixed(2)}₺</span></div>
+                    <div style="display:flex;justify-content:space-between;"><span>İndirim:</span><span>-${disc.toFixed(2)}₺</span></div>` : ''}
+                    <div style="display:flex;justify-content:space-between;font-weight:bold;font-size:13px;margin-top:2px;">
+                        <span>TOPLAM:</span>
+                        <span>${finalTot.toFixed(2)} TL</span>
+                    </div>
+                </div>
+                <div style="text-align:center;font-size:10px;margin-top:8px;">Afiyet Olsun!</div>
+            `;
             area.classList.remove('hidden');
-            window.print();
-            area.classList.add('hidden');
+            setTimeout(() => {
+                window.print();
+                setTimeout(() => area.classList.add('hidden'), 500);
+            }, 80);
         }
 
         function printZReportReceipt(zId) {
             const z = permanentZArchive.find(item => item.id === zId);
             if (!z) return;
             const area = document.getElementById('thermal-receipt-area');
-            area.innerHTML = `<div style="text-align:center;font-weight:bold;">BEYOGLU SANDVIC Z-RAPORU</div><div>${z.closedAt}</div><hr><div>Nakit: ${Number(z.cashRevenue).toFixed(2)} TL</div><div>Kart: ${Number(z.cardRevenue).toFixed(2)} TL</div><div>Gider: ${Number(z.expenseTotal).toFixed(2)} TL</div><hr><b>TOPLAM: ${Number(z.totalRevenue).toFixed(2)} TL</b>`;
+            area.innerHTML = `
+                <div style="text-align:center;font-weight:bold;font-size:13px;">BEYOĞLU SANDVİÇ</div>
+                <div style="text-align:center;font-weight:bold;font-size:11px;">GÜN SONU Z-RAPORU</div>
+                <div style="text-align:center;font-size:10px;margin-bottom:4px;">${z.closedAt}</div>
+                <div style="border-top:1px dashed #000;padding-top:4px;margin-top:4px;">
+                    <div style="display:flex;justify-content:space-between;"><span>Nakit:</span><span>${Number(z.cashRevenue).toFixed(2)} TL</span></div>
+                    <div style="display:flex;justify-content:space-between;"><span>Kredi Kartı:</span><span>${Number(z.cardRevenue).toFixed(2)} TL</span></div>
+                    <div style="display:flex;justify-content:space-between;"><span>İskonto:</span><span>-${Number(z.discountTotal || 0).toFixed(2)} TL</span></div>
+                    <div style="display:flex;justify-content:space-between;"><span>Gider:</span><span>-${Number(z.expenseTotal).toFixed(2)} TL</span></div>
+                </div>
+                <div style="border-top:1px dashed #000;padding-top:4px;margin-top:4px;display:flex;justify-content:space-between;font-weight:bold;font-size:13px;">
+                    <span>TOPLAM CİRO:</span>
+                    <span>${Number(z.totalRevenue).toFixed(2)} TL</span>
+                </div>
+            `;
             area.classList.remove('hidden');
-            window.print();
-            area.classList.add('hidden');
+            setTimeout(() => {
+                window.print();
+                setTimeout(() => area.classList.add('hidden'), 500);
+            }, 80);
         }
 
         // ==================== MENÜ YÖNETİMİ ====================
