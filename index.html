@@ -25,27 +25,33 @@
             html, body {
                 margin: 0 !important;
                 padding: 0 !important;
-                background: #fff !important;
+                background: #ffffff !important;
+                background-color: #ffffff !important;
+                color: #000000 !important;
                 height: auto !important;
+                min-height: 0 !important;
                 overflow: visible !important;
+                display: block !important;
             }
-            body * { visibility: hidden !important; }
-            #thermal-receipt-area, #thermal-receipt-area * {
-                visibility: visible !important;
+            body > *:not(#thermal-receipt-area) {
+                display: none !important;
             }
             #thermal-receipt-area {
                 display: block !important;
-                position: fixed !important;
-                left: 0 !important;
-                top: 0 !important;
+                visibility: visible !important;
+                position: static !important;
                 width: 48mm !important;
+                margin: 0 !important;
                 padding: 3mm 2mm !important;
-                background: #fff !important;
-                color: #000 !important;
+                background: #ffffff !important;
+                color: #000000 !important;
                 font-family: 'Courier New', Courier, monospace !important;
                 font-size: 11px !important;
                 line-height: 1.35 !important;
-                z-index: 99999 !important;
+            }
+            #thermal-receipt-area * {
+                visibility: visible !important;
+                color: #000000 !important;
             }
         }
     </style>
@@ -1599,12 +1605,31 @@
             rec.start();
         }
 
+        function triggerReceiptPrint(receiptHtml) {
+            const area = document.getElementById('thermal-receipt-area');
+            if (!area || !receiptHtml) return;
+            area.innerHTML = receiptHtml;
+            area.classList.remove('hidden');
+
+            const cleanup = () => {
+                area.classList.add('hidden');
+                window.removeEventListener('afterprint', cleanup);
+            };
+            window.addEventListener('afterprint', cleanup);
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    window.print();
+                    setTimeout(cleanup, 1500);
+                });
+            });
+        }
+
         function printTableReceipt() {
             const table = tables.find(t => t.id === selectedTableId);
             if (!table || !table.orders || table.orders.length === 0) {
                 return showToast('Yazdırılacak sipariş yok', 'error');
             }
-            const area = document.getElementById('thermal-receipt-area');
             const tr = getTurkeyDateTime();
             const dateStr = `${String(tr.getDate()).padStart(2, '0')}.${String(tr.getMonth() + 1).padStart(2, '0')}.${tr.getFullYear()} ${String(tr.getHours()).padStart(2, '0')}:${String(tr.getMinutes()).padStart(2, '0')}`;
             const rawSum = table.orders.reduce((s, o) => s + Number(o.price) * Number(o.qty), 0);
@@ -1612,7 +1637,7 @@
             const finalTot = getTableTotal(table);
             const noteLine = table.note ? `<div style="margin-top:2px;font-weight:bold;">Not: ${table.note}</div>` : '';
 
-            area.innerHTML = `
+            const html = `
                 <div style="text-align:center;font-weight:bold;font-size:13px;">BEYOĞLU SANDVİÇ</div>
                 <div style="text-align:center;font-size:10px;margin-bottom:4px;">${dateStr}</div>
                 <div style="border-top:1px dashed #000;border-bottom:1px dashed #000;padding:3px 0;margin:4px 0;font-weight:bold;">
@@ -1637,18 +1662,13 @@
                 </div>
                 <div style="text-align:center;font-size:10px;margin-top:8px;">Afiyet Olsun!</div>
             `;
-            area.classList.remove('hidden');
-            setTimeout(() => {
-                window.print();
-                setTimeout(() => area.classList.add('hidden'), 500);
-            }, 80);
+            triggerReceiptPrint(html);
         }
 
         function printZReportReceipt(zId) {
             const z = permanentZArchive.find(item => item.id === zId);
             if (!z) return;
-            const area = document.getElementById('thermal-receipt-area');
-            area.innerHTML = `
+            const html = `
                 <div style="text-align:center;font-weight:bold;font-size:13px;">BEYOĞLU SANDVİÇ</div>
                 <div style="text-align:center;font-weight:bold;font-size:11px;">GÜN SONU Z-RAPORU</div>
                 <div style="text-align:center;font-size:10px;margin-bottom:4px;">${z.closedAt}</div>
@@ -1663,11 +1683,7 @@
                     <span>${Number(z.totalRevenue).toFixed(2)} TL</span>
                 </div>
             `;
-            area.classList.remove('hidden');
-            setTimeout(() => {
-                window.print();
-                setTimeout(() => area.classList.add('hidden'), 500);
-            }, 80);
+            triggerReceiptPrint(html);
         }
 
         // ==================== MENÜ YÖNETİMİ ====================
