@@ -71,7 +71,7 @@
                 <div>
                     <div class="flex items-center gap-1.5">
                         <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-white">BEYOĞLU <span class="text-emerald-400">Sandviç</span></h1>
-                        <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-600 text-white">POS v2</span>
+                        <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-600 text-white">POS v3</span>
                     </div>
                     <div class="mt-0.5 inline-block bg-emerald-950/80 border border-emerald-500/30 rounded-md px-2 py-0.5">
                         <p id="live-clock" class="text-[11px] font-mono font-bold text-emerald-400">12.12.2026 10:30:00</p>
@@ -789,7 +789,7 @@
                 { ref: "Zümer Suresi, 53. Ayet", text: "De ki: Ey kendi nefisleri aleyhine haddi aşan kullarım! Allah'ın rahmetinden ümit kesmeyin." },
                 { ref: "Ra'd Suresi, 28. Ayet", text: "Bilesiniz ki, kalpler ancak Allah'ı anmakla huzur bulur." },
                 { ref: "Talak Suresi, 3. Ayet", text: "Kim Allah'a tevekkül ederse, O kendisine yeter. Şüphesiz Allah, emrini yerine getirendir." },
-                { ref: "Âl-i İmrân Suresi, 139. Ayet", text: "Gevşeklik göstermeyin, üzüntye kapılmayın. Eğer inanmışsanız, üstün gelecek olan sizsiniz." },
+                { ref: "Âl-i İmrân Suresi, 139. Ayet", text: "Gevşeklik göstermeyin, üzüntüye kapılmayın. Eğer inanmışsanız, üstün gelecek olan sizsiniz." },
                 { ref: "Hud Suresi, 88. Ayet", text: "Benim başarım ancak Allah'ın yardımı iledir. Yalnız O'na dayandım ve yalnız O'na yöneliyorum." },
                 { ref: "Nahl Suresi, 90. Ayet", text: "Şüphesiz Allah, adaleti, iyilik yapmayı, yakınlara yardım etmeyi emreder." },
                 { ref: "Furkan Suresi, 74. Ayet", text: "Rabbimiz! Bize gözümüzü aydınlatacak eşler ve zürriyetler bağışla ve bizi takva sahiplerine önder kıl!" },
@@ -1606,8 +1606,59 @@
         }
 
         function triggerReceiptPrint(receiptHtml) {
+            if (!receiptHtml) return;
+
+            const printDoc = `<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Fiş Yazdır</title>
+<style>
+@page { size: 58mm auto; margin: 0; }
+html, body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    color: #000000;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 12px;
+    line-height: 1.35;
+}
+.receipt {
+    width: 50mm;
+    margin: 0 auto;
+    padding: 3mm 2mm;
+    background: #ffffff;
+    color: #000000;
+}
+</style>
+</head>
+<body>
+<div class="receipt">${receiptHtml}</div>
+<script>
+window.onload = function() {
+    setTimeout(function() {
+        window.focus();
+        window.print();
+    }, 150);
+};
+window.onafterprint = function() {
+    setTimeout(function() { window.close(); }, 300);
+};
+<\/script>
+</body>
+</html>`;
+
+            const win = window.open('', '_blank', 'width=340,height=600');
+            if (win && win.document) {
+                win.document.open();
+                win.document.write(printDoc);
+                win.document.close();
+                return;
+            }
+
             const area = document.getElementById('thermal-receipt-area');
-            if (!area || !receiptHtml) return;
+            if (!area) return;
             area.innerHTML = receiptHtml;
             area.classList.remove('hidden');
 
