@@ -47,7 +47,7 @@
                 <div>
                     <div class="flex items-center gap-1.5">
                         <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-white">BEYOĞLU <span class="text-emerald-400">Sandviç</span></h1>
-                        <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-600 text-white">POS</span>
+                        <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-600 text-white">POS v2</span>
                     </div>
                     <div class="mt-0.5 inline-block bg-emerald-950/80 border border-emerald-500/30 rounded-md px-2 py-0.5">
                         <p id="live-clock" class="text-[11px] font-mono font-bold text-emerald-400">12.12.2026 10:30:00</p>
@@ -376,6 +376,9 @@
                         <div id="modal-order-list" class="divide-y divide-slate-800/80 max-h-[32vh] overflow-y-auto my-2"></div>
                     </div>
                     <div class="space-y-2.5 border-t border-slate-800 pt-3">
+                        <div>
+                            <input type="text" id="modal-table-note-input" oninput="updateTableNote()" placeholder="Masa açıklaması / müşteri notu (Örn: Acısız, Cam kenarı...)" class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-amber-300 placeholder-slate-500">
+                        </div>
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-xs text-slate-400 font-semibold">İndirim (₺):</span>
                             <input type="number" id="modal-discount-input" value="0" min="0" oninput="updateTableDiscount()" class="w-24 bg-[#141c2e] border border-slate-700 rounded-xl px-3 py-1 text-right text-sm font-bold text-emerald-400">
@@ -653,6 +656,7 @@
             name: `Masa ${idx + 1}`,
             orders: [],
             openedAt: null,
+            note: '',
             discount: { type: "amount", amount: 0 }
         }));
 
@@ -896,6 +900,9 @@
             grid.innerHTML = tables.map(t => {
                 const isOccupied = Array.isArray(t.orders) && t.orders.length > 0;
                 const total = getTableTotal(t);
+                const noteBadge = t.note
+                    ? `<p class="text-[10px] font-semibold text-amber-300 truncate mt-1"><i class="fa-solid fa-note-sticky mr-1"></i>${t.note}</p>`
+                    : '';
                 return `
                     <button onclick="openTableModal(${t.id})" class="text-left p-4 rounded-2xl border transition flex flex-col justify-between min-h-[115px] ${
                         isOccupied
@@ -912,6 +919,7 @@
                                    <p class="text-[11px] text-slate-400 mt-0.5">${t.orders.length} kalem • ${t.openedAt || ''}</p>`
                                 : `<p class="text-xs text-slate-500">Boş Masa</p>`
                             }
+                            ${noteBadge}
                         </div>
                     </button>
                 `;
@@ -925,6 +933,7 @@
             document.getElementById('modal-table-title').textContent = table.name;
             document.getElementById('modal-table-time').textContent = table.openedAt ? `Açılış Saati: ${table.openedAt}` : 'Yeni Adisyon';
             document.getElementById('modal-discount-input').value = Number(table.discount?.amount || 0);
+            document.getElementById('modal-table-note-input').value = table.note || '';
             renderModalCategories();
             renderModalMenu();
             renderModalOrders();
@@ -979,10 +988,19 @@
             if (table.orders[index].qty <= 0) table.orders.splice(index, 1);
             if (table.orders.length === 0) {
                 table.openedAt = null;
+                table.note = '';
                 table.discount = { type: 'amount', amount: 0 };
+                document.getElementById('modal-table-note-input').value = '';
             }
             persistAllData();
             renderModalOrders();
+        }
+
+        function updateTableNote() {
+            const table = tables.find(t => t.id === selectedTableId);
+            if (!table) return;
+            table.note = document.getElementById('modal-table-note-input').value;
+            persistAllData();
         }
 
         function updateTableDiscount() {
@@ -1022,12 +1040,14 @@
             const timeStr = `${String(tr.getHours()).padStart(2, '0')}:${String(tr.getMinutes()).padStart(2, '0')}`;
             const disc = Number(table.discount?.amount || 0);
             const total = getTableTotal(table);
+            const sourceLabel = table.note ? `${table.name} (${table.note.trim()})` : table.name;
             salesHistory.unshift(normalizeSale({
-                id: Date.now(), time: timeStr, source: table.name, method, discountAmount: disc,
+                id: Date.now(), time: timeStr, source: sourceLabel, method, discountAmount: disc,
                 items: JSON.parse(JSON.stringify(table.orders)), total
             }));
             table.orders = [];
             table.openedAt = null;
+            table.note = '';
             table.discount = { type: 'amount', amount: 0 };
             persistAllData();
             closeTableModal();
@@ -1085,9 +1105,13 @@
             const srcDisc = Number(source.discount?.amount || 0);
             const tgtDisc = Number(target.discount?.amount || 0);
             target.discount = { type: 'amount', amount: srcDisc + tgtDisc };
+            if (source.note) {
+                target.note = target.note ? `${target.note} • ${source.note}` : source.note;
+            }
 
             source.orders = [];
             source.openedAt = null;
+            source.note = '';
             source.discount = { type: 'amount', amount: 0 };
 
             persistAllData();
@@ -1561,7 +1585,8 @@
             const table = tables.find(t => t.id === selectedTableId);
             if (!table || !table.orders || table.orders.length === 0) return;
             const area = document.getElementById('thermal-receipt-area');
-            area.innerHTML = `<div style="text-align:center;font-weight:bold;">BEYOGLU SANDVIC</div><div>${table.name}</div><hr>${table.orders.map(o => `<div>${o.qty}x ${o.name} - ${(o.price*o.qty).toFixed(2)} TL</div>`).join('')}<hr><b>TOPLAM: ${getTableTotal(table).toFixed(2)} TL</b>`;
+            const noteLine = table.note ? `<div style="font-size:10px;">Not: ${table.note}</div>` : '';
+            area.innerHTML = `<div style="text-align:center;font-weight:bold;">BEYOGLU SANDVIC</div><div>${table.name}</div>${noteLine}<hr>${table.orders.map(o => `<div>${o.qty}x ${o.name} - ${(o.price*o.qty).toFixed(2)} TL</div>`).join('')}<hr><b>TOPLAM: ${getTableTotal(table).toFixed(2)} TL</b>`;
             area.classList.remove('hidden');
             window.print();
             area.classList.add('hidden');
