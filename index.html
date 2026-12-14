@@ -366,9 +366,12 @@
                 </div>
                 <div class="lg:col-span-5 p-3 sm:p-4 flex flex-col justify-between space-y-3 bg-[#090d16]/50">
                     <div>
-                        <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                        <div class="flex items-center justify-between pb-2 border-b border-slate-800 gap-2">
                             <span class="text-xs font-bold text-slate-400">ADİSYON DETAYI</span>
-                            <button onclick="printTableReceipt()" class="text-xs text-emerald-400 font-bold"><i class="fa-solid fa-print mr-1"></i>Fiş Yazdır</button>
+                            <div class="flex items-center gap-3">
+                                <button onclick="openTransferTableModal()" class="text-xs text-amber-400 hover:text-amber-300 font-bold"><i class="fa-solid fa-arrows-left-right mr-1"></i>Taşı / Birleştir</button>
+                                <button onclick="printTableReceipt()" class="text-xs text-emerald-400 hover:text-emerald-300 font-bold"><i class="fa-solid fa-print mr-1"></i>Fiş Yazdır</button>
+                            </div>
                         </div>
                         <div id="modal-order-list" class="divide-y divide-slate-800/80 max-h-[32vh] overflow-y-auto my-2"></div>
                     </div>
@@ -388,6 +391,20 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- MASA TAŞI / BİRLEŞTİR MODALI -->
+    <div id="transfer-table-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-[#0e1422] border border-amber-500/40 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                <h3 id="transfer-modal-title" class="font-extrabold text-white text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-arrows-left-right text-amber-400"></i> Masa Taşı / Birleştir
+                </h3>
+                <button onclick="document.getElementById('transfer-table-modal').classList.add('hidden')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-xs text-slate-300">Hedef masayı seçin. Boş masaya <b>taşınır</b>, dolu masayla <b>birleştirilir</b>:</p>
+            <div id="transfer-target-grid" class="grid grid-cols-3 gap-2 max-h-64 overflow-y-auto pr-1"></div>
         </div>
     </div>
 
@@ -1015,6 +1032,73 @@
             persistAllData();
             closeTableModal();
             showToast(`${table.name} (${method}) kapatıldı: ${total.toFixed(2)} ₺`, 'success');
+        }
+
+        function openTransferTableModal() {
+            const sourceTable = tables.find(t => t.id === selectedTableId);
+            if (!sourceTable || !sourceTable.orders || sourceTable.orders.length === 0) {
+                return showToast('Taşınacak aktif sipariş yok', 'error');
+            }
+            document.getElementById('transfer-modal-title').innerHTML =
+                `<i class="fa-solid fa-arrows-left-right text-amber-400"></i> ${sourceTable.name} • Taşı / Birleştir`;
+            const grid = document.getElementById('transfer-target-grid');
+            grid.innerHTML = tables
+                .filter(t => t.id !== sourceTable.id)
+                .map(t => {
+                    const isOcc = Array.isArray(t.orders) && t.orders.length > 0;
+                    return `
+                        <button onclick="executeTableTransfer(${t.id})" class="p-2.5 rounded-xl border text-left transition ${
+                            isOcc
+                                ? 'bg-amber-950/30 border-amber-500/40 hover:border-amber-400'
+                                : 'bg-[#141c2e] border-slate-700 hover:border-emerald-400'
+                        }">
+                            <div class="font-bold text-xs text-white">${t.name}</div>
+                            <div class="text-[10px] font-bold mt-0.5 ${isOcc ? 'text-amber-400' : 'text-emerald-400'}">
+                                ${isOcc ? `Birleştir (${getTableTotal(t).toFixed(0)} ₺)` : 'Boş • Taşı'}
+                            </div>
+                        </button>
+                    `;
+                }).join('');
+            document.getElementById('transfer-table-modal').classList.remove('hidden');
+        }
+
+        function executeTableTransfer(targetTableId) {
+            const source = tables.find(t => t.id === selectedTableId);
+            const target = tables.find(t => t.id === targetTableId);
+            if (!source || !target || !source.orders || source.orders.length === 0) return;
+
+            const wasTargetOccupied = Array.isArray(target.orders) && target.orders.length > 0;
+            if (!Array.isArray(target.orders)) target.orders = [];
+
+            source.orders.forEach(item => {
+                const existing = target.orders.find(o => o.name === item.name && Number(o.price) === Number(item.price));
+                if (existing) {
+                    existing.qty = Number(existing.qty || 0) + Number(item.qty || 0);
+                } else {
+                    target.orders.push({ ...item });
+                }
+            });
+
+            if (!target.openedAt) {
+                target.openedAt = source.openedAt;
+            }
+            const srcDisc = Number(source.discount?.amount || 0);
+            const tgtDisc = Number(target.discount?.amount || 0);
+            target.discount = { type: 'amount', amount: srcDisc + tgtDisc };
+
+            source.orders = [];
+            source.openedAt = null;
+            source.discount = { type: 'amount', amount: 0 };
+
+            persistAllData();
+            document.getElementById('transfer-table-modal').classList.add('hidden');
+            closeTableModal();
+            showToast(
+                wasTargetOccupied
+                    ? `${source.name} adisyonu ${target.name} ile birleştirildi!`
+                    : `${source.name} adisyonu ${target.name} masasına taşındı!`,
+                'success'
+            );
         }
 
         // ==================== GEL-AL ====================
