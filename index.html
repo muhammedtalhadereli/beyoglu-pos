@@ -1571,10 +1571,20 @@
             const discTot = salesHistory.reduce((a, b) => a + Number(b.discountAmount || 0), 0);
             const expTot = dailyExpenses.reduce((a, b) => a + Number(b.amount || 0), 0);
 
+            const itemMap = new Map();
+            salesHistory.forEach(s => (s.items || []).forEach(it => {
+                const cur = itemMap.get(it.name) || { name: it.name, qty: 0, total: 0 };
+                cur.qty += Number(it.qty || 0);
+                cur.total += Number(it.price || 0) * Number(it.qty || 0);
+                itemMap.set(it.name, cur);
+            }));
+            const itemsSummary = Array.from(itemMap.values()).sort((a, b) => b.qty - a.qty);
+
             permanentZArchive.unshift(normalizeZReport({
                 id: Date.now(), monthKey: `${yyyy}-${mm}`, closedAt: `${dd}.${mm}.${yyyy} ${hh}:${min}:${ss}`,
                 orderCount: salesHistory.length, cashRevenue: cashRev, cardRevenue: cardRev,
                 discountTotal: discTot, expenseTotal: expTot, totalRevenue: cashRev + cardRev,
+                itemsSummary,
                 transactions: JSON.parse(JSON.stringify(salesHistory)), expenses: JSON.parse(JSON.stringify(dailyExpenses))
             }));
             salesHistory = [];
@@ -1722,17 +1732,48 @@ window.onafterprint = function() {
         }
 
         function printZReportReceipt(zId) {
-            const z = permanentZArchive.find(item => item.id === zId);
-            if (!z) return;
+            const rawZ = permanentZArchive.find(item => item.id === zId);
+            if (!rawZ) return;
+            const z = normalizeZReport(rawZ);
+            const netKasa = Number(z.cashRevenue || 0) - Number(z.expenseTotal || 0);
+
+            const itemsHtml = (z.itemsSummary && z.itemsSummary.length > 0)
+                ? `<div style="border-top:1px dashed #000;padding-top:4px;margin-top:4px;">
+                    <div style="font-weight:bold;margin-bottom:3px;">SATILAN ÜRÜNLER</div>
+                    ${z.itemsSummary.map(it => `
+                        <div style="display:flex;justify-content:space-between;margin-bottom:2px;">
+                            <span>${it.qty}x ${it.name}</span>
+                            <span>${Number(it.total || 0).toFixed(2)}₺</span>
+                        </div>
+                    `).join('')}
+                   </div>`
+                : '';
+
+            const expensesHtml = (z.expenses && z.expenses.length > 0)
+                ? `<div style="border-top:1px dashed #000;padding-top:4px;margin-top:4px;">
+                    <div style="font-weight:bold;margin-bottom:3px;">KASA GİDERLERİ</div>
+                    ${z.expenses.map(ex => `
+                        <div style="display:flex;justify-content:space-between;margin-bottom:2px;">
+                            <span>${ex.desc}</span>
+                            <span>-${Number(ex.amount || 0).toFixed(2)}₺</span>
+                        </div>
+                    `).join('')}
+                   </div>`
+                : '';
+
             const html = `
                 <div style="text-align:center;font-weight:bold;font-size:13px;">BEYOĞLU SANDVİÇ</div>
                 <div style="text-align:center;font-weight:bold;font-size:11px;">GÜN SONU Z-RAPORU</div>
                 <div style="text-align:center;font-size:10px;margin-bottom:4px;">${z.closedAt}</div>
+                <div style="text-align:center;font-size:10px;margin-bottom:4px;">Toplam İşlem: ${z.orderCount || (z.transactions ? z.transactions.length : 0)} Adet</div>
+                ${itemsHtml}
+                ${expensesHtml}
                 <div style="border-top:1px dashed #000;padding-top:4px;margin-top:4px;">
-                    <div style="display:flex;justify-content:space-between;"><span>Nakit:</span><span>${Number(z.cashRevenue).toFixed(2)} TL</span></div>
+                    <div style="display:flex;justify-content:space-between;"><span>Nakit Satış:</span><span>${Number(z.cashRevenue).toFixed(2)} TL</span></div>
                     <div style="display:flex;justify-content:space-between;"><span>Kredi Kartı:</span><span>${Number(z.cardRevenue).toFixed(2)} TL</span></div>
                     <div style="display:flex;justify-content:space-between;"><span>İskonto:</span><span>-${Number(z.discountTotal || 0).toFixed(2)} TL</span></div>
-                    <div style="display:flex;justify-content:space-between;"><span>Gider:</span><span>-${Number(z.expenseTotal).toFixed(2)} TL</span></div>
+                    <div style="display:flex;justify-content:space-between;"><span>Toplam Gider:</span><span>-${Number(z.expenseTotal).toFixed(2)} TL</span></div>
+                    <div style="display:flex;justify-content:space-between;font-weight:bold;margin-top:2px;"><span>NET KASA:</span><span>${netKasa.toFixed(2)} TL</span></div>
                 </div>
                 <div style="border-top:1px dashed #000;padding-top:4px;margin-top:4px;display:flex;justify-content:space-between;font-weight:bold;font-size:13px;">
                     <span>TOPLAM CİRO:</span>
