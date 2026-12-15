@@ -893,7 +893,7 @@
 
         // ==================== MASALAR EKRANI ====================
         function getTableTotal(table) {
-            const raw = (table.orders || []).reduce((sum, item) => sum + (Number(item.price || 0) * Number(item.qty || 0)), 0);
+            const raw = (table.orders || []).reduce((sum, item) => sum + (item.isComplimentary ? 0 : (Number(item.price || 0) * Number(item.qty || 0))), 0);
             const disc = Number(table.discount?.amount || 0);
             return Math.max(0, raw - disc);
         }
@@ -978,11 +978,20 @@
                 table.openedAt = `${String(tr.getHours()).padStart(2, '0')}:${String(tr.getMinutes()).padStart(2, '0')}`;
                 document.getElementById('modal-table-time').textContent = `Açılış Saati: ${table.openedAt}`;
             }
-            const existing = table.orders.find(o => o.name === item.name);
+            const existing = table.orders.find(o => o.name === item.name && !o.isComplimentary);
             if (existing) existing.qty += 1;
-            else table.orders.push({ name: item.name, price: Number(item.price), qty: 1 });
+            else table.orders.push({ name: item.name, price: Number(item.price), qty: 1, isComplimentary: false });
             persistAllData();
             renderModalOrders();
+        }
+
+        function toggleTableOrderComplimentary(index) {
+            const table = tables.find(t => t.id === selectedTableId);
+            if (!table || !table.orders[index]) return;
+            table.orders[index].isComplimentary = !table.orders[index].isComplimentary;
+            persistAllData();
+            renderModalOrders();
+            showToast(table.orders[index].isComplimentary ? `${table.orders[index].name} ikram olarak işaretlendi` : `${table.orders[index].name} ikram kaldırıldı`, 'info');
         }
 
         function changeTableOrderQty(index, delta) {
@@ -1023,11 +1032,17 @@
                 ? `<p class="text-xs text-slate-500 py-6 text-center">Henüz ürün eklenmedi</p>`
                 : table.orders.map((o, idx) => `
                     <div class="py-2 flex items-center justify-between gap-2">
-                        <div>
-                            <p class="text-xs font-bold text-white">${o.name}</p>
-                            <p class="text-[11px] text-slate-400">${Number(o.price).toFixed(2)} ₺ x ${o.qty}</p>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <p class="text-xs font-bold ${o.isComplimentary ? 'text-amber-300' : 'text-white'}">${o.name}</p>
+                                ${o.isComplimentary ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300">🎁 İKRAM</span>` : ''}
+                            </div>
+                            <p class="text-[11px] ${o.isComplimentary ? 'text-amber-400/80 line-through' : 'text-slate-400'}">${Number(o.price).toFixed(2)} ₺ x ${o.qty}</p>
                         </div>
-                        <div class="flex items-center gap-1.5">
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="toggleTableOrderComplimentary(${idx})" title="İkram İşaretle" class="px-2 h-7 rounded-lg text-[10px] font-extrabold border transition ${o.isComplimentary ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-800/90 text-amber-300 border-slate-700 hover:border-amber-400/50'}">
+                                <i class="fa-solid fa-gift"></i> İkram
+                            </button>
                             <button onclick="changeTableOrderQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-slate-800 text-rose-400 font-bold">-</button>
                             <span class="text-xs font-bold w-5 text-center">${o.qty}</span>
                             <button onclick="changeTableOrderQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-slate-800 text-emerald-400 font-bold">+</button>
@@ -1045,9 +1060,15 @@
             const disc = Number(table.discount?.amount || 0);
             const total = getTableTotal(table);
             const sourceLabel = table.note ? `${table.name} (${table.note.trim()})` : table.name;
+            const normalizedItems = table.orders.map(o => ({
+                name: o.isComplimentary ? `${o.name} (İkram)` : o.name,
+                price: o.isComplimentary ? 0 : Number(o.price || 0),
+                qty: Number(o.qty || 0),
+                isComplimentary: !!o.isComplimentary
+            }));
             salesHistory.unshift(normalizeSale({
-                id: Date.now(), time: timeStr, source: sourceLabel, method, discountAmount: disc,
-                items: JSON.parse(JSON.stringify(table.orders)), total
+                id: Date.now(), time: timeStr, source: sourceLabel, method: total === 0 ? 'İkram / Nakit' : method, discountAmount: disc,
+                items: normalizedItems, total
             }));
             table.orders = [];
             table.openedAt = null;
@@ -1095,7 +1116,7 @@
             if (!Array.isArray(target.orders)) target.orders = [];
 
             source.orders.forEach(item => {
-                const existing = target.orders.find(o => o.name === item.name && Number(o.price) === Number(item.price));
+                const existing = target.orders.find(o => o.name === item.name && Number(o.price) === Number(item.price) && Boolean(o.isComplimentary) === Boolean(item.isComplimentary));
                 if (existing) {
                     existing.qty = Number(existing.qty || 0) + Number(item.qty || 0);
                 } else {
@@ -1150,7 +1171,7 @@
             if (!table || !table.orders[idx]) return;
             const maxQty = Number(table.orders[idx].qty || 0);
             splitSelectedQtys[idx] = Math.max(0, Math.min(maxQty, (splitSelectedQtys[idx] || 0) + delta));
-            const itemsSum = table.orders.reduce((sum, o, i) => sum + Number(o.price || 0) * (splitSelectedQtys[i] || 0), 0);
+            const itemsSum = table.orders.reduce((sum, o, i) => sum + (o.isComplimentary ? 0 : Number(o.price || 0)) * (splitSelectedQtys[i] || 0), 0);
             document.getElementById('split-custom-amount').value = itemsSum > 0 ? itemsSum : 0;
             renderSplitItemsList();
         }
@@ -1170,11 +1191,12 @@
             const listEl = document.getElementById('split-items-list');
             listEl.innerHTML = table.orders.map((o, idx) => {
                 const sel = splitSelectedQtys[idx] || 0;
+                const unitPrice = o.isComplimentary ? 0 : Number(o.price);
                 return `
                     <div class="py-2 flex items-center justify-between gap-2 text-xs">
                         <div>
-                            <p class="font-bold text-white">${o.name}</p>
-                            <p class="text-[11px] text-slate-400">${Number(o.price).toFixed(2)} ₺ • Adisyon: ${o.qty} adet</p>
+                            <p class="font-bold ${o.isComplimentary ? 'text-amber-300' : 'text-white'}">${o.name} ${o.isComplimentary ? '(İkram)' : ''}</p>
+                            <p class="text-[11px] text-slate-400">${unitPrice.toFixed(2)} ₺ • Adisyon: ${o.qty} adet</p>
                         </div>
                         <div class="flex items-center gap-1.5">
                             <button onclick="changeSplitItemQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-slate-800 text-rose-400 font-bold">-</button>
@@ -1217,7 +1239,7 @@
                         if (ord.qty <= 0) table.orders.splice(i, 1);
                     }
                 }
-                const newRaw = table.orders.reduce((s, o) => s + Number(o.price) * Number(o.qty), 0);
+                const newRaw = table.orders.reduce((s, o) => s + (o.isComplimentary ? 0 : Number(o.price)) * Number(o.qty), 0);
                 const curDisc = Number(table.discount?.amount || 0);
                 if (curDisc > newRaw) {
                     table.discount = { type: 'amount', amount: newRaw };
@@ -1294,9 +1316,15 @@
         function addToTakeaway(itemId) {
             const item = menuItems.find(i => i.id === itemId);
             if (!item) return;
-            const ex = takeawayCart.find(c => c.name === item.name);
+            const ex = takeawayCart.find(c => c.name === item.name && !c.isComplimentary);
             if (ex) ex.qty += 1;
-            else takeawayCart.push({ name: item.name, price: Number(item.price), qty: 1 });
+            else takeawayCart.push({ name: item.name, price: Number(item.price), qty: 1, isComplimentary: false });
+            renderTakeawayCart();
+        }
+
+        function toggleTakeawayComplimentary(idx) {
+            if (!takeawayCart[idx]) return;
+            takeawayCart[idx].isComplimentary = !takeawayCart[idx].isComplimentary;
             renderTakeawayCart();
         }
 
@@ -1318,19 +1346,25 @@
             listEl.innerHTML = takeawayCart.length === 0
                 ? `<p class="text-xs text-slate-500 py-8 text-center">Sepet boş</p>`
                 : takeawayCart.map((c, idx) => `
-                    <div class="py-2 flex items-center justify-between">
-                        <div>
-                            <p class="text-xs font-bold text-white">${c.name}</p>
-                            <p class="text-[11px] text-slate-400">${Number(c.price).toFixed(2)} ₺ x ${c.qty}</p>
+                    <div class="py-2 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <p class="text-xs font-bold ${c.isComplimentary ? 'text-amber-300' : 'text-white'}">${c.name}</p>
+                                ${c.isComplimentary ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300">🎁 İKRAM</span>` : ''}
+                            </div>
+                            <p class="text-[11px] ${c.isComplimentary ? 'text-amber-400/80 line-through' : 'text-slate-400'}">${Number(c.price).toFixed(2)} ₺ x ${c.qty}</p>
                         </div>
-                        <div class="flex items-center gap-1.5">
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="toggleTakeawayComplimentary(${idx})" title="İkram İşaretle" class="px-2 h-7 rounded-lg text-[10px] font-extrabold border transition ${c.isComplimentary ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-800/90 text-amber-300 border-slate-700 hover:border-amber-400/50'}">
+                                <i class="fa-solid fa-gift"></i> İkram
+                            </button>
                             <button onclick="changeTakeawayQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-slate-800 text-rose-400 font-bold">-</button>
                             <span class="text-xs font-bold w-5 text-center">${c.qty}</span>
                             <button onclick="changeTakeawayQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-slate-800 text-emerald-400 font-bold">+</button>
                         </div>
                     </div>
                 `).join('');
-            const raw = takeawayCart.reduce((s, c) => s + Number(c.price) * Number(c.qty), 0);
+            const raw = takeawayCart.reduce((s, c) => s + (c.isComplimentary ? 0 : Number(c.price)) * Number(c.qty), 0);
             const disc = Math.max(0, Number(document.getElementById('takeaway-discount')?.value || 0));
             document.getElementById('takeaway-total').textContent = `${Math.max(0, raw - disc).toFixed(2)} ₺`;
         }
@@ -1339,12 +1373,18 @@
             if (takeawayCart.length === 0) return showToast('Sepete ürün ekleyin', 'error');
             const tr = getTurkeyDateTime();
             const timeStr = `${String(tr.getHours()).padStart(2, '0')}:${String(tr.getMinutes()).padStart(2, '0')}`;
-            const raw = takeawayCart.reduce((s, c) => s + Number(c.price) * Number(c.qty), 0);
+            const raw = takeawayCart.reduce((s, c) => s + (c.isComplimentary ? 0 : Number(c.price)) * Number(c.qty), 0);
             const disc = Math.max(0, Number(document.getElementById('takeaway-discount')?.value || 0));
             const total = Math.max(0, raw - disc);
+            const normalizedItems = takeawayCart.map(c => ({
+                name: c.isComplimentary ? `${c.name} (İkram)` : c.name,
+                price: c.isComplimentary ? 0 : Number(c.price || 0),
+                qty: Number(c.qty || 0),
+                isComplimentary: !!c.isComplimentary
+            }));
             salesHistory.unshift(normalizeSale({
                 id: Date.now(), time: timeStr, source: 'Gel-Al / Tezgah', method, discountAmount: disc,
-                items: JSON.parse(JSON.stringify(takeawayCart)), total
+                items: normalizedItems, total
             }));
             persistAllData();
             clearTakeawayCart();
@@ -1822,7 +1862,7 @@ window.onafterprint = function() {
             }
             const tr = getTurkeyDateTime();
             const dateStr = `${String(tr.getDate()).padStart(2, '0')}.${String(tr.getMonth() + 1).padStart(2, '0')}.${tr.getFullYear()} ${String(tr.getHours()).padStart(2, '0')}:${String(tr.getMinutes()).padStart(2, '0')}`;
-            const rawSum = table.orders.reduce((s, o) => s + Number(o.price) * Number(o.qty), 0);
+            const rawSum = table.orders.reduce((s, o) => s + (o.isComplimentary ? 0 : Number(o.price)) * Number(o.qty), 0);
             const disc = Number(table.discount?.amount || 0);
             const finalTot = getTableTotal(table);
             const noteLine = table.note ? `<div style="margin-top:2px;font-weight:bold;">Not: ${table.note}</div>` : '';
@@ -1837,8 +1877,8 @@ window.onafterprint = function() {
                 <div style="margin:4px 0;">
                     ${table.orders.map(o => `
                         <div style="display:flex;justify-content:space-between;margin-bottom:2px;">
-                            <span>${o.qty}x ${o.name}</span>
-                            <span>${(Number(o.price) * Number(o.qty)).toFixed(2)}₺</span>
+                            <span>${o.qty}x ${o.name}${o.isComplimentary ? ' (İKRAM)' : ''}</span>
+                            <span>${o.isComplimentary ? 'İKRAM' : (Number(o.price) * Number(o.qty)).toFixed(2) + '₺'}</span>
                         </div>
                     `).join('')}
                 </div>
