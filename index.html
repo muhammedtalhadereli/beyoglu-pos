@@ -1264,6 +1264,33 @@
             showToast(`${table.name} kısmi ödeme alındı: ${payAmt.toFixed(2)} ₺ (${method})`, 'success');
         }
 
+        // ==================== GEL-AL / TEZGAH SATIŞI ====================
+        function renderTakeaway() {
+            const catEl = document.getElementById('takeaway-categories');
+            const gridEl = document.getElementById('takeaway-menu-grid');
+            if (!catEl || !gridEl) return;
+
+            const cats = ['Tümü', ...new Set(menuItems.map(i => i.category))];
+            catEl.innerHTML = cats.map(c => `
+                <button onclick="activeTakeawayCategory='${c}'; renderTakeaway();" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap ${
+                    activeTakeawayCategory === c ? 'bg-emerald-500 text-slate-950' : 'bg-[#141c2e] text-slate-300'
+                }">${c}</button>
+            `).join('');
+
+            const list = activeTakeawayCategory === 'Tümü'
+                ? menuItems
+                : menuItems.filter(i => i.category === activeTakeawayCategory);
+
+            gridEl.innerHTML = list.map(item => `
+                <button onclick="addToTakeaway(${item.id})" class="p-3 rounded-xl bg-[#141c2e] hover:bg-slate-800 border border-slate-800 text-left transition flex flex-col justify-between">
+                    <span class="text-xs font-bold text-white line-clamp-2">${item.name}</span>
+                    <span class="text-xs font-extrabold text-emerald-400 mt-2">${Number(item.price || 0).toFixed(2)} ₺</span>
+                </button>
+            `).join('');
+
+            renderTakeawayCart();
+        }
+
         function addToTakeaway(itemId) {
             const item = menuItems.find(i => i.id === itemId);
             if (!item) return;
