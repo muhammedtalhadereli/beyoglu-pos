@@ -556,6 +556,71 @@
         </div>
     </div>
 
+    <!-- Z-RAPORU DETAY GÖRÜNTÜLEME MODALI -->
+    <div id="z-detail-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-[#0e1422] border border-indigo-500/40 rounded-2xl max-w-lg w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+            <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-800 bg-[#090d16]">
+                <h3 id="z-detail-title" class="font-extrabold text-white text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-eye text-indigo-400"></i> Z-Raporu Detayı
+                </h3>
+                <button onclick="document.getElementById('z-detail-modal').classList.add('hidden')" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="z-detail-body" class="p-4 overflow-y-auto space-y-3 text-xs text-slate-200"></div>
+        </div>
+    </div>
+
+    <!-- Z-RAPORU DÜZENLEME MODALI -->
+    <div id="z-edit-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-[#0e1422] border border-amber-500/40 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                <h3 class="font-extrabold text-white text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-pen text-amber-400"></i> Z-Raporu Düzenle
+                </h3>
+                <button onclick="document.getElementById('z-edit-modal').classList.add('hidden')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="saveEditedZReport(event)" class="space-y-3">
+                <input type="hidden" id="edit-z-id">
+                <div>
+                    <label class="text-[11px] font-bold text-slate-400 block mb-1">Tarih / Saat</label>
+                    <input type="text" id="edit-z-date" required class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-bold">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="text-[11px] font-bold text-emerald-400 block mb-1">Nakit Ciro (₺)</label>
+                        <input type="number" id="edit-z-cash" step="0.01" min="0" required class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-3 py-2 text-xs text-emerald-400 font-bold">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-blue-400 block mb-1">Kart Ciro (₺)</label>
+                        <input type="number" id="edit-z-card" step="0.01" min="0" required class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-3 py-2 text-xs text-blue-400 font-bold">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-purple-400 block mb-1">İskonto (₺)</label>
+                        <input type="number" id="edit-z-discount" step="0.01" min="0" required class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-3 py-2 text-xs text-purple-400 font-bold">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-rose-400 block mb-1">Gider (₺)</label>
+                        <input type="number" id="edit-z-expense" step="0.01" min="0" required class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-3 py-2 text-xs text-rose-400 font-bold">
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">Değişiklikleri Kaydet</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Z-RAPORU SİLME ONAY MODALI -->
+    <div id="confirm-delete-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-[#0e1422] border border-rose-500/40 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+            <h3 class="font-extrabold text-white text-sm flex items-center gap-2">
+                <i class="fa-solid fa-triangle-exclamation text-rose-500"></i> Kaydı Sil
+            </h3>
+            <p id="confirm-delete-text" class="text-xs text-slate-300 leading-relaxed"></p>
+            <div class="flex justify-end gap-2">
+                <button onclick="document.getElementById('confirm-delete-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">Vazgeç</button>
+                <button id="confirm-delete-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-extrabold text-white">Evet, Sil</button>
+            </div>
+        </div>
+    </div>
+
     <div id="toast-container" class="fixed bottom-20 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
     <div id="thermal-receipt-area" class="hidden"></div>
 
