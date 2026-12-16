@@ -9,17 +9,18 @@
     <title>BEYOĞLU Sandviç POS & Adisyon Sistemi</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #090d16;
-            -webkit-tap-highlight-color: transparent;
-        }
+        /* Özel ince kaydırma çubuğu */
         ::-webkit-scrollbar { width: 5px; height: 5px; }
         ::-webkit-scrollbar-track { background: #090d16; }
         ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+        .excel-cell { transition: background-color 0.12s ease; }
+        .excel-cell:focus-within { box-shadow: inset 0 0 0 2px #10b981; }
         @media print {
             @page { size: 58mm auto; margin: 0; }
             html, body {
@@ -341,37 +342,290 @@
                 </div>
             </div>
         </section>
+
+        <!-- 7. DÜKKAN EXCEL & FİŞ OTOMASYON PANELİ SEKMESİ -->
+        <section id="tab-excel" class="hidden space-y-3">
+            <!-- Üst Kontrol & Aksiyon Barı -->
+            <div class="bg-[#0e1422] border border-slate-800/80 rounded-2xl p-3 sm:p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-file-excel text-base"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <h2 class="text-sm sm:text-base font-extrabold text-white truncate">Dükkan Excel & Fiş Paneli</h2>
+                                <span id="excel-header-badge-count" class="px-2 py-0.5 rounded-full bg-emerald-950 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold shrink-0">39</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 truncate">Fiş fotoğrafı çek, tedarik fiyatlarını otomatik güncelle ve .xlsx indir</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+                        <label for="excel-receipt-input" class="cursor-pointer bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5 text-xs shadow-md">
+                            <i class="fa-solid fa-camera"></i>
+                            <span>Fiş Çek</span>
+                            <input type="file" id="excel-receipt-input" accept="image/*" capture="environment" class="hidden" onchange="handleExcelReceiptUpload(event)">
+                        </label>
+
+                        <button onclick="exportShopProductsToExcel()" class="bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-extrabold px-3 py-2 rounded-xl transition flex items-center gap-1.5 text-xs">
+                            <i class="fa-solid fa-download"></i>
+                            <span>Excel (.xlsx)</span>
+                        </button>
+
+                        <label for="excel-file-upload" class="cursor-pointer bg-[#141c2e] hover:bg-slate-800 text-slate-200 border border-slate-700 font-bold px-2.5 py-2 rounded-xl transition flex items-center gap-1.5 text-xs">
+                            <i class="fa-solid fa-upload text-emerald-400"></i>
+                            <span class="hidden sm:inline">Yükle</span>
+                            <input type="file" id="excel-file-upload" accept=".xlsx, .xls" class="hidden" onchange="importShopProductsFromExcel(event)">
+                        </label>
+
+                        <button onclick="addExcelEmptyRow()" class="bg-[#141c2e] hover:bg-slate-800 text-white border border-slate-700 font-bold px-2.5 py-2 rounded-xl transition flex items-center gap-1 text-xs">
+                            <i class="fa-solid fa-plus text-emerald-400"></i>
+                            <span class="hidden sm:inline">Ekle</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Arama, Kategori Filtresi & Görünüm Seçici -->
+                <div class="flex items-center gap-2 pt-1 border-t border-slate-800/80">
+                    <div class="relative flex-1 min-w-0">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+                        <input type="text" id="excel-search-input" oninput="renderExcelProductTable()" placeholder="Tedarik ürünü ara..."
+                            class="w-full pl-8 pr-7 py-2 bg-[#141c2e] border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+                        <button id="excel-clear-search-btn" onclick="clearExcelSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white">
+                            <i class="fa-solid fa-xmark text-xs"></i>
+                        </button>
+                    </div>
+
+                    <select id="excel-category-filter" onchange="renderExcelProductTable()" class="w-36 sm:w-52 px-2.5 py-2 bg-[#141c2e] border border-slate-700 rounded-xl text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
+                        <option value="ALL">Tümü (39)</option>
+                        <option value="Peynir Grubu">Peynir Grubu</option>
+                        <option value="Şarküteri ve Et">Şarküteri ve Et</option>
+                        <option value="Zeytin ve Meze">Zeytin ve Meze</option>
+                        <option value="Konserve ve Sos">Konserve ve Sos</option>
+                        <option value="Tatlı ve Atıştırmalık">Tatlı & Atıştırmalık</option>
+                        <option value="Diğer">Diğer</option>
+                    </select>
+
+                    <div class="flex md:hidden items-center bg-[#141c2e] border border-slate-700 p-0.5 rounded-xl shrink-0">
+                        <button id="excel-btn-view-compact" onclick="setExcelMobileView('compact')" class="p-1.5 rounded-lg bg-emerald-500 text-slate-950 transition" title="Kompakt Görünüm">
+                            <i class="fa-solid fa-list text-xs"></i>
+                        </button>
+                        <button id="excel-btn-view-full" onclick="setExcelMobileView('full')" class="p-1.5 rounded-lg text-slate-400 transition" title="Tüm Sütunlar">
+                            <i class="fa-solid fa-table text-xs"></i>
+                        </button>
+                    </div>
+
+                    <button onclick="confirmExcelResetModal()" class="p-2 text-slate-400 hover:text-rose-400 bg-[#141c2e] border border-slate-700 rounded-xl transition shrink-0" title="Varsayılan 39 ürüne sıfırla">
+                        <i class="fa-solid fa-rotate-left text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Fiş Önizleme & Yapay Zeka Analiz Paneli -->
+            <div id="excel-receipt-analysis-panel" class="hidden bg-[#0e1422] border-2 border-indigo-500/40 rounded-2xl p-3.5 shadow-xl">
+                <div class="flex gap-3 items-start">
+                    <div class="w-16 sm:w-24 shrink-0">
+                        <div class="rounded-xl overflow-hidden border border-slate-700 bg-slate-900 aspect-[3/4]">
+                            <img id="excel-receipt-preview-img" src="" alt="Fiş" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                    <div class="flex-1 min-w-0 space-y-1.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <div id="excel-ai-spinner" class="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center animate-spin shrink-0">
+                                    <i class="fa-solid fa-spinner text-xs"></i>
+                                </div>
+                                <div id="excel-ai-done-icon" class="hidden w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-circle-check text-xs"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <h3 id="excel-ai-status-title" class="font-bold text-white text-xs sm:text-sm truncate">Fiş Okunuyor...</h3>
+                                    <p id="excel-ai-status-subtitle" class="text-[11px] text-slate-400 truncate">Ürünler ve birim fiyatlar analiz ediliyor.</p>
+                                </div>
+                            </div>
+                            <button onclick="closeExcelReceiptPanel()" class="text-slate-400 hover:text-white p-1 shrink-0">
+                                <i class="fa-solid fa-xmark text-sm"></i>
+                            </button>
+                        </div>
+
+                        <div id="excel-ai-result-summary" class="hidden bg-[#090d16] border border-slate-800 rounded-xl p-2.5 text-xs space-y-1.5">
+                            <div class="flex flex-wrap gap-1.5 text-[10px] font-bold">
+                                <span id="excel-badge-receipt-date" class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300">Tarih: -</span>
+                                <span id="excel-badge-receipt-updated" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">0 Güncellendi</span>
+                                <span id="excel-badge-receipt-added" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">0 Yeni</span>
+                            </div>
+                            <p id="excel-ai-summary-text" class="text-slate-300 text-[11px] leading-snug"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Durum Özeti Şeridi -->
+            <div class="flex items-center justify-between px-1 text-[11px] text-slate-400">
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <span>Toplam: <strong id="excel-stat-total" class="text-white">39</strong></span>
+                    <span class="text-slate-700">|</span>
+                    <span class="text-amber-400">Güncel: <strong id="excel-stat-updated">0</strong></span>
+                    <span class="text-slate-700">|</span>
+                    <span class="text-emerald-400">Yeni: <strong id="excel-stat-added">0</strong></span>
+                </div>
+                <span id="excel-visible-row-count" class="font-bold text-slate-300">39 ürün</span>
+            </div>
+
+            <!-- Excel Tablo Kapsayıcısı -->
+            <div class="bg-[#0e1422] rounded-2xl border border-slate-800/90 shadow-lg overflow-hidden">
+                <div id="excel-table-scroll-wrapper" class="overflow-x-hidden md:overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-[#090d16] border-b border-slate-800 text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider select-none">
+                                <th class="hidden md:table-cell py-2.5 px-2.5 border-r border-slate-800 w-9 text-center">#</th>
+                                <th class="excel-col-extra hidden md:table-cell py-2.5 px-2.5 border-r border-slate-800 min-w-[150px]">Kategori</th>
+                                <th class="py-2.5 px-2.5 border-r border-slate-800">Ürün Açıklaması</th>
+                                <th class="excel-col-extra hidden md:table-cell py-2.5 px-2 border-r border-slate-800 w-20">Birim</th>
+                                <th class="py-2.5 px-2.5 border-r border-slate-800 w-28 sm:w-32 text-right">Fiyat (₺)</th>
+                                <th class="excel-col-extra hidden md:table-cell py-2.5 px-2.5 border-r border-slate-800 w-28">Tarih</th>
+                                <th class="excel-col-extra hidden md:table-cell py-2.5 px-2.5 border-r border-slate-800 min-w-[130px]">Tedarikçi</th>
+                                <th class="excel-col-extra hidden md:table-cell py-2.5 px-2.5 border-r border-slate-800 min-w-[175px]">Durum / Not</th>
+                                <th class="py-2.5 px-1.5 w-8 sm:w-10 text-center"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="excel-products-tbody" class="divide-y divide-slate-800/80 text-xs sm:text-sm"></tbody>
+                    </table>
+                </div>
+
+                <div id="excel-empty-table-msg" class="hidden py-10 text-center text-slate-500">
+                    <i class="fa-solid fa-magnifying-glass text-2xl text-slate-600 mb-1.5"></i>
+                    <p class="text-xs font-medium">Aramaya uygun ürün bulunamadı.</p>
+                </div>
+            </div>
+        </section>
     </main>
 
     <!-- ALT NAVİGASYON BARI -->
-    <nav class="fixed bottom-0 inset-x-0 bg-[#0e1422]/95 backdrop-blur-md border-t border-slate-800/90 px-2 py-1.5 z-40">
-        <div class="max-w-3xl mx-auto grid grid-cols-6 gap-1">
-            <button onclick="switchTab('tables')" id="nav-tables" class="py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 bg-emerald-500 text-slate-950 font-extrabold text-[11px] transition">
+    <nav class="fixed bottom-0 inset-x-0 bg-[#0e1422]/95 backdrop-blur-md border-t border-slate-800/90 px-1.5 py-1.5 z-40">
+        <div class="max-w-4xl mx-auto grid grid-cols-7 gap-1">
+            <button onclick="switchTab('tables')" id="nav-tables" class="py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 bg-emerald-500 text-slate-950 font-extrabold text-[10px] sm:text-[11px] transition">
                 <i class="fa-solid fa-chair text-sm"></i>
                 <span>Masalar</span>
             </button>
-            <button onclick="switchTab('takeaway')" id="nav-takeaway" class="py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-white font-semibold text-[11px] transition">
+            <button onclick="switchTab('takeaway')" id="nav-takeaway" class="py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-white font-semibold text-[10px] sm:text-[11px] transition">
                 <i class="fa-solid fa-bag-shopping text-sm text-amber-400"></i>
                 <span>Gel-Al</span>
             </button>
-            <button onclick="switchTab('ai')" id="nav-ai" class="py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-white font-semibold text-[11px] transition">
+            <button onclick="switchTab('ai')" id="nav-ai" class="py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-white font-semibold text-[10px] sm:text-[11px] transition">
                 <i class="fa-solid fa-wand-magic-sparkles text-sm text-indigo-400"></i>
                 <span>AI</span>
             </button>
-            <button onclick="switchTab('moral')" id="nav-moral" class="py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-white font-semibold text-[11px] transition">
+            <button onclick="switchTab('moral')" id="nav-moral" class="py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-white font-semibold text-[10px] sm:text-[11px] transition">
                 <i class="fa-solid fa-face-smile text-sm text-amber-400"></i>
                 <span>Moral</span>
             </button>
-            <button onclick="switchTab('menu')" id="nav-menu" class="py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-white font-semibold text-[11px] transition">
+            <button onclick="switchTab('menu')" id="nav-menu" class="py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-white font-semibold text-[10px] sm:text-[11px] transition">
                 <i class="fa-solid fa-book-open text-sm text-slate-300"></i>
                 <span>Menü</span>
             </button>
-            <button onclick="switchTab('reports')" id="nav-reports" class="py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-white font-semibold text-[11px] transition">
+            <button onclick="switchTab('excel')" id="nav-excel" class="py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-white font-semibold text-[10px] sm:text-[11px] transition">
+                <i class="fa-solid fa-file-excel text-sm text-emerald-400"></i>
+                <span>Excel</span>
+            </button>
+            <button onclick="switchTab('reports')" id="nav-reports" class="py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-white font-semibold text-[10px] sm:text-[11px] transition">
                 <i class="fa-solid fa-chart-line text-sm text-emerald-400"></i>
                 <span>Kasa</span>
             </button>
         </div>
     </nav>
+
+    <!-- EXCEL ÜRÜN KARTI DÜZENLEME MODALI -->
+    <div id="excel-detail-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-[#0e1422] border border-slate-700 rounded-t-2xl sm:rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3.5">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                <h3 class="font-extrabold text-white text-sm">Tedarik Ürün Kartı Düzenle</h3>
+                <button onclick="closeExcelDetailModal()" class="p-1 text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+
+            <input type="hidden" id="excel-modal-prod-id">
+            <div class="space-y-2.5 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-400 mb-1">Ürün Açıklaması</label>
+                    <input type="text" id="excel-modal-prod-name" class="w-full px-3 py-2 bg-[#141c2e] border border-slate-700 rounded-xl font-bold text-white text-sm focus:outline-none focus:border-emerald-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block font-bold text-slate-400 mb-1">Güncel Fiyat (₺)</label>
+                        <input type="number" step="0.01" id="excel-modal-prod-price" class="w-full px-3 py-2 bg-[#141c2e] border border-slate-700 rounded-xl font-extrabold text-emerald-400 text-sm focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-400 mb-1">Birim</label>
+                        <select id="excel-modal-prod-unit" class="w-full px-2.5 py-2 bg-[#141c2e] border border-slate-700 rounded-xl font-bold text-white text-sm focus:outline-none">
+                            <option value="ADET">ADET</option>
+                            <option value="KG">KG</option>
+                            <option value="KOVA">KOVA</option>
+                            <option value="TNK">TNK</option>
+                            <option value="PAKET">PAKET</option>
+                            <option value="TAVA">TAVA</option>
+                            <option value="KOLİ">KOLİ</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block font-bold text-slate-400 mb-1">Kategori</label>
+                        <select id="excel-modal-prod-cat" class="w-full px-2.5 py-2 bg-[#141c2e] border border-slate-700 rounded-xl font-bold text-white text-xs focus:outline-none">
+                            <option value="Peynir Grubu">Peynir Grubu</option>
+                            <option value="Şarküteri ve Et">Şarküteri ve Et</option>
+                            <option value="Zeytin ve Meze">Zeytin ve Meze</option>
+                            <option value="Konserve ve Sos">Konserve ve Sos</option>
+                            <option value="Tatlı ve Atıştırmalık">Tatlı & Atıştırmalık</option>
+                            <option value="Diğer">Diğer</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-400 mb-1">Son Fiş Tarihi</label>
+                        <input type="text" id="excel-modal-prod-date" class="w-full px-3 py-2 bg-[#141c2e] border border-slate-700 rounded-xl font-mono text-slate-300 text-xs focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-400 mb-1">Tedarikçi</label>
+                    <input type="text" id="excel-modal-prod-supplier" class="w-full px-3 py-2 bg-[#141c2e] border border-slate-700 rounded-xl text-white text-xs focus:outline-none">
+                </div>
+
+                <div class="bg-[#090d16] p-2.5 rounded-xl border border-slate-800 text-[11px] text-slate-400">
+                    Durum: <span id="excel-modal-prod-status" class="font-bold text-emerald-400">Kayıtlı</span>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+                <button onclick="deleteExcelFromModal()" class="px-3 py-2 text-xs font-bold text-rose-400 hover:bg-rose-950/50 rounded-xl flex items-center gap-1">
+                    <i class="fa-solid fa-trash"></i> Ürünü Sil
+                </button>
+                <div class="flex gap-2">
+                    <button onclick="closeExcelDetailModal()" class="px-3.5 py-2 text-xs font-bold text-slate-400 hover:text-white rounded-xl">İptal</button>
+                    <button onclick="saveExcelDetailModal()" class="px-4 py-2 text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-xl">Kaydet</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EXCEL LİSTESİ SIFIRLAMA ONAY MODALI -->
+    <div id="excel-reset-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 items-center justify-center p-4">
+        <div class="bg-[#0e1422] border border-rose-500/40 rounded-2xl max-w-xs w-full p-5 shadow-2xl space-y-3">
+            <div class="flex items-center gap-2 text-rose-400">
+                <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                <h3 class="font-extrabold text-white text-sm">Varsayılan Listeye Dön</h3>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">Excel listesindeki değişiklikler silinip başlangıçtaki 39 ürünlük güncel tedarik listesine dönülecek. Onaylıyor musunuz?</p>
+            <div class="flex justify-end gap-2 pt-1">
+                <button onclick="closeExcelResetModal()" class="px-3 py-2 text-xs font-bold text-slate-400 hover:text-white rounded-xl">Vazgeç</button>
+                <button onclick="executeExcelReset()" class="px-3.5 py-2 text-xs font-extrabold bg-rose-600 hover:bg-rose-500 text-white rounded-xl">Evet, Sıfırla</button>
+            </div>
+        </div>
+    </div>
 
     <!-- MASA SİPARİŞ & ÖDEME MODALI -->
     <div id="table-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4">
@@ -940,19 +1194,20 @@
 
         // ==================== SEKME GEÇİŞLERİ ====================
         function switchTab(tab) {
-            ['tables', 'takeaway', 'ai', 'moral', 'menu', 'reports'].forEach(t => {
+            ['tables', 'takeaway', 'ai', 'moral', 'menu', 'excel', 'reports'].forEach(t => {
                 document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
                 const btn = document.getElementById(`nav-${t}`);
                 if (t === tab) {
-                    btn.className = 'py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 bg-emerald-500 text-slate-950 font-extrabold text-[11px] transition shadow-md';
+                    btn.className = 'py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 bg-emerald-500 text-slate-950 font-extrabold text-[10px] sm:text-[11px] transition shadow-md';
                 } else {
-                    btn.className = 'py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-white font-semibold text-[11px] transition';
+                    btn.className = 'py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-white font-semibold text-[10px] sm:text-[11px] transition';
                 }
             });
             if (tab === 'tables') renderTables();
             if (tab === 'takeaway') renderTakeaway();
             if (tab === 'ai') renderAIInsights();
             if (tab === 'menu') renderMenuManage();
+            if (tab === 'excel') renderExcelProductTable();
             if (tab === 'reports') renderReports();
         }
 
@@ -2531,6 +2786,7 @@ window.onafterprint = function() {
             renderSpecialDayBanner();
             renderTables();
             renderReports();
+            initExcelPanel();
             setInterval(updateLiveClock, 1000);
             setInterval(checkForAppUpdates, 30000);
             document.addEventListener('visibilitychange', () => { if (!document.hidden) checkForAppUpdates(); });
@@ -2538,6 +2794,610 @@ window.onafterprint = function() {
             startLiveCloudSyncLoop();
             setTimeout(() => pullFromCloud(false).catch(() => {}), 600);
         });
+
+        // ==================== DÜKKAN EXCEL & FİŞ OTOMASYON PANELİ MODÜLÜ ====================
+        const EXCEL_DEFAULT_PRODUCTS = [
+            { id: 1, category: "Peynir Grubu", name: "Aldoğru Eski Kaşar", unit: "KG", price: 480.00, date: "24.08.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 2, category: "Peynir Grubu", name: "Bolu Çeçil 1000 GR X8", unit: "ADET", price: 425.00, date: "24.08.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 3, category: "Peynir Grubu", name: "Bolu Çeçil 2000 GR X 8 KG", unit: "ADET", price: 840.00, date: "02.11.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 4, category: "Peynir Grubu", name: "Çobanoğlu Dilimli Y.Y 1.000 GRX6", unit: "ADET", price: 350.00, date: "02.11.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 5, category: "Peynir Grubu", name: "Edin Beyaz Peynir Vakumlu Koli", unit: "TNK", price: 6700.00, date: "03.09.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 6, category: "Peynir Grubu", name: "Edin Beyaz Peynir Vak. (İadesiz)", unit: "KG", price: 380.00, date: "15.05.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 7, category: "Peynir Grubu", name: "Gürsüt Köy Çoban Peyniri 10 KG", unit: "KOVA", price: 3350.00, date: "02.11.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 8, category: "Peynir Grubu", name: "Muratbey 4 KG Topi (İade Yoktur)", unit: "ADET", price: 1995.00, date: "02.11.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 9, category: "Peynir Grubu", name: "Muratbey Sürmeli (5 KG)", unit: "ADET", price: 1550.00, date: "17.09.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 10, category: "Peynir Grubu", name: "Sarıgüzel 1000 GR Dilimli X9", unit: "ADET", price: 315.00, date: "02.11.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 11, category: "Peynir Grubu", name: "Selviler 1000GR Dilimli Kaşar*12", unit: "ADET", price: 335.00, date: "17.09.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 12, category: "Peynir Grubu", name: "Ünal Beyaz Peynir Vak. (İadesiz)", unit: "KG", price: 495.00, date: "03.09.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 13, category: "Peynir Grubu", name: "Ünal Beyaz Peynir Vakumlu Koli", unit: "TNK", price: 7550.00, date: "01.06.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 14, category: "Şarküteri ve Et", name: "Altınay Piliç Jambon / Sebzeli", unit: "KG", price: 175.00, date: "03.09.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 15, category: "Şarküteri ve Et", name: "Banvit Piliç Salam 750 GRX12", unit: "ADET", price: 65.00, date: "24.08.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 16, category: "Şarküteri ve Et", name: "Çapanoğlu Pastırma Sırt (İadesi)", unit: "KG", price: 2175.00, date: "02.11.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 17, category: "Şarküteri ve Et", name: "Danet Dana Macar Salam 2000 GR", unit: "ADET", price: 1925.00, date: "02.11.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 18, category: "Şarküteri ve Et", name: "Danet Etli Salam 2 KG", unit: "ADET", price: 1850.00, date: "16.06.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 19, category: "Şarküteri ve Et", name: "Özden Dana Jambon", unit: "KG", price: 175.00, date: "02.11.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 20, category: "Şarküteri ve Et", name: "Özden Piliç Jambon", unit: "KG", price: 175.00, date: "03.09.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 21, category: "Şarküteri ve Et", name: "Selviler Dana Kavurma", unit: "KG", price: 1200.00, date: "01.06.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 22, category: "Zeytin ve Meze", name: "Acar Başlüx Siyah Zeytin 1.000", unit: "ADET", price: 175.00, date: "02.11.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 23, category: "Zeytin ve Meze", name: "Bağcı Izgara Zeytin 10 KG", unit: "TNK", price: 3150.00, date: "01.06.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 24, category: "Zeytin ve Meze", name: "Balarısı 1 KG Bal", unit: "ADET", price: 200.00, date: "02.11.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 25, category: "Zeytin ve Meze", name: "Balarısı Akıllı Kapak 1000 GRX6", unit: "ADET", price: 340.00, date: "16.06.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 26, category: "Zeytin ve Meze", name: "Selviler / Uğursan Acuka 5 KG", unit: "ADET", price: 770.00, date: "02.11.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 27, category: "Zeytin ve Meze", name: "Selviler Zeytin Ezme", unit: "KOVA", price: 300.00, date: "24.08.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 28, category: "Zeytin ve Meze", name: "Selviler Zeytin Salatası 5 KG", unit: "ADET", price: 970.00, date: "02.11.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 29, category: "Konserve ve Sos", name: "Aysan Salatalık 720 Cam*12", unit: "ADET", price: 70.00, date: "24.08.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 30, category: "Konserve ve Sos", name: "Baktat Közlenmiş Biber 3 KG", unit: "ADET", price: 250.00, date: "17.09.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 31, category: "Konserve ve Sos", name: "Burcu Közlenmiş Biber 1400GR*6", unit: "ADET", price: 180.00, date: "17.08.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 32, category: "Konserve ve Sos", name: "Dardanel Sarı Ton 75 GR 3+1", unit: "ADET", price: 185.00, date: "16.06.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 33, category: "Konserve ve Sos", name: "Dardanel Ton Sarı 2+1 140 GR", unit: "ADET", price: 200.00, date: "03.09.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 34, category: "Konserve ve Sos", name: "Kaletat Közlenmiş Biber 3 KG", unit: "ADET", price: 265.00, date: "03.09.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 35, category: "Konserve ve Sos", name: "Tada Ton Balığı 80GR*16", unit: "ADET", price: 92.00, date: "03.09.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 36, category: "Konserve ve Sos", name: "Tukaş Mayonez", unit: "KOVA", price: 395.00, date: "16.06.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 37, category: "Konserve ve Sos", name: "Tukaş Mısır 150GRX3", unit: "ADET", price: 70.00, date: "03.09.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 38, category: "Tatlı ve Atıştırmalık", name: "Gofret Kakaolu / Vanilyalı 200 GRX28", unit: "ADET", price: 30.00, date: "01.06.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" },
+            { id: 39, category: "Tatlı ve Atıştırmalık", name: "Güvenbey Fıstıklı Helva Baklava", unit: "ADET", price: 805.00, date: "03.09.2026", supplier: "Akpak Saadet", statusType: "normal", statusText: "Kayıtlı" }
+        ];
+
+        const EXCEL_CATEGORIES = ["Peynir Grubu", "Şarküteri ve Et", "Zeytin ve Meze", "Konserve ve Sos", "Tatlı ve Atıştırmalık", "Diğer"];
+        const EXCEL_UNITS = ["ADET", "KG", "KOVA", "TNK", "PAKET", "TAVA", "KOLİ"];
+        const EXCEL_STORAGE_KEY = "dukkan_excel_mobile_v3";
+        let excelProducts = [];
+        let excelMobileViewMode = "compact";
+
+        function initExcelPanel() {
+            const saved = localStorage.getItem(EXCEL_STORAGE_KEY);
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    excelProducts = Array.isArray(parsed) && parsed.length > 0 ? parsed : JSON.parse(JSON.stringify(EXCEL_DEFAULT_PRODUCTS));
+                } catch (e) {
+                    excelProducts = JSON.parse(JSON.stringify(EXCEL_DEFAULT_PRODUCTS));
+                }
+            } else {
+                excelProducts = JSON.parse(JSON.stringify(EXCEL_DEFAULT_PRODUCTS));
+                saveExcelToStorage();
+            }
+            renderExcelProductTable();
+            updateExcelStats();
+        }
+
+        function saveExcelToStorage() {
+            localStorage.setItem(EXCEL_STORAGE_KEY, JSON.stringify(excelProducts));
+            updateExcelStats();
+        }
+
+        function setExcelMobileView(mode) {
+            excelMobileViewMode = mode;
+            const btnCompact = document.getElementById('excel-btn-view-compact');
+            const btnFull = document.getElementById('excel-btn-view-full');
+            const wrapper = document.getElementById('excel-table-scroll-wrapper');
+            const extraCols = document.querySelectorAll('.excel-col-extra');
+
+            if (mode === 'compact') {
+                btnCompact.className = "p-1.5 rounded-lg bg-emerald-500 text-slate-950 transition";
+                btnFull.className = "p-1.5 rounded-lg text-slate-400 transition";
+                wrapper.classList.add('overflow-x-hidden');
+                wrapper.classList.remove('overflow-x-auto');
+                extraCols.forEach(el => { el.classList.add('hidden'); el.classList.add('md:table-cell'); });
+            } else {
+                btnFull.className = "p-1.5 rounded-lg bg-emerald-500 text-slate-950 transition";
+                btnCompact.className = "p-1.5 rounded-lg text-slate-400 transition";
+                wrapper.classList.remove('overflow-x-hidden');
+                wrapper.classList.add('overflow-x-auto');
+                extraCols.forEach(el => el.classList.remove('hidden'));
+            }
+        }
+
+        function renderExcelProductTable() {
+            const tbody = document.getElementById('excel-products-tbody');
+            const emptyMsg = document.getElementById('excel-empty-table-msg');
+            const searchInput = document.getElementById('excel-search-input');
+            const clearBtn = document.getElementById('excel-clear-search-btn');
+            if (!tbody || !searchInput) return;
+
+            const searchTerm = normalizeExcelTurkish(searchInput.value);
+            const selectedCat = document.getElementById('excel-category-filter').value;
+
+            clearBtn.classList.toggle('hidden', searchInput.value.length === 0);
+            updateExcelCategoryDropdownCounts();
+
+            const filtered = excelProducts.filter(p => {
+                const matchesCat = selectedCat === "ALL" || p.category === selectedCat;
+                const searchable = normalizeExcelTurkish(`${p.name} ${p.category} ${p.supplier} ${p.price} ${p.date}`);
+                return matchesCat && searchable.includes(searchTerm);
+            });
+
+            document.getElementById('excel-visible-row-count').textContent = `${filtered.length} ürün`;
+            tbody.innerHTML = "";
+
+            if (filtered.length === 0) {
+                emptyMsg.classList.remove('hidden');
+                return;
+            }
+            emptyMsg.classList.add('hidden');
+
+            const extraColVisibility = excelMobileViewMode === 'full' ? '' : 'hidden md:table-cell';
+
+            filtered.forEach((item, idx) => {
+                const tr = document.createElement('tr');
+                let rowClass = "bg-[#0e1422] hover:bg-slate-800/40";
+                let statusBadge = `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-800 text-slate-400">${escapeExcelHtml(item.statusText)}</span>`;
+                let mobileStatusPill = "";
+
+                if (item.statusType === "updated") {
+                    rowClass = "bg-amber-950/25 hover:bg-amber-950/40";
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300"><i class="fa-solid fa-arrow-trend-up"></i> ${escapeExcelHtml(item.statusText)}</span>`;
+                    mobileStatusPill = `<span class="inline-block text-[9px] font-bold text-amber-300 bg-amber-500/20 px-1.5 py-0.5 rounded mt-1">${escapeExcelHtml(item.statusText)}</span>`;
+                } else if (item.statusType === "new") {
+                    rowClass = "bg-emerald-950/25 hover:bg-emerald-950/40";
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300"><i class="fa-solid fa-sparkles"></i> ${escapeExcelHtml(item.statusText)}</span>`;
+                    mobileStatusPill = `<span class="inline-block text-[9px] font-bold text-emerald-300 bg-emerald-500/20 px-1.5 py-0.5 rounded mt-1">Yeni Eklendi</span>`;
+                }
+
+                tr.className = `${rowClass} transition-colors`;
+
+                const catOptions = EXCEL_CATEGORIES.map(c => `<option value="${c}" ${item.category === c ? 'selected' : ''}>${c}</option>`).join('');
+                const allUnits = EXCEL_UNITS.includes(item.unit) ? EXCEL_UNITS : [item.unit, ...EXCEL_UNITS];
+                const unitOptions = allUnits.map(u => `<option value="${u}" ${item.unit === u ? 'selected' : ''}>${u}</option>`).join('');
+
+                tr.innerHTML = `
+                    <td class="hidden md:table-cell py-2 px-2 border-r border-slate-800 text-center text-[11px] font-mono text-slate-500 select-none">${idx + 1}</td>
+                    <td class="excel-col-extra ${extraColVisibility} p-0 border-r border-slate-800 excel-cell">
+                        <select onchange="updateExcelCell(${item.id}, 'category', this.value)" class="w-full h-full py-2 px-2 bg-[#0e1422] text-xs font-medium text-slate-300 focus:outline-none cursor-pointer">${catOptions}</select>
+                    </td>
+                    <td class="py-2 px-2.5 border-r border-slate-800 excel-cell align-middle">
+                        <input type="text" value="${escapeExcelHtml(item.name)}" onchange="updateExcelCell(${item.id}, 'name', this.value)" class="hidden md:block w-full bg-transparent font-bold text-white text-sm focus:outline-none">
+                        <div onclick="openExcelDetailModal(${item.id})" class="md:hidden cursor-pointer">
+                            <div class="font-bold text-white text-[13px] leading-snug break-words">${escapeExcelHtml(item.name)}</div>
+                            <div class="flex flex-wrap items-center gap-1 mt-1">
+                                <span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-bold text-[10px]">${escapeExcelHtml(item.unit)}</span>
+                                <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-medium text-[10px]">${escapeExcelHtml(item.category)}</span>
+                                <span class="text-[10px] text-slate-500 font-mono">${escapeExcelHtml(item.date)}</span>
+                            </div>
+                            ${mobileStatusPill ? `<div>${mobileStatusPill}</div>` : ''}
+                        </div>
+                    </td>
+                    <td class="excel-col-extra ${extraColVisibility} p-0 border-r border-slate-800 excel-cell">
+                        <select onchange="updateExcelCell(${item.id}, 'unit', this.value)" class="w-full h-full py-2 px-1.5 bg-[#0e1422] text-xs font-bold text-slate-300 focus:outline-none cursor-pointer">${unitOptions}</select>
+                    </td>
+                    <td class="p-0 border-r border-slate-800 excel-cell align-middle">
+                        <div class="flex items-center justify-end px-2 py-2">
+                            <input type="number" step="0.01" inputmode="decimal" value="${Number(item.price).toFixed(2)}" onchange="updateExcelPriceCell(${item.id}, this.value)" class="w-full text-right bg-transparent font-extrabold text-emerald-400 text-sm sm:text-base focus:outline-none">
+                            <span class="text-[11px] font-bold text-slate-500 ml-0.5 select-none">₺</span>
+                        </div>
+                    </td>
+                    <td class="excel-col-extra ${extraColVisibility} p-0 border-r border-slate-800 excel-cell">
+                        <input type="text" value="${escapeExcelHtml(item.date)}" onchange="updateExcelCell(${item.id}, 'date', this.value)" class="w-full h-full py-2 px-2 bg-transparent text-xs text-slate-400 font-mono focus:outline-none">
+                    </td>
+                    <td class="excel-col-extra ${extraColVisibility} p-0 border-r border-slate-800 excel-cell">
+                        <input type="text" value="${escapeExcelHtml(item.supplier)}" onchange="updateExcelCell(${item.id}, 'supplier', this.value)" class="w-full h-full py-2 px-2 bg-transparent text-xs text-slate-300 focus:outline-none">
+                    </td>
+                    <td class="excel-col-extra ${extraColVisibility} py-2 px-2.5 border-r border-slate-800 whitespace-nowrap">${statusBadge}</td>
+                    <td class="py-1.5 px-1 text-center align-middle">
+                        <button onclick="openExcelDetailModal(${item.id})" class="md:hidden p-1.5 text-slate-400 hover:text-emerald-400 rounded-lg" title="Düzenle">
+                            <i class="fa-solid fa-pen text-xs"></i>
+                        </button>
+                        <button onclick="deleteExcelRow(${item.id})" class="hidden md:inline-flex p-1.5 text-slate-500 hover:text-rose-400 rounded-lg transition" title="Satırı Sil">
+                            <i class="fa-solid fa-trash text-xs"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function clearExcelSearch() {
+            document.getElementById('excel-search-input').value = "";
+            renderExcelProductTable();
+        }
+
+        function updateExcelCell(id, field, value) {
+            const product = excelProducts.find(p => p.id === id);
+            if (!product) return;
+            product[field] = value.trim();
+            saveExcelToStorage();
+            if (field === 'category') updateExcelCategoryDropdownCounts();
+        }
+
+        function updateExcelPriceCell(id, newVal) {
+            const product = excelProducts.find(p => p.id === id);
+            if (!product) return;
+            const parsed = parseFloat(newVal);
+            if (isNaN(parsed) || parsed < 0) return renderExcelProductTable();
+            if (product.price !== parsed) {
+                const oldFormatted = formatExcelNumberTR(product.price);
+                const newFormatted = formatExcelNumberTR(parsed);
+                product.price = parsed;
+                product.date = getExcelTodayDateTR();
+                product.statusType = "updated";
+                product.statusText = `Eski: ${oldFormatted} ₺ → ${newFormatted} ₺`;
+                saveExcelToStorage();
+                renderExcelProductTable();
+                showToast(`${product.name}: ${newFormatted} ₺ olarak güncellendi.`, "success");
+            }
+        }
+
+        function openExcelDetailModal(id) {
+            const p = excelProducts.find(item => item.id === id);
+            if (!p) return;
+            document.getElementById('excel-modal-prod-id').value = p.id;
+            document.getElementById('excel-modal-prod-name').value = p.name;
+            document.getElementById('excel-modal-prod-price').value = Number(p.price).toFixed(2);
+            document.getElementById('excel-modal-prod-unit').value = p.unit;
+            document.getElementById('excel-modal-prod-cat').value = EXCEL_CATEGORIES.includes(p.category) ? p.category : "Diğer";
+            document.getElementById('excel-modal-prod-date').value = p.date;
+            document.getElementById('excel-modal-prod-supplier').value = p.supplier;
+            document.getElementById('excel-modal-prod-status').textContent = p.statusText;
+            const modal = document.getElementById('excel-detail-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeExcelDetailModal() {
+            const modal = document.getElementById('excel-detail-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveExcelDetailModal() {
+            const id = parseInt(document.getElementById('excel-modal-prod-id').value, 10);
+            const p = excelProducts.find(item => item.id === id);
+            if (!p) return;
+            const newName = document.getElementById('excel-modal-prod-name').value.trim();
+            const newPrice = parseFloat(document.getElementById('excel-modal-prod-price').value);
+            const newUnit = document.getElementById('excel-modal-prod-unit').value;
+            const newCat = document.getElementById('excel-modal-prod-cat').value;
+            const newDate = document.getElementById('excel-modal-prod-date').value.trim();
+            const newSupplier = document.getElementById('excel-modal-prod-supplier').value.trim();
+            if (!newName || isNaN(newPrice) || newPrice < 0) return showToast("Lütfen geçerli bir ürün adı ve fiyat girin.", "error");
+            if (p.price !== newPrice) {
+                p.statusType = "updated";
+                p.statusText = `Eski: ${formatExcelNumberTR(p.price)} ₺ → ${formatExcelNumberTR(newPrice)} ₺`;
+                p.date = getExcelTodayDateTR();
+            } else {
+                p.date = newDate || p.date;
+            }
+            p.name = newName;
+            p.price = newPrice;
+            p.unit = newUnit;
+            p.category = newCat;
+            p.supplier = newSupplier || "Akpak Saadet";
+            saveExcelToStorage();
+            renderExcelProductTable();
+            closeExcelDetailModal();
+            showToast("Tedarik ürünü kaydedildi.", "success");
+        }
+
+        function deleteExcelFromModal() {
+            const id = parseInt(document.getElementById('excel-modal-prod-id').value, 10);
+            deleteExcelRow(id);
+            closeExcelDetailModal();
+        }
+
+        function addExcelEmptyRow() {
+            const newId = excelProducts.length > 0 ? Math.max(...excelProducts.map(p => p.id)) + 1 : 1;
+            excelProducts.unshift({
+                id: newId, category: "Diğer", name: "Yeni Ürün", unit: "ADET", price: 0.00,
+                date: getExcelTodayDateTR(), supplier: "Akpak Saadet", statusType: "new", statusText: "Yeni Eklendi"
+            });
+            saveExcelToStorage();
+            document.getElementById('excel-category-filter').value = "ALL";
+            document.getElementById('excel-search-input').value = "";
+            renderExcelProductTable();
+            if (window.innerWidth < 768) openExcelDetailModal(newId);
+            else showToast("En üste yeni tedarik satırı eklendi.", "success");
+        }
+
+        function deleteExcelRow(id) {
+            excelProducts = excelProducts.filter(p => p.id !== id);
+            saveExcelToStorage();
+            renderExcelProductTable();
+            showToast("Ürün silindi.", "info");
+        }
+
+        function updateExcelStats() {
+            const total = excelProducts.length;
+            const updated = excelProducts.filter(p => p.statusType === "updated").length;
+            const added = excelProducts.filter(p => p.statusType === "new").length;
+            const elTotal = document.getElementById('excel-stat-total');
+            if (elTotal) elTotal.textContent = total;
+            const elBadge = document.getElementById('excel-header-badge-count');
+            if (elBadge) elBadge.textContent = total;
+            const elUpd = document.getElementById('excel-stat-updated');
+            if (elUpd) elUpd.textContent = updated;
+            const elAdd = document.getElementById('excel-stat-added');
+            if (elAdd) elAdd.textContent = added;
+        }
+
+        function updateExcelCategoryDropdownCounts() {
+            const select = document.getElementById('excel-category-filter');
+            if (!select) return;
+            const currentVal = select.value;
+            select.options[0].text = `Tümü (${excelProducts.length})`;
+            for (let i = 1; i < select.options.length; i++) {
+                const catName = select.options[i].value;
+                const count = excelProducts.filter(p => p.category === catName).length;
+                select.options[i].text = `${catName} (${count})`;
+            }
+            select.value = currentVal;
+        }
+
+        function confirmExcelResetModal() {
+            const m = document.getElementById('excel-reset-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+        function closeExcelResetModal() {
+            const m = document.getElementById('excel-reset-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+        function executeExcelReset() {
+            excelProducts = JSON.parse(JSON.stringify(EXCEL_DEFAULT_PRODUCTS));
+            saveExcelToStorage();
+            renderExcelProductTable();
+            closeExcelResetModal();
+            closeExcelReceiptPanel();
+            showToast("Excel listesi varsayılan 39 ürüne sıfırlandı.", "info");
+        }
+
+        async function handleExcelReceiptUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const panel = document.getElementById('excel-receipt-analysis-panel');
+            const previewImg = document.getElementById('excel-receipt-preview-img');
+            const spinner = document.getElementById('excel-ai-spinner');
+            const doneIcon = document.getElementById('excel-ai-done-icon');
+            const statusTitle = document.getElementById('excel-ai-status-title');
+            const statusSub = document.getElementById('excel-ai-status-subtitle');
+            const resultSummary = document.getElementById('excel-ai-result-summary');
+
+            panel.classList.remove('hidden');
+            spinner.classList.remove('hidden');
+            doneIcon.classList.add('hidden');
+            resultSummary.classList.add('hidden');
+            statusTitle.textContent = "Fiş Yapay Zeka ile Okunuyor...";
+            statusSub.textContent = "Ürünler ve birim fiyatlar tabloyla eşleştiriliyor...";
+            previewImg.src = URL.createObjectURL(file);
+
+            try {
+                const base64Data = await excelFileToBase64(file);
+                const mimeType = file.type || "image/jpeg";
+                const catalogContext = excelProducts.map(p => ({ id: p.id, name: p.name, category: p.category, unit: p.unit }));
+                const prompt = `Sen uzman bir ön muhasebe ve market/şarküteri stok asistanısın. Ekteki alışveriş fişi veya fatura fotoğrafını dikkatlice oku ve tüm ürün kalemlerini çıkar.
+1. "date": Fiş üzerindeki tarihi GG.AA.YYYY formatında yaz. Okunamıyorsa "${getExcelTodayDateTR()}" yaz.
+2. "supplier": Fişteki firma/tedarikçi unvanını yaz. Okunamıyorsa "Akpak Saadet" yaz.
+3. "items": Her ürün satırı için: "name", "unit" (ADET, KG, KOVA, TNK, PAKET, TAVA), "unitPrice" (TEKİL BİRİM FİYAT sayı olarak), "category" ("Peynir Grubu", "Şarküteri ve Et", "Zeytin ve Meze", "Konserve ve Sos", "Tatlı ve Atıştırmalık", "Diğer"), "matchedId" (${JSON.stringify(catalogContext)} listesinden eşleşen ürünün id'si veya null).`;
+
+                const payload = {
+                    contents: [{ role: "user", parts: [{ text: prompt }, { inlineData: { mimeType, data: base64Data } }] }],
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "OBJECT",
+                            properties: {
+                                date: { type: "STRING" },
+                                supplier: { type: "STRING" },
+                                items: {
+                                    type: "ARRAY",
+                                    items: {
+                                        type: "OBJECT",
+                                        properties: {
+                                            name: { type: "STRING" },
+                                            unit: { type: "STRING" },
+                                            unitPrice: { type: "NUMBER" },
+                                            category: { type: "STRING" },
+                                            matchedId: { type: "INTEGER", nullable: true }
+                                        },
+                                        required: ["name", "unit", "unitPrice", "category"]
+                                    }
+                                }
+                            },
+                            required: ["date", "supplier", "items"]
+                        }
+                    }
+                };
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=`;
+                const response = await excelFetchWithBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!rawJson) throw new Error("Fiş görselinden veri okunamadı.");
+                applyExcelReceiptToTable(JSON.parse(rawJson));
+            } catch (error) {
+                spinner.classList.add('hidden');
+                statusTitle.textContent = "Fiş Analiz Edilemedi";
+                statusSub.textContent = error.message || "Lütfen daha net bir fotoğraf deneyin.";
+                showToast("Hata: " + error.message, "error");
+            } finally {
+                event.target.value = "";
+            }
+        }
+
+        function applyExcelReceiptToTable(data) {
+            document.getElementById('excel-ai-spinner').classList.add('hidden');
+            document.getElementById('excel-ai-done-icon').classList.remove('hidden');
+            if (!data.items || data.items.length === 0) {
+                document.getElementById('excel-ai-status-title').textContent = "Fişte Ürün Bulunamadı";
+                document.getElementById('excel-ai-status-subtitle').textContent = "Okunabilir ürün satırı tespit edilemedi.";
+                return;
+            }
+            const receiptDate = data.date || getExcelTodayDateTR();
+            const receiptSupplier = data.supplier || "Akpak Saadet";
+            let updatedCount = 0, addedCount = 0, actionLogs = [];
+
+            data.items.forEach(item => {
+                let targetProduct = item.matchedId ? excelProducts.find(p => p.id === item.matchedId) : null;
+                if (!targetProduct) targetProduct = findBestExcelMatchLocal(item.name);
+
+                if (targetProduct) {
+                    const oldPrice = targetProduct.price;
+                    const newPrice = parseFloat(item.unitPrice);
+                    if (oldPrice !== newPrice) {
+                        targetProduct.statusType = "updated";
+                        targetProduct.statusText = `Eski: ${formatExcelNumberTR(oldPrice)} ₺ → ${formatExcelNumberTR(newPrice)} ₺`;
+                        targetProduct.price = newPrice;
+                        actionLogs.push(`${targetProduct.name} (${formatExcelNumberTR(oldPrice)}→${formatExcelNumberTR(newPrice)}₺)`);
+                    } else {
+                        targetProduct.statusType = "updated";
+                        targetProduct.statusText = `Aynı: ${formatExcelNumberTR(newPrice)} ₺`;
+                        actionLogs.push(`${targetProduct.name} (${formatExcelNumberTR(newPrice)}₺)`);
+                    }
+                    targetProduct.date = receiptDate;
+                    if (receiptSupplier) targetProduct.supplier = receiptSupplier;
+                    updatedCount++;
+                } else {
+                    const newId = excelProducts.length > 0 ? Math.max(...excelProducts.map(p => p.id)) + 1 : 1;
+                    const validCat = EXCEL_CATEGORIES.includes(item.category) ? item.category : "Diğer";
+                    const newEntry = {
+                        id: newId, category: validCat, name: item.name, unit: (item.unit || "ADET").toUpperCase(),
+                        price: parseFloat(item.unitPrice) || 0, date: receiptDate, supplier: receiptSupplier,
+                        statusType: "new", statusText: "Yeni Eklendi"
+                    };
+                    excelProducts.unshift(newEntry);
+                    addedCount++;
+                    actionLogs.push(`+${item.name} (${formatExcelNumberTR(newEntry.price)}₺)`);
+                }
+            });
+
+            document.getElementById('excel-category-filter').value = "ALL";
+            document.getElementById('excel-search-input').value = "";
+            saveExcelToStorage();
+            renderExcelProductTable();
+
+            document.getElementById('excel-ai-status-title').textContent = "Fiş Tabloya İşlendi!";
+            document.getElementById('excel-ai-status-subtitle').textContent = `${data.items.length} kalem ürün kontrol edildi.`;
+            document.getElementById('excel-badge-receipt-date').textContent = `Tarih: ${receiptDate}`;
+            document.getElementById('excel-badge-receipt-updated').textContent = `${updatedCount} Güncellendi`;
+            document.getElementById('excel-badge-receipt-added').textContent = `${addedCount} Yeni`;
+            document.getElementById('excel-ai-summary-text').textContent = actionLogs.join(" • ");
+            document.getElementById('excel-ai-result-summary').classList.remove('hidden');
+            showToast(`${updatedCount} güncellendi, ${addedCount} yeni ürün eklendi.`, "success");
+        }
+
+        function closeExcelReceiptPanel() {
+            document.getElementById('excel-receipt-analysis-panel').classList.add('hidden');
+        }
+
+        function findBestExcelMatchLocal(incomingName) {
+            const normIncoming = normalizeExcelTurkish(incomingName);
+            let exact = excelProducts.find(p => normalizeExcelTurkish(p.name) === normIncoming);
+            if (exact) return exact;
+            const incomingTokens = getExcelMeaningfulTokens(incomingName);
+            if (incomingTokens.length < 2) return null;
+            let bestMatch = null, highestScore = 0;
+            excelProducts.forEach(p => {
+                const prodTokens = getExcelMeaningfulTokens(p.name);
+                const common = incomingTokens.filter(t => prodTokens.includes(t));
+                const score = common.length / Math.max(incomingTokens.length, prodTokens.length);
+                if (score >= 0.65 && score > highestScore) { highestScore = score; bestMatch = p; }
+            });
+            return bestMatch;
+        }
+
+        function getExcelMeaningfulTokens(str) {
+            return str.toLocaleLowerCase('tr-TR').replace(/[^a-z0-9ğüşıöç\s]/g, ' ').split(/\s+/)
+                .filter(w => w.length > 1 && !['gr', 'kg', 'adet', 'x8', 'x9', 'x6', 'x12', 'x16', 'x28', 'iade', 'iadesiz', 'iadesi'].includes(w));
+        }
+
+        function exportShopProductsToExcel() {
+            try {
+                if (typeof XLSX === 'undefined') return showToast("Excel kütüphanesi yüklenemedi.", "error");
+                const rows = excelProducts.map((p, index) => ({
+                    "Sıra No": index + 1, "Kategori": p.category, "Ürün Açıklaması": p.name,
+                    "Birim": p.unit, "Birim Fiyat (TL)": p.price, "Tarih": p.date,
+                    "Tedarikçi": p.supplier, "Durum / Not": p.statusText
+                }));
+                const worksheet = XLSX.utils.json_to_sheet(rows);
+                worksheet['!cols'] = [{ wch: 8 }, { wch: 22 }, { wch: 38 }, { wch: 10 }, { wch: 18 }, { wch: 14 }, { wch: 20 }, { wch: 30 }];
+                const workbook = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(workbook, worksheet, "Dükkan Fiyat Listesi");
+                const dateSlug = getExcelTodayDateTR().replace(/\./g, '_');
+                XLSX.writeFile(workbook, `Dukkan_Fiyat_Listesi_${dateSlug}.xlsx`);
+                showToast("Excel (.xlsx) indirildi!", "success");
+            } catch (err) { showToast("Excel oluşturma hatası.", "error"); }
+        }
+
+        function importShopProductsFromExcel(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const workbook = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+                    const jsonRows = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
+                    if (!jsonRows || jsonRows.length === 0) return showToast("Excel dosyası boş.", "error");
+                    excelProducts = jsonRows.map((row, index) => {
+                        const rawPrice = row["Birim Fiyat (TL)"] ?? row["Birim Fiyat"] ?? row["Fiyat"] ?? 0;
+                        const parsedPrice = typeof rawPrice === 'number' ? rawPrice : parseFloat(String(rawPrice).replace(/\./g, '').replace(',', '.')) || 0;
+                        const statusStr = String(row["Durum / Not"] || row["Eski Fiyat / Durum"] || "Excel'den Yüklendi");
+                        let sType = "normal";
+                        if (statusStr.includes("Eski:") || statusStr.includes("Güncellendi")) sType = "updated";
+                        else if (statusStr.includes("Yeni")) sType = "new";
+                        return {
+                            id: index + 1,
+                            category: String(row["Kategori"] || "Diğer").trim(),
+                            name: String(row["Ürün Açıklaması"] || row["Ürün Adı"] || "İsimsiz Ürün").trim(),
+                            unit: String(row["Birim"] || "ADET").trim().toUpperCase(),
+                            price: parsedPrice,
+                            date: String(row["Tarih"] || getExcelTodayDateTR()).trim(),
+                            supplier: String(row["Tedarikçi"] || "Akpak Saadet").trim(),
+                            statusType: sType,
+                            statusText: statusStr
+                        };
+                    });
+                    saveExcelToStorage();
+                    renderExcelProductTable();
+                    showToast(`${excelProducts.length} ürün Excel'den yüklendi.`, "success");
+                } catch (err) { showToast("Excel dosyası okunamadı.", "error"); }
+                event.target.value = "";
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function normalizeExcelTurkish(str) {
+            return String(str || "").toLocaleLowerCase('tr-TR')
+                .replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's').replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ç/g, 'c')
+                .replace(/[^a-z0-9]/g, '');
+        }
+        function formatExcelNumberTR(num) {
+            return new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(num);
+        }
+        function getExcelTodayDateTR() {
+            const tr = getTurkeyDateTime();
+            return `${String(tr.getDate()).padStart(2, '0')}.${String(tr.getMonth() + 1).padStart(2, '0')}.${tr.getFullYear()}`;
+        }
+        function escapeExcelHtml(text) {
+            return String(text || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+        function excelFileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result.split(',')[1]);
+                reader.onerror = err => reject(err);
+            });
+        }
+        async function excelFetchWithBackoff(url, options, retries = 3, delay = 1000) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const res = await fetch(url, options);
+                    if (res.ok) return res;
+                    if (res.status === 429 || res.status >= 500) {
+                        await new Promise(r => setTimeout(r, delay * Math.pow(2, i)));
+                        continue;
+                    }
+                    return res;
+                } catch (err) {
+                    if (i === retries - 1) throw err;
+                    await new Promise(r => setTimeout(r, delay * Math.pow(2, i)));
+                }
+            }
+            throw new Error("Sunucu yanıt vermedi.");
+        }
     </script>
 </body>
 </html>
