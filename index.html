@@ -15,6 +15,7 @@
     <style>
         body {
             font-family: 'Inter', sans-serif;
+        }
         /* Özel ince kaydırma çubuğu */
         ::-webkit-scrollbar { width: 5px; height: 5px; }
         ::-webkit-scrollbar-track { background: #090d16; }
@@ -180,16 +181,19 @@
         <!-- 3. AI ASİSTAN SEKMESİ -->
         <section id="tab-ai" class="hidden space-y-4">
             <div class="bg-[#0e1422] border border-slate-800/80 rounded-2xl p-5 space-y-4">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-500/30 text-indigo-400 flex items-center justify-center text-lg">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    </div>
-                    <div>
-                        <h2 class="font-extrabold text-white text-base">Beyoğlu AI İşletme Analizi</h2>
-                        <p class="text-xs text-slate-400">Satış ve Z-Raporu verilerinize göre anlık özet</p>
+                <div class="flex items-center justify-between flex-wrap gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-500/30 text-indigo-400 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-extrabold text-white text-base">Beyoğlu AI İşletme Analizi</h2>
+                            <p class="text-xs text-slate-400">Satış ve Z-Raporu verilerinize göre anlık özet</p>
+                        </div>
                     </div>
                 </div>
                 <div id="ai-insights-box" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+                <div id="ai-top-products-list" class="bg-[#090d16] border border-slate-800 rounded-xl p-4 space-y-2"></div>
             </div>
         </section>
 
@@ -1538,7 +1542,6 @@
             if (payAmt <= 0) return showToast('Ödenecek tutar veya ürün seçin', 'error');
             if (payAmt > currentTotal + 0.01) return showToast('Ödeme tutarı kalan hesaptan fazla olamaz', 'error');
 
-            // Eğer tüm hesap ödendiyse masayı tamamen kapat
             if (Math.abs(payAmt - currentTotal) < 0.01) {
                 document.getElementById('split-bill-modal').classList.add('hidden');
                 return closeTableAccount(method);
@@ -1714,11 +1717,37 @@
         // ==================== AI & MORAL SEKMELERİ ====================
         function renderAIInsights() {
             const box = document.getElementById('ai-insights-box');
+            const topListEl = document.getElementById('ai-top-products-list');
+
             const archiveTot = permanentZArchive.reduce((s, z) => s + Number(z.totalRevenue || 0), 0);
             const activeTot = salesHistory.reduce((s, x) => s + Number(x.total || 0), 0);
             const activeDaysCount = permanentZArchive.length + (activeTot > 0 ? 1 : 0);
             const dailyAvg = activeDaysCount > 0 ? (archiveTot + activeTot) / activeDaysCount : 0;
             const bestDay = [...permanentZArchive].sort((a, b) => Number(b.totalRevenue) - Number(a.totalRevenue))[0];
+
+            // Gerçek satış ve Z-Raporu arşivinden en çok satan ürünleri hesapla
+            const itemCounts = new Map();
+            const addCount = (name, qty, total) => {
+                if (!name || String(name).includes('Parçalı Hesap')) return;
+                const cleanName = String(name).replace(/\s*\(İkram\)\s*$/i, '').trim();
+                const prev = itemCounts.get(cleanName) || { name: cleanName, qty: 0, total: 0 };
+                prev.qty += Number(qty || 0);
+                prev.total += Number(total || 0);
+                itemCounts.set(cleanName, prev);
+            };
+
+            salesHistory.forEach(s => (s.items || []).forEach(it => addCount(it.name, it.qty, Number(it.price || 0) * Number(it.qty || 0))));
+            permanentZArchive.forEach(z => {
+                if (Array.isArray(z.itemsSummary) && z.itemsSummary.length > 0) {
+                    z.itemsSummary.forEach(it => addCount(it.name, it.qty, it.total));
+                } else if (Array.isArray(z.transactions)) {
+                    z.transactions.forEach(t => (t.items || []).forEach(it => addCount(it.name, it.qty, Number(it.price || 0) * Number(it.qty || 0))));
+                }
+            });
+
+            const sortedTop = Array.from(itemCounts.values()).sort((a, b) => b.qty - a.qty);
+            const topProduct = sortedTop[0];
+
             box.innerHTML = `
                 <div class="bg-[#141c2e] border border-slate-800 rounded-xl p-4">
                     <p class="text-xs text-slate-400 font-bold">Dönem Toplam Hacim</p>
@@ -1728,14 +1757,32 @@
                 <div class="bg-[#141c2e] border border-slate-800 rounded-xl p-4">
                     <p class="text-xs text-slate-400 font-bold">Rekor Gün Cirosu</p>
                     <p class="text-xl font-extrabold text-amber-400 mt-1">${bestDay ? Number(bestDay.totalRevenue).toFixed(2) + ' ₺' : '-'}</p>
-                    <p class="text-[11px] text-slate-400 mt-0.5">${bestDay ? bestDay.closedAt : ''}</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">${bestDay ? bestDay.closedAt : 'Henüz Z-Raporu yok'}</p>
                 </div>
                 <div class="bg-[#141c2e] border border-slate-800 rounded-xl p-4">
                     <p class="text-xs text-slate-400 font-bold">En Çok Satan Ürün</p>
-                    <p class="text-xl font-extrabold text-indigo-400 mt-1">Karışık Sandviç</p>
-                    <p class="text-[11px] text-slate-400 mt-0.5">Günlük satışların lokomotifi</p>
+                    <p class="text-xl font-extrabold text-indigo-400 mt-1 truncate">${topProduct ? topProduct.name : 'Veri Yok'}</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">${topProduct ? `${topProduct.qty} adet • ${topProduct.total.toFixed(2)} ₺` : 'Satış yapıldıkça güncellenir'}</p>
                 </div>
             `;
+
+            if (topListEl) {
+                if (sortedTop.length === 0) {
+                    topListEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-2">Henüz ürün bazlı satış verisi yok.</p>`;
+                } else {
+                    topListEl.innerHTML = `
+                        <p class="text-[11px] font-extrabold text-indigo-400 uppercase tracking-wider mb-1">En Çok Satan İlk 5 Ürün</p>
+                        <div class="divide-y divide-slate-800/80">
+                            ${sortedTop.slice(0, 5).map((item, idx) => `
+                                <div class="py-2 flex items-center justify-between text-xs">
+                                    <span class="font-bold text-white"><span class="text-slate-500 mr-2">${idx + 1}.</span>${item.name}</span>
+                                    <span class="font-bold text-emerald-400">${item.qty} adet <span class="text-slate-500 font-normal">(${item.total.toFixed(2)} ₺)</span></span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+            }
         }
 
         const MORAL_QUOTES = [
@@ -3141,9 +3188,36 @@ window.onafterprint = function() {
             showToast("Excel listesi varsayılan 39 ürüne sıfırlandı.", "info");
         }
 
+        function excelFileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result.split(',')[1]);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function excelFetchWithBackoff(url, options, retries = 4, delay = 1000) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) {
+                        const errJson = await response.json().catch(() => null);
+                        const apiMsg = errJson?.error?.message || `API Hatası (${response.status})`;
+                        throw new Error(apiMsg);
+                    }
+                    return response;
+                } catch (err) {
+                    if (i === retries - 1) throw err;
+                    await new Promise(res => setTimeout(res, delay * Math.pow(2, i)));
+                }
+            }
+        }
+
         async function handleExcelReceiptUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
+
             const panel = document.getElementById('excel-receipt-analysis-panel');
             const previewImg = document.getElementById('excel-receipt-preview-img');
             const spinner = document.getElementById('excel-ai-spinner');
@@ -3197,7 +3271,7 @@ window.onafterprint = function() {
                         }
                     }
                 };
-                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=`;
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=`;
                 const response = await excelFetchWithBackoff(apiUrl, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -3334,69 +3408,39 @@ window.onafterprint = function() {
                         const rawPrice = row["Birim Fiyat (TL)"] ?? row["Birim Fiyat"] ?? row["Fiyat"] ?? 0;
                         const parsedPrice = typeof rawPrice === 'number' ? rawPrice : parseFloat(String(rawPrice).replace(/\./g, '').replace(',', '.')) || 0;
                         const statusStr = String(row["Durum / Not"] || row["Eski Fiyat / Durum"] || "Excel'den Yüklendi");
-                        let sType = "normal";
-                        if (statusStr.includes("Eski:") || statusStr.includes("Güncellendi")) sType = "updated";
-                        else if (statusStr.includes("Yeni")) sType = "new";
                         return {
                             id: index + 1,
-                            category: String(row["Kategori"] || "Diğer").trim(),
-                            name: String(row["Ürün Açıklaması"] || row["Ürün Adı"] || "İsimsiz Ürün").trim(),
-                            unit: String(row["Birim"] || "ADET").trim().toUpperCase(),
+                            category: row["Kategori"] || "Diğer",
+                            name: String(row["Ürün Açıklaması"] || row["Ürün Adı"] || "İsimsiz Ürün"),
+                            unit: String(row["Birim"] || "ADET").toUpperCase(),
                             price: parsedPrice,
-                            date: String(row["Tarih"] || getExcelTodayDateTR()).trim(),
-                            supplier: String(row["Tedarikçi"] || "Akpak Saadet").trim(),
-                            statusType: sType,
+                            date: String(row["Tarih"] || getExcelTodayDateTR()),
+                            supplier: String(row["Tedarikçi"] || "Akpak Saadet"),
+                            statusType: statusStr.includes("Eski") ? "updated" : (statusStr.includes("Yeni") ? "new" : "normal"),
                             statusText: statusStr
                         };
                     });
                     saveExcelToStorage();
                     renderExcelProductTable();
-                    showToast(`${excelProducts.length} ürün Excel'den yüklendi.`, "success");
+                    showToast(`${excelProducts.length} tedarik ürünü Excel'den yüklendi.`, "success");
                 } catch (err) { showToast("Excel dosyası okunamadı.", "error"); }
-                event.target.value = "";
+                finally { event.target.value = ""; }
             };
             reader.readAsArrayBuffer(file);
         }
 
         function normalizeExcelTurkish(str) {
-            return String(str || "").toLocaleLowerCase('tr-TR')
-                .replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's').replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ç/g, 'c')
-                .replace(/[^a-z0-9]/g, '');
+            return String(str || "").toLocaleLowerCase('tr-TR').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's').replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ç/g, 'c').trim();
         }
         function formatExcelNumberTR(num) {
-            return new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(num);
+            return Number(num || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
         function getExcelTodayDateTR() {
-            const tr = getTurkeyDateTime();
-            return `${String(tr.getDate()).padStart(2, '0')}.${String(tr.getMonth() + 1).padStart(2, '0')}.${tr.getFullYear()}`;
+            const d = new Date();
+            return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
         }
-        function escapeExcelHtml(text) {
-            return String(text || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-        }
-        function excelFileToBase64(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.readAsDataURL(file);
-                reader.onload = () => resolve(reader.result.split(',')[1]);
-                reader.onerror = err => reject(err);
-            });
-        }
-        async function excelFetchWithBackoff(url, options, retries = 3, delay = 1000) {
-            for (let i = 0; i < retries; i++) {
-                try {
-                    const res = await fetch(url, options);
-                    if (res.ok) return res;
-                    if (res.status === 429 || res.status >= 500) {
-                        await new Promise(r => setTimeout(r, delay * Math.pow(2, i)));
-                        continue;
-                    }
-                    return res;
-                } catch (err) {
-                    if (i === retries - 1) throw err;
-                    await new Promise(r => setTimeout(r, delay * Math.pow(2, i)));
-                }
-            }
-            throw new Error("Sunucu yanıt vermedi.");
+        function escapeExcelHtml(str) {
+            return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
         }
     </script>
 </body>
