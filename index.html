@@ -1721,8 +1721,10 @@
 
             const archiveTot = permanentZArchive.reduce((s, z) => s + Number(z.totalRevenue || 0), 0);
             const activeTot = salesHistory.reduce((s, x) => s + Number(x.total || 0), 0);
+            const onlineTot = onlinePayouts.reduce((s, o) => s + Number(o.amount || 0), 0);
+            const grandTotal = archiveTot + activeTot + onlineTot;
             const activeDaysCount = permanentZArchive.length + (activeTot > 0 ? 1 : 0);
-            const dailyAvg = activeDaysCount > 0 ? (archiveTot + activeTot) / activeDaysCount : 0;
+            const dailyAvg = activeDaysCount > 0 ? (grandTotal / activeDaysCount) : 0;
             const bestDay = [...permanentZArchive].sort((a, b) => Number(b.totalRevenue) - Number(a.totalRevenue))[0];
 
             // Gerçek satış ve Z-Raporu arşivinden en çok satan ürünleri hesapla
@@ -1751,8 +1753,9 @@
             box.innerHTML = `
                 <div class="bg-[#141c2e] border border-slate-800 rounded-xl p-4">
                     <p class="text-xs text-slate-400 font-bold">Dönem Toplam Hacim</p>
-                    <p class="text-xl font-extrabold text-emerald-400 mt-1">${(archiveTot + activeTot).toFixed(2)} ₺</p>
+                    <p class="text-xl font-extrabold text-emerald-400 mt-1">${grandTotal.toFixed(2)} ₺</p>
                     <p class="text-[11px] text-amber-300 font-bold mt-1">Günlük Ortalama: ${dailyAvg.toFixed(2)} ₺ (${activeDaysCount} gün)</p>
+                    ${onlineTot > 0 ? `<p class="text-[10px] text-slate-400 mt-1">Online Hakediş Dahil: +${onlineTot.toFixed(2)} ₺</p>` : ''}
                 </div>
                 <div class="bg-[#141c2e] border border-slate-800 rounded-xl p-4">
                     <p class="text-xs text-slate-400 font-bold">Rekor Gün Cirosu</p>
@@ -1771,9 +1774,9 @@
                     topListEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-2">Henüz ürün bazlı satış verisi yok.</p>`;
                 } else {
                     topListEl.innerHTML = `
-                        <p class="text-[11px] font-extrabold text-indigo-400 uppercase tracking-wider mb-1">En Çok Satan İlk 5 Ürün</p>
+                        <p class="text-[11px] font-extrabold text-indigo-400 uppercase tracking-wider mb-1">Tüm Ürün Satış Sıralaması (${sortedTop.length} Ürün)</p>
                         <div class="divide-y divide-slate-800/80">
-                            ${sortedTop.slice(0, 5).map((item, idx) => `
+                            ${sortedTop.map((item, idx) => `
                                 <div class="py-2 flex items-center justify-between text-xs">
                                     <span class="font-bold text-white"><span class="text-slate-500 mr-2">${idx + 1}.</span>${item.name}</span>
                                     <span class="font-bold text-emerald-400">${item.qty} adet <span class="text-slate-500 font-normal">(${item.total.toFixed(2)} ₺)</span></span>
